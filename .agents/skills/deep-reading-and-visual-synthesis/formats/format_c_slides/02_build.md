@@ -3,6 +3,7 @@
 > **單一職責定位（Single Responsibility）**：本檔為 **Format C（16:9 視距自適應簡報 `.pptx` — 路 B 升級版單一自適應架構）** 的唯一終端建構規範。涵蓋 DISCAS 視距反推字級底線與封頂收斂階梯、五步內容優先流程（含 `Step 3` 文案凍結至 `02c_slide_spec_lock.json` 與 `Step 4A` 純文字配置對齊表）、**五大簡報版型家族（13 精煉版型：1 首尾定錨 ＋ 12 內容與衝擊版型）**、模組 1～3（`TOP` 自然流式堆疊、去方塊語彙、圖表 1:1 純粹性）、淨新增 Anti-AI-Slop 底線與黑盒引擎 API 契約。
 > - **跨檔分工與零重複邊界**：Step 1 定位、單一議題章節與模式 3 `Tier 1/2/3` / Topic Art Direction DNA 卡見 [`01_plan.md`](./01_plan.md)；Step 5 方案 C 三階內部品管見 [`03_qa.md`](./03_qa.md)；跨格式共通底層定律（表達三支柱、零元語言、事實因果保真、正黑體與 75-20-5 雙層色票）見 [`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)。若開啟模式 2 加讀 [`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)；開啟模式 3 加讀 [`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)（按需單開 [`diagram_spatial_metaphors.md`](../../shared/creative_armory/cases/03_spatial_and_thematic/diagram_spatial_metaphors.md) 或 [`thematic_palette_frame.md`](../../shared/creative_armory/cases/03_spatial_and_thematic/thematic_palette_frame.md)）。
 > - **筆風語氣自然穿透（解除機械套路綁定）**：簡報文字自然遵循選定筆風檔之人設語氣、標題力度、講稿口條與禁用詞護欄（`Slot 1 / 7 / 8`），**全面廢除對 `Slot 1`「`淺→中→深` 三格機械展開」與 `Slot 4`「每條強制掛 `● 【粗體直覺白話錨點】`」的硬性綁定**。
+> - **動工前藍圖硬閘門**：啟動 Step 3 文案或 Step 4 渲染前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 
 ---
 

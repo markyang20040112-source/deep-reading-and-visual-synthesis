@@ -1,6 +1,6 @@
 # Format D 內容細節規劃（30+ 統計圖表智慧診斷選型大腦）
 
-> **單一職責定位（Single Responsibility）**：本檔為 **Format D（量化與敘事統計圖表 `.png`）** 分枝的內容細節決策大腦（亦供 Format E 儀表板內部圖表選型參照），**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format D（或 Format E）時按需開啟**。融合 Google AI Mode、FineReport、FineBI、Tableau、Quire、RE:LAB 8 大指南與資料八實戰經驗，協助使用者從 **5 大圖表家族、30+ 種出版級圖型** 中診斷出最貼合數據結構與故事張力的圖表組合與推進節奏，拍板後寫入 `02_phase2_generation_blueprint.md` 之 **`## Format D 分枝藍圖`**，交由 [`02_build_core.md`](./02_build_core.md) ＋ 選定之 `families/*.md` ＋ [`03_qa.md`](./03_qa.md) 執行。
+> **單一職責定位（Single Responsibility）**：本檔為 **Format D（量化與敘事統計圖表 `.png`）** 分枝的內容細節決策大腦（亦供 Format E 儀表板內部圖表選型參照），**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format D（或 Format E）且主幹三支柱已獲明示拍板（`## 0` 無 `[待使用者明示拍板]`）時按需開啟**。融合 Google AI Mode、FineReport、FineBI、Tableau、Quire、RE:LAB 8 大指南與資料八實戰經驗，協助使用者從 **5 大圖表家族、30+ 種出版級圖型** 中診斷出最貼合數據結構與故事張力的圖表組合與推進節奏，獲明示拍板後覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format D 分枝藍圖`** 內的 `[待確認分枝細節]`，待藍圖佔位符全數清零後再交由 [`02_build_core.md`](./02_build_core.md) ＋ 選定之 `families/*.md` ＋ [`03_qa.md`](./03_qa.md) 執行。
 
 ---
 
@@ -53,4 +53,4 @@
    - Format D 原圖優先服務閱讀／報告場景（`10.5–12.0pt` 座標刻度與完整標題底註），但**嚴禁為了兼顧總覽而把跨案例文字事實小卡塞進統計圖內**（跨案例重點留待 Format C 獨立為 `F5-B` 頂部指標橫帶頁或 `F1-C` 巨幅焦點宣言頁）。
    - 若某張圖表預計掛載至 Format C 高視距（`min_font_pt >= 14.0pt`）或縮放 `< 0.80×` 投影片，於此先行註記連動需求；輪到 Format C 執行時由同繪圖腳本另存無重標、字級與實體吋數 1:1 適配之專用 **`*_slide.png`**（不覆寫 Format B/D 原圖，細則見 [`02_build_core.md`](./02_build_core.md)）。
 
-**⏸️ 暫停關卡**：等待使用者確認 Format D 圖表組合、製圖條件、推進節奏與分枝覆寫後，立即寫入 `02_phase2_generation_blueprint.md` 之 **`## Format D 分枝藍圖`**；執行時開啟 [`02_build_core.md`](./02_build_core.md) ＋ 僅選定之 1～2 個 `families/*.md` 並依 [`03_qa.md`](./03_qa.md) 驗收！
+**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認** Format D 圖表組合、製圖條件、推進節奏與分枝覆寫（嚴禁將「僅改大綱／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format D 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，始得開啟 [`02_build_core.md`](./02_build_core.md) ＋ 僅選定之 1～2 個 `families/*.md` 並依 [`03_qa.md`](./03_qa.md) 驗收！

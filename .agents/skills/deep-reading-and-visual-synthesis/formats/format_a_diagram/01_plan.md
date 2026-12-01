@@ -1,6 +1,6 @@
 # Format A 內容細節規劃（視覺化知識圖譜與拓撲選型大腦）
 
-> **單一職責定位（Single Responsibility）**：本檔為 **Format A（獨立全景視覺化知識圖譜 `.png`）** 分枝的內容細節決策大腦，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format A 時按需開啟**。專責協助使用者規劃「零刪減多圖分流配置」、「T1～T5 網格拓撲結構選型」與「本分枝局部覆寫（設計模式／筆風／主題色票）」，拍板後寫入 `02_phase2_generation_blueprint.md` 的 **`## Format A 分枝藍圖`**，交由 [`02_build.md`](./02_build.md) ＋ [`03_qa.md`](./03_qa.md) 執行（Subagent 隔離或單執行緒備援）。
+> **單一職責定位（Single Responsibility）**：本檔為 **Format A（獨立全景視覺化知識圖譜 `.png`）** 分枝的內容細節決策大腦，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format A 且主幹三支柱已獲明示拍板（`## 0` 無 `[待使用者明示拍板]`）時按需開啟**。專責協助使用者規劃「零刪減多圖分流配置」、「T1～T5 網格拓撲結構選型」與「本分枝局部覆寫（設計模式／筆風／主題色票）」，獲明示拍板後覆寫 `02_phase2_generation_blueprint.md` 中 **`## Format A 分枝藍圖`** 之 `[待確認分枝細節]`，待藍圖佔位符全數清零後再交由 [`02_build.md`](./02_build.md) ＋ [`03_qa.md`](./03_qa.md) 執行（Subagent 隔離或單執行緒備援）。
 > - **邊界提醒**：若專案僅需於 PDF 報告中嵌入輕量流程簡圖，無須選擇 Format A（Format B 內建 `7.44"` A4 直向簡圖 API 自給自足）。
 
 ---
@@ -41,4 +41,4 @@
 > - **圖 2+（`02_...png`）**：承載分支 `[...]` $\rightarrow$ **首選推薦拓撲 `[T?]`**（理由：...）／**備選：`[T?]`**
 > - **分枝覆寫建議**：`承襲主幹` 或 `<具體模式／筆風／主題覆寫建議>`
 
-**⏸️ 暫停關卡**：等待使用者確認 Format A 分枝規劃後，立即寫入 `02_phase2_generation_blueprint.md` 之 **`## Format A 分枝藍圖`**；輪到 Format A 執行時，依 [`02_build.md`](./02_build.md) 生成並依 [`03_qa.md`](./03_qa.md) 驗收。
+**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認** Format A 分枝規劃與局部覆寫（嚴禁將「僅改部分內容／無異議」推定為默許三支柱或預設設定），確認後立即以具體決策覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format A 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format A 執行時始得依 [`02_build.md`](./02_build.md) 生成並依 [`03_qa.md`](./03_qa.md) 驗收。

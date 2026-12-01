@@ -269,6 +269,109 @@ def test_5_architectural_invariants() -> None:
     )
 
 
+def test_6_skeleton_and_anti_skip_gate_consistency() -> None:
+    """Verify skeleton-first incremental writing & placeholder anti-skip gates across all workflow MDs."""
+    # Phase 1 skeleton + incremental rules (（待討論）)
+    p1_files = [
+        "SKILL.md",
+        "phase1_reading/phase1_socratic_reading_guide.md",
+        "phase1_reading/mode1_article_socratic_protocol.md",
+        "phase1_reading/mode2_dataset_codebook_protocol.md",
+        "formats/format_d_charts/families/family4_distribution_and_density.md",
+        "setup/git_sync_and_evolution_protocol.md",
+    ]
+    for rel in p1_files:
+        text = (SKILL_ROOT / rel).read_text(encoding="utf-8")
+        assert "（待討論）" in text, f"{rel} must specify Phase 1 skeleton placeholder （待討論）"
+        assert "骨架" in text, f"{rel} must specify skeleton-first rule for 01_phase1_socratic_log.md"
+
+    # Phase 2 trunk anti-skip gate & explicit 3-pillar rules
+    trunk_gate_files = [
+        "SKILL.md",
+        "shared/router.md",
+        "shared/blueprint_template.md",
+        "phase1_reading/phase1_socratic_reading_guide.md",
+        "phase1_reading/mode1_article_socratic_protocol.md",
+        "phase1_reading/mode2_dataset_codebook_protocol.md",
+        "formats/format_d_charts/families/family4_distribution_and_density.md",
+        "setup/onboarding_wizard.md",
+        "setup/git_sync_and_evolution_protocol.md",
+    ]
+    for rel in trunk_gate_files:
+        text = (SKILL_ROOT / rel).read_text(encoding="utf-8")
+        assert "[待使用者明示拍板]" in text, f"{rel} missing trunk placeholder [待使用者明示拍板]"
+        assert "[待確認分枝細節]" in text, f"{rel} missing branch placeholder [待確認分枝細節]"
+
+    # Blueprint template exact placeholder checks (all 4 trunk items + all 5 branches, no mutated token)
+    bp_text = (SKILL_ROOT / "shared/blueprint_template.md").read_text(encoding="utf-8")
+    assert "[待使用者明示拍板，" not in bp_text, "blueprint_template.md must use exact [待使用者明示拍板] token"
+    for field in ("選定格式分枝", "設計光譜", "預設筆風", "分層配色"):
+        assert re.search(rf"{re.escape(field)}[^\n]*\[待使用者明示拍板\]", bp_text), (
+            f"blueprint_template.md trunk field '{field}' must use exact [待使用者明示拍板]"
+        )
+    for fmt in ("D", "A", "B", "C", "E"):
+        m = re.search(rf"## Format {fmt} 分枝藍圖.*?(?=\n## Format |\n```|\Z)", bp_text, flags=re.DOTALL)
+        assert m and "[待確認分枝細節]" in m.group(0), (
+            f"blueprint_template.md section '## Format {fmt} 分枝藍圖' missing [待確認分枝細節]"
+        )
+
+    style_core = (SKILL_ROOT / "shared/style_and_color_core.md").read_text(encoding="utf-8")
+    assert "[待使用者明示拍板]" in style_core, "shared/style_and_color_core.md missing [待使用者明示拍板]"
+    assert "智慧直通" in style_core and "全部" in style_core, (
+        "shared/style_and_color_core.md must enforce listing all available options and never skipping 3 pillars"
+    )
+    assert "單一維度" in style_core and "auto_apply_default" in style_core, (
+        "shared/style_and_color_core.md must scope auto_apply_default strictly to the opted-in dimension"
+    )
+
+    cognition_core = (SKILL_ROOT / "shared/visual_cognition_core.md").read_text(encoding="utf-8")
+    assert "[待使用者明示拍板]" in cognition_core and "默許" in cognition_core, (
+        "shared/visual_cognition_core.md must align on explicit 3-pillar confirmation"
+    )
+
+    router_text = (SKILL_ROOT / "shared/router.md").read_text(encoding="utf-8")
+    assert "僅限格式選擇" in router_text and "絕不跳過三支柱" in router_text, (
+        "shared/router.md must restrict 智慧直通 strictly to format selection"
+    )
+    assert "無異議" in router_text and "默許" in router_text, (
+        "shared/router.md must explicitly forbid implicit consent"
+    )
+
+    # All 5 format 01_plan.md & all 6 format 02_build*.md must enforce the placeholder hard gate
+    plan_and_build_files = [
+        "formats/format_a_diagram/01_plan.md",
+        "formats/format_b_document/01_plan.md",
+        "formats/format_c_slides/01_plan.md",
+        "formats/format_d_charts/01_plan.md",
+        "formats/format_e_dashboard/01_plan.md",
+        "formats/format_a_diagram/02_build.md",
+        "formats/format_b_document/02_build_pdf.md",
+        "formats/format_b_document/02_build_medium.md",
+        "formats/format_c_slides/02_build.md",
+        "formats/format_d_charts/02_build_core.md",
+        "formats/format_e_dashboard/02_build.md",
+    ]
+    for rel in plan_and_build_files:
+        text = (SKILL_ROOT / rel).read_text(encoding="utf-8")
+        assert "[待使用者明示拍板]" in text, f"{rel} missing [待使用者明示拍板] hard gate"
+        assert "[待確認分枝細節]" in text, f"{rel} missing [待確認分枝細節] hard gate"
+
+    # Negative regression check: no legacy bypass or mutated placeholder phrases across any active MD
+    forbidden_phrases = [
+        "自動完成格式範圍寫入 ## 0 並直入分枝規劃",
+        "[待使用者明示拍板，",
+    ]
+    for md_path in _collect_active_md_files():
+        text = md_path.read_text(encoding="utf-8")
+        for phrase in forbidden_phrases:
+            assert phrase not in text, f"{md_path.relative_to(REPO_ROOT)} contains forbidden phrase: {phrase}"
+
+    # Root README consistency
+    readme_text = ROOT_README.read_text(encoding="utf-8")
+    for token in ("（待討論）", "[待使用者明示拍板]", "[待確認分枝細節]", "僅限格式選擇"):
+        assert token in readme_text, f"README.md missing consistent rule token: {token}"
+
+
 def main() -> int:
     tests = [
         test_1_structural_completeness,
@@ -276,6 +379,7 @@ def main() -> int:
         test_3_zero_stale_references,
         test_4_trunk_size_redlines,
         test_5_architectural_invariants,
+        test_6_skeleton_and_anti_skip_gate_consistency,
     ]
     passed = 0
     for fn in tests:

@@ -3,6 +3,7 @@
 > **單一職責定位（Single Responsibility）**：本檔專責 **Format B 文體 1～4（結構化深度分析報告 `.md` + 高解析印刷級 `.pdf`）** 的文體選擇、注意力節律排版、內建 A4 直向輕量簡圖 API、Playwright/Chromium A4 印刷 CSS 規格與防斷框工程守則。
 > - **文體 5（Medium 每週一圖數據敘事專欄 `.md`，`<= 1,600` 字）已獨立拆出**：請改讀 **[`02_build_medium.md`](./02_build_medium.md)**（與本檔 100% 隔離，互不干擾）。
 > - **分枝規劃、驗收與設計武器庫連動**：前置體裁與字體規劃見 [`01_plan.md`](./01_plan.md)；驗收見 [`03_qa.md`](./03_qa.md)；正文散文、表格/卡片錨點、公式導讀與圖說受當前筆風 `Slot 1`、`Slot 3`、`Slot 4` & `Slot 8` 控制（[`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)）；若主幹或本分枝開啟模式 2，同步載入 **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)** 以使用編輯室社論組件（`.editorial-masthead`、`.big-stat-callout`、`.myth-reality-split`、`.methodology-traffic-light`）；若開啟模式 3 主題裝幀則按需加載 **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)**。
+> - **動工前藍圖硬閘門**：撰寫報告或編譯 PDF 前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 
 ---
 

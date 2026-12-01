@@ -3,6 +3,7 @@
 > **單一職責定位（Single Responsibility）**：本檔專責 **Format E（數據儀表板：互動式 Web 數據儀表板 `.html`/`.css`/`.js` ＋ 出版級靜態全景儀表板圖 `.png`）** 的**動態呈現架構（工作台 / Bento 網格 / 雙模態交付，嚴禁寫死圖表類型與呈現格式）**、**前端 CSS `:root` 變數與 `scripts/gephi_palette.js` 色彩工程實作**、模式 2/3 前端延伸，以及**零後端自包含前端工程與雲端直推部署守則**。
 > - **圖表選型、色彩 SSOT、家族規格與驗收連動**：分枝規劃見 [`01_plan.md`](./01_plan.md)；驗收見 [`03_qa.md`](./03_qa.md)；內部圖表動態選型見 **[`../format_d_charts/01_plan.md`](../format_d_charts/01_plan.md)**；配色設定集與編碼誠實三鐵律見 **[`../format_d_charts/02_build_core.md`](../format_d_charts/02_build_core.md)**；各家族繪圖細則依需求按需開啟 [`../format_d_charts/families/family1_ranking_and_deviation.md`](../format_d_charts/families/family1_ranking_and_deviation.md) ～ [`family5_multivariate_and_spatial.md`](../format_d_charts/families/family5_multivariate_and_spatial.md)；若開啟模式 2 則加讀 **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)**，若開啟模式 3 則加讀 **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)**。
 > - **筆風設定檔 100% 穿透綁定**：儀表板標題、KPI 卡、頁籤、座標軸籤與 Tooltip 解說微文案受 **`Slot 6`** 與 **`Slot 8`** 控制（[`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)）。
+> - **動工前藍圖硬閘門**：撰寫儀表板程式碼或靜態全景圖前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 
 ---
 

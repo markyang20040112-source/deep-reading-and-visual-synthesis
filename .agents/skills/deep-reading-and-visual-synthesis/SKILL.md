@@ -9,19 +9,19 @@ description: >-
 # 深度閱讀引導與視覺化知識統整 — 樹狀總控台 (Master Router)
 
 > [!IMPORTANT]
-> **【第零關：公私雙倉庫隔離、身分驗證、雙機還原、外部初始化與 30 天更新】**
-> 本技能採 **Public（規範／引擎／範本）＋ Private（私人資產與 `reading_sessions/`，`.gitignore` 隔離）** 雙倉庫架構。啟動時檢核 `config/user_preferences.json`（範本 [`user_preferences.template.json`](./config/user_preferences.template.json)，呼叫 `hcl_color_engine.check_user_identity_and_load_prefs()`）：
-> 1. **作者（`markyang20040112-source`）**：未還原時自動從 Private 還原 `config/user_preferences.json` 與 `config/owner_styles/`，`"onboarding_completed"` 鎖 `true`，**日常嚴禁讀 [`onboarding_wizard.md`](./setup/onboarding_wizard.md)**！
-> 2. **外部新用戶**：無個人設定時**強制開 [`onboarding_wizard.md`](./setup/onboarding_wizard.md)** 建專屬色票與 `config/user_styles/` 筆風。
-> 3. **30 天無損更新檢查**：依 `update_check.interval_days: 30` 呼叫 `check_skill_updates.py`，保護 `config/` 與 `reading_sessions/*`。
+> **【第零關：公私雙倉庫、身分驗證、雙機還原、外部初始化與 30 天更新】**
+> 採 **Public（規範／引擎／範本）＋ Private（私人資產與 `reading_sessions/`，`.gitignore` 隔離）** 雙倉庫架構。啟動檢核 `config/user_preferences.json`（範本 [`user_preferences.template.json`](./config/user_preferences.template.json)，呼叫 `hcl_color_engine.check_user_identity_and_load_prefs()`）：
+> 1. **作者（`markyang20040112-source`）**：未還原時自動從 Private 還原設定與 `config/owner_styles/`，`"onboarding_completed"` 鎖 `true`，**日常嚴禁讀 [`onboarding_wizard.md`](./setup/onboarding_wizard.md)**！
+> 2. **外部新用戶**：無設定時**強制開 [`onboarding_wizard.md`](./setup/onboarding_wizard.md)** 建專屬色票與 `config/user_styles/` 筆風。
+> 3. **30 天無損更新**：依 `update_check.interval_days: 30` 呼叫 `check_skill_updates.py`，保護 `config/` 與 `reading_sessions/*`。
 
 > [!IMPORTANT]
 > **五大核心運作鐵律（Core Operational Laws）**：
-> 1. **雙階段隔離與按需載入**：Phase 1 先讀 [`phase1_socratic_reading_guide.md`](./phase1_reading/phase1_socratic_reading_guide.md)，再二擇一開 [`mode1`](./phase1_reading/mode1_article_socratic_protocol.md) 或 [`mode2`](./phase1_reading/mode2_dataset_codebook_protocol.md)（僅模式 2 軌道 C 連動 [`family4`](./formats/format_d_charts/families/family4_distribution_and_density.md)）；Phase 1 嚴禁預讀其他 `shared/` 或 `formats/`。
-> 2. **Phase 2 樹狀主幹分枝 ＋ Subagent 隔離（單執行緒備援）**：進 Phase 2（Fast-Track 先存 `00_source_article.md` 與原始 `data/<原檔名>.csv`）先開 **[`shared/router.md`](./shared/router.md)** 拍板格式（A～E）與全域預設（[`style_and_color_core.md`](./shared/style_and_color_core.md)）➔ 僅開選定格式 `formats/format_*/01_plan.md` 寫樹狀藍圖 ➔ 各格式 `02_build*` ＋ `03_qa` 優先採 **Subagent 隔離**，或 **`D ➔ A ➔ B ➔ C ➔ E` 單執行緒逐項確認**（備援），未選格式 0 讀取！
-> 3. **混合式表達三支柱 100% 穿透**：主幹訂定「設計光譜（模式 1/2/3）× 筆風（`Slot 1～8`）× 分層配色」全域預設，各分枝 `01_plan.md` 可局部覆寫並 100% 穿透產出。
-> 4. **底層引擎黑盒鐵律**：`scripts/*.py` 與 `scripts/*.js` API 契約載於各 `02_build*.md`，**日常直接 `import` 呼叫，嚴禁對 `scripts/` 讀原始碼（除錯除外）**！
-> 5. **靈感生命週期**：優化靈感僅暫存 `reading_sessions/_pending_skill_inspirations.md` 並附一句提示，**嚴禁中斷主流程或私自改檔**；驗畢再按需開 [`git_sync_and_evolution_protocol.md`](./setup/git_sync_and_evolution_protocol.md) 跑 Step E1～E3。
+> 1. **雙階段隔離與按需載入**：Phase 1 先讀 [`phase1_socratic_reading_guide.md`](./phase1_reading/phase1_socratic_reading_guide.md)，再二擇一開 [`mode1`](./phase1_reading/mode1_article_socratic_protocol.md) 或 [`mode2`](./phase1_reading/mode2_dataset_codebook_protocol.md)（僅模式 2 軌道 C 連動 [`family4`](./formats/format_d_charts/families/family4_distribution_and_density.md)）；Stage 0 後即建 `01_phase1_socratic_log.md` 骨架（未討論標 `（待討論）`）逐輪更新，嚴禁預讀其他 `shared/` 或 `formats/`。
+> 2. **Phase 2 樹狀分枝 ＋ 佔位符開工硬閘門**：進 Phase 2（Fast-Track 先存 `00_source_article.md` 與原始 `data/<原檔名>.csv`）先開 **[`shared/router.md`](./shared/router.md)** 並**立即建 `02_phase2_generation_blueprint.md` 骨架**（未拍板標 `[待使用者明示拍板]`／`[待確認分枝細節]`）➔ 拍板格式與全域預設（[`style_and_color_core.md`](./shared/style_and_color_core.md)）➔ 僅開選定 `formats/format_*/01_plan.md`；**尚存任一佔位符嚴禁進 `02_build*` 或派 Subagent**！清零後優先 **Subagent 隔離**或 **`D ➔ A ➔ B ➔ C ➔ E` 逐項確認**（未選 0 讀取）。
+> 3. **表達三支柱明示拍板 100% 穿透**：主幹須完整列出「設計光譜（模式 1/2/3）× 當前身分全部筆風（`Slot 1～8`）× 分層配色」供明示選擇（**智慧直通僅限格式、禁推定默許**），各分枝 `01_plan.md` 可局部覆寫並 100% 穿透。
+> 4. **底層引擎黑盒鐵律**：`scripts/*.py` 與 `scripts/*.js` API 載於各 `02_build*.md`，**日常直接 `import` 呼叫，嚴禁讀 `scripts/` 原始碼（除錯除外）**！
+> 5. **靈感生命週期**：優化靈感僅暫存 `reading_sessions/_pending_skill_inspirations.md` 並附提示，**嚴禁中斷主流程或私自改檔**；驗畢按需開 [`git_sync_and_evolution_protocol.md`](./setup/git_sync_and_evolution_protocol.md) 跑 Step E1～E3。
 
 ---
 
@@ -45,8 +45,8 @@ description: >-
 1. **嚴禁存入 `.agents/skills/`**，專案統一歸於 `reading_sessions/<YYYYMMDD_主題簡稱>/`：
    - `data/<原檔名>.csv`：**原始 CSV 原封不動存入，嚴禁改動**。
    - `00_source_article.md`（或 `00_drive_source_files/`）：收到原文或《資料說明書》立即存檔。
-   - `01_phase1_socratic_log.md`：Phase 1 獨立紀錄（不回寫 Phase 2，不附 `02` 連結）。
-   - `02_phase2_generation_blueprint.md`：樹狀單檔藍圖（`## 0` ＋ 選定之 `## Format X 分枝藍圖`）；選 C 另存 `02c_slide_spec_lock.json`，選 D/E 另存 `02_color_registry.json`。
+   - `01_phase1_socratic_log.md`：Phase 1 獨立紀錄（Stage 0 後即建骨架、未討論標 `（待討論）` 逐輪更新；不回寫 Phase 2，不附 `02` 連結）。
+   - `02_phase2_generation_blueprint.md`：樹狀單檔藍圖（進 Phase 2 即建骨架，含 `## 0` ＋ 選定分枝；殘留 `[待使用者明示拍板]`／`[待確認分枝細節]` 嚴禁開工）；選 C 另存 `02c_slide_spec_lock.json`，選 D/E 另存 `02_color_registry.json`。
    - `02_outputs/`：僅存正式交付物與正式腳本；驗畢立刻執行 `verify_visual_outputs.py --cleanup` 清除暫存檔。
    - `reading_sessions/_pending_skill_inspirations.md`：`[編號] | [來源] | [類別] | [目標檔案] | [觀察痛點與具體改良構想]`。
 2. **雙倉庫同步、網站發布與 Step E1～E3**：全格式確認後，按需開 [`setup/git_sync_and_evolution_protocol.md`](./setup/git_sync_and_evolution_protocol.md)。

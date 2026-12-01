@@ -35,7 +35,7 @@
 ## 三、 Medium 每週一圖專欄之 GitHub 單一檔案推送與課堂繳交區塊
 
 執行 **[`../formats/format_b_document/02_build_medium.md`](../formats/format_b_document/02_build_medium.md)** 工作流時：
-1. 將 Phase 1 完整討論與收斂軌跡詳實寫入 `reading_sessions/<YYYYMMDD_主題簡稱>/01_phase1_socratic_log.md`；Phase 2 樹狀主幹與分枝決策理由則依時機 A 記錄於同目錄 `02_phase2_generation_blueprint.md`（無需於 `01_phase1_socratic_log.md` 或下方課堂繳交區塊額外附掛 `02` 連結）。
+1. 將 Phase 1 完整討論與收斂軌跡自 Stage 0 起以「先建骨架（未及小節標 `（待討論）`）＋ 每輪增量覆寫」方式詳實寫入 `reading_sessions/<YYYYMMDD_主題簡稱>/01_phase1_socratic_log.md`；Phase 2 樹狀主幹與分枝決策則依時機 A「先建骨架（含 `[待使用者明示拍板]`／`[待確認分枝細節]` 硬閘門）＋ 逐步覆寫」記錄於同目錄 `02_phase2_generation_blueprint.md`（無需於 `01_phase1_socratic_log.md` 或下方課堂繳交區塊額外附掛 `02` 連結）。
 2. 依使用者倉庫設定同步（注意：作者私人倉庫預設不對外公開；若課堂繳交需公開檢視連結，請另以 Secret Gist 或獨立公開倉庫頁分享該單一檔案）。
 3. 在回覆結尾輸出符合課堂 Google Doc（[每週一圖：作業範例](https://docs.google.com/document/d/1ZQUB9kwHqW162xjAFyPbVNEs-kJQteMvxohhGVhCad0/edit?usp=sharing)）格式的一鍵複製繳交區塊：
    ```text

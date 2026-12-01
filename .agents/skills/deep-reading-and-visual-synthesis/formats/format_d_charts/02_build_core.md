@@ -3,6 +3,7 @@
 > **單一職責定位（Single Responsibility）**：本檔為 **Format D（量化與敘事圖表 `.png`）⇄ Format E（數據儀表板 Web + `.png`）** 在終端建構層的**共通核心契約（SSOT）**，僅負責跨所有圖表家族通用的：**① 按需圖表家族路由索引**、**② 視覺編碼誠實三鐵律與圖表 8 大元件解剖檢核表**、**③ 圖表配色設定集唯一權威定義（`qualitative_4`、`sequential_scales`、`diverging_9`、`THEMATIC_PALETTE_PRESETS` 與 `df_other` 雙重消歧）**、**④ 三層互斥分流 `assert` 防呆、單面板 `300 DPI` 黃金比例畫布與全套黑盒 API 索引**。
 > - **筆風 `Slot 6` & `Slot 8` 100% 穿透**：圖表主副標題、X/Y 軸籤、氣泡標註與數值單位，受當前啟用筆風檔控制（詳見 [`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)）。驗收流程見 [`03_qa.md`](./03_qa.md)。
 > - 🔗 **雙向同步義務**：與 [`../format_e_dashboard/02_build.md`](../format_e_dashboard/02_build.md)、[`../../scripts/hcl_color_engine.py`](../../scripts/hcl_color_engine.py) 及 [`../../scripts/gephi_palette.js`](../../scripts/gephi_palette.js) 強制同步，嚴禁單邊改動。
+> - **動工前藍圖硬閘門**：撰寫繪圖腳本或產出任何圖表前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 
 ---
 

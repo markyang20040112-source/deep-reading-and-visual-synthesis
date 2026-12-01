@@ -1,7 +1,8 @@
 # 主幹風格與色彩定裝核心（Trunk Style & Color Core — 混合式全域預設）
 
-> **單一職責定位（Single Responsibility）**：本檔負責於 Phase 2 **主幹階段**建立輕量級 **「全域預設三支柱（設計光譜模式 1/2/3 × 筆風檔 `Slot 1～8` × 分層配色/主題）」**，寫入藍圖 `## 0. 主幹全域錨點`。採 **混合式定裝架構（Hybrid Styling Model）**：各選定格式在進入各自 `01_plan.md` 時可**無痛承襲全域預設，或針對單一格式進行局部覆寫**（例如 Format D 用模式 2 編輯室筆風，Format B 改用模式 1 嚴謹統計＋標楷體）。
-> - **格式專屬定裝已下放各分枝**：Format B PDF 字體（`modern_sans` vs. `clreq_kaiti`）歸屬 [`../formats/format_b_document/01_plan.md`](../formats/format_b_document/01_plan.md)；Format C 模式 3 `Tier 1/2/3` 推薦、差異揭露與 Topic Art Direction DNA 卡歸屬 [`../formats/format_c_slides/01_plan.md`](../formats/format_c_slides/01_plan.md)。
+> **單一職責定位（Single Responsibility）**：本檔負責於 Phase 2 **主幹階段**建立輕量級 **「全域預設三支柱（設計光譜模式 1/2/3 × 筆風檔 `Slot 1～8` × 分層配色/主題）」**，拍板後覆寫藍圖 `## 0. 主幹全域錨點` 之 `[待使用者明示拍板]`。採 **混合式定裝架構（Hybrid Styling Model）**：各選定格式在進入各自 `01_plan.md` 時可**承襲全域預設，或局部覆寫**。
+> - **【三支柱完整列舉與明示拍板鐵律（禁跳過、禁推定默許）】**：**不可因「智慧直通」鎖定格式而跳過本檔**；須**完整列出三支柱所有可用選項**（模式 1/2/3、當前身分全部筆風檔、配色集與主題）並標註推薦（唯當次明指或 `user_preferences.json` 單一維度設 `"auto_apply_default": true` 僅免問該項，其餘維度仍留 **`[待使用者明示拍板]`**）。僅確認大綱／說「沒問題」未逐項明示者，須續留佔位符追問，**禁視為默許預設而逕行開工**！
+> - **格式專屬定裝已下放各分枝**：Format B PDF 字體（`modern_sans` vs. `clreq_kaiti`）歸屬 [`../formats/format_b_document/01_plan.md`](../formats/format_b_document/01_plan.md)；Format C 模式 3 `Tier 1/2/3` 推薦、差異揭露與 DNA 卡歸屬 [`../formats/format_c_slides/01_plan.md`](../formats/format_c_slides/01_plan.md)。
 
 ---
 
@@ -22,7 +23,7 @@
 
 ## 二、 支柱 2：筆風設定檔全域預設（Writing Style — `Slot 1～8` 穿透）
 
-先呼叫 `hcl_color_engine.check_user_identity_and_load_prefs()` 取得當前身分可用筆風（擁有者 `markyang20040112-source` 讀 `config/owner_styles/*.md`；外部使用者僅讀 `config/user_styles/*.md`），並給出預設搭配建議（各分枝可於 `01_plan.md` 局部指定不同筆風）：
+先呼叫 `hcl_color_engine.check_user_identity_and_load_prefs()` 取得當前身分可用筆風（擁有者 `markyang20040112-source` 讀 `config/owner_styles/*.md`；外部使用者僅讀 `config/user_styles/*.md`），**向使用者詢問時必須完整列出當前身分「全部」可用筆風檔**（嚴禁只列預設 1 項）並附推薦建議（各分枝可於 `01_plan.md` 局部覆寫）：
 
 | 任務與設計模式組合（若為擁有者） | 首選推薦筆風檔 | 核心筆風特徵與 `Slot 1～8` 穿透效果 |
 | :--- | :--- | :--- |
@@ -32,7 +33,7 @@
 
 ---
 
-## 三、 支柱 3：分層顏色設定集全域預設（Layered Color Sets）
+## 三、 支柱 3：分層顏色設定集全域預設（Layered Color Sets — 須完整列選項待明示拍板）
 
 1. **第一層：`chart_palettes`（控制 Format D ⇄ Format E）**：
    - **預設 A（個人鎖定色票）**：套用 `config/user_preferences.json` 現行色票（擁有者預設 `gephi_pastel_locked`；外部使用者為自建 CIELAB 色票）。
@@ -50,4 +51,4 @@
 
 ## 四、 混合式分枝覆寫規則與主幹交接
 
-主幹確認全域預設三支柱（與任何全域客製細節）後，寫入 `02_phase2_generation_blueprint.md` 的 **`## 0. 主幹全域錨點`**，隨即按 [`router.md`](./router.md) 進入各選定格式的 `01_plan.md`。任何格式若需不同模式、筆風、色票或專屬參數（如 B 的 PDF 字體、C 的模式 3 Tier/DNA），直接記錄於該格式的 **`## Format X 分枝藍圖`「分枝覆寫」** 欄位，**覆寫僅作用於該格式分枝，不污染其他格式**。
+主幹**獲使用者明示拍板**全域預設三支柱（與全域客製細節）後，覆寫 `02_phase2_generation_blueprint.md` 的 **`## 0. 主幹全域錨點`** 內所有 `[待使用者明示拍板]`（未全數清零前嚴禁進 `02_build*`），隨即按 [`router.md`](./router.md) 進入各選定格式的 `01_plan.md`。分枝局部覆寫記錄於對應 **`## Format X 分枝藍圖`「分枝覆寫」**，不污染其他格式。

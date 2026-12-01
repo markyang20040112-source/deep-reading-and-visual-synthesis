@@ -1,6 +1,6 @@
 # Format B 內容細節規劃（深度報告體裁、PDF 字體與 Medium 專欄選型大腦）
 
-> **單一職責定位（Single Responsibility）**：本檔為 **Format B（深度分析報告 `.md`/`.pdf` 或 Medium 數據專欄 `.md`）** 分枝的內容細節決策大腦，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format B 時按需開啟**。專責診斷「五大文體（文體 1～4 A4 PDF 深度報告 vs. 文體 5 Medium 專欄）」、章節與配圖分工、**Format B 專屬 PDF 字體（`modern_sans` vs. `clreq_kaiti`）** 以及本分枝局部覆寫，拍板後寫入 `02_phase2_generation_blueprint.md` 之 **`## Format B 分枝藍圖`**，再互斥單開 [`02_build_pdf.md`](./02_build_pdf.md) 或 [`02_build_medium.md`](./02_build_medium.md) 搭配 [`03_qa.md`](./03_qa.md) 執行。
+> **單一職責定位（Single Responsibility）**：本檔為 **Format B（深度分析報告 `.md`/`.pdf` 或 Medium 數據專欄 `.md`）** 分枝的內容細節決策大腦，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format B 且主幹三支柱已獲明示拍板（`## 0` 無 `[待使用者明示拍板]`）時按需開啟**。專責診斷「五大文體（文體 1～4 A4 PDF 深度報告 vs. 文體 5 Medium 專欄）」、章節與配圖分工、**Format B 專屬 PDF 字體（`modern_sans` vs. `clreq_kaiti`）** 以及本分枝局部覆寫，獲明示拍板後覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format B 分枝藍圖`** 內的 `[待確認分枝細節]`，待藍圖佔位符全數清零後再互斥單開 [`02_build_pdf.md`](./02_build_pdf.md) 或 [`02_build_medium.md`](./02_build_medium.md) 搭配 [`03_qa.md`](./03_qa.md) 執行。
 
 ---
 
@@ -39,4 +39,4 @@
 - **筆風與佈景主題覆寫（可選）**：承襲主幹，或單獨為 Format B 指定筆風檔（`Slot 1, 3, 4, 8`）與 `document_theme`。
 - **PDF 字體（僅文體 1～4）**：確認 `modern_sans` 或 `clreq_kaiti`。
 
-**⏸️ 暫停關卡**：等待使用者確認 Format B 體裁、大綱、配圖位置、PDF 字體（若文體 1～4）與分枝覆寫後，立即寫入 `02_phase2_generation_blueprint.md` 之 **`## Format B 分枝藍圖`**；輪到 Format B 執行時，依體裁互斥載入 [`02_build_pdf.md`](./02_build_pdf.md) 或 [`02_build_medium.md`](./02_build_medium.md) 並執行 [`03_qa.md`](./03_qa.md) 驗收。
+**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認** Format B 體裁、大綱、配圖位置、PDF 字體（若文體 1～4）與分枝覆寫（嚴禁將「僅改大綱／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format B 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format B 執行時始得依體裁互斥載入 [`02_build_pdf.md`](./02_build_pdf.md) 或 [`02_build_medium.md`](./02_build_medium.md) 並執行 [`03_qa.md`](./03_qa.md) 驗收。

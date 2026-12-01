@@ -3,6 +3,7 @@
 > **單一職責定位（Single Responsibility）**：本檔專責 **Format B 文體 5：Medium 每週一圖數據敘事專欄（`<= 1,600` 繁體中文字 `.md`）**，**僅當 [`01_plan.md`](./01_plan.md) 選定文體 5 時才按需載入**。本檔已與 A4 PDF 深度報告（[`02_build_pdf.md`](./02_build_pdf.md)）徹底解耦隔離，確保 AI 撰寫 Medium 專欄時 100% 遵守原生 Markdown 語法、免編譯 PDF 與字數分離計算鐵律，不受任何 HTML 卡片或表格規則幹擾。
 > - **筆風 `Slot 3`, `Slot 4` & `Slot 8` 穿透**：破題句式、段落呼吸節奏、引言塊語氣與禁用詞受當前啟用筆風檔控制（詳見 [`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)）。
 > - **配圖色彩接力連動**：搭配產出之 1～2 張獨立單面板統計圖須遵守 [`../format_d_charts/02_build_core.md`](../format_d_charts/02_build_core.md) 第二節第 2 點「Medium 獨立單面板色彩接力規則」。驗收見 [`03_qa.md`](./03_qa.md)。
+> - **動工前藍圖硬閘門**：動筆撰寫專欄前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 
 ---
 

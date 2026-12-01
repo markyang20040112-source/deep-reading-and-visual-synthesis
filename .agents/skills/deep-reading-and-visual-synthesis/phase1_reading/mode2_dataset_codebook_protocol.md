@@ -40,6 +40,8 @@
    - 自動掃描說明書第 2 節／第 4 章的五種證據標籤（`【官方已說明】`、`【檔案觀察】`、`【推論待確認】`、`【未查得】`、`【不適用】`）與文末的「證據與待查修訂表」：
      - **🟢 綠燈核心主幹**：優先採用 `【官方已說明】` 與 `【檔案觀察】` 之欄位建立核心斷言標題（Assertion）。
      - **🟡 黃燈風險預警**：若某切角涉及標註為 `【推論待確認】`（如舊版 `納稅單位` 與新版 `納稅單位(戶)` 口徑對應）或 `【未查得】` 之欄位，或說明書第 3 章記載該欄位經過**離群值截斷（Winsorization）、粗粒度分箱（Binning）或遺漏值插補（Imputation）**，AI 必須主動向使用者發出方法論預警，**絕不將未查證的推論寫成鐵口直斷的結論**。
+3. **立即建立 `01_phase1_socratic_log.md` 初始骨架（嚴禁拖到收斂才一次補寫）**：
+   - 完成迴路一與迴路二掃描、準備進入迴路三首次互動前，**立即依 [`phase1_socratic_reading_guide.md`](./phase1_socratic_reading_guide.md) 建立 `01_phase1_socratic_log.md` 初始骨架**：寫入標頭與第 1 節（三層互斥分流驗算、`df_detail` 真實極值、偏態亮點與證據標籤），第 2、3、5 節明填 **`（待討論）`**（Medium 每週一圖／純分配導學之第 4 節標 `（本模式豁免）`）；後續迴路三每輪互動後即時覆寫對應小節。
 
 ---
 
@@ -49,7 +51,7 @@
    - 依使用者提示詞自動切換三軌：
      - **軌道 A（使用者已有明確切入角度）**：以 `df_detail` 真實統計量驗證使用者的切角，挑出最具反差感的「黃金數字（Hook）」，並延伸推演第二層因果或交叉對比結構。
      - **軌道 B（使用者僅有初步了解與興趣，想一起從資料找故事）**：啟動 **「廣角數據雷達（EDA Story Menu）」**，由 AI 根據 Python 掃描結果主動端出 **3～4 個最具新聞感與故事張力的「候選切角選單」**（如：① **極端倍數落差與右偏平均幻覺型**、② **反直覺背離／剪刀差型**、③ **長尾資源集中型**、④ **結構拆解／背景基準分面比較型**），每個候選切角皆附上真實數據亮點供使用者挑選，再透過互動問答逐步深挖、篩選收束。
-     - **軌道 C（使用者要求逐步導學分配與密度圖形 `step_by_step_tutor`）**：直接銜接 [`../formats/format_d_charts/families/family4_distribution_and_density.md`](../formats/format_d_charts/families/family4_distribution_and_density.md)，依序每次生成 1 張圖（直方圖 $\rightarrow$ KDE $\rightarrow$ ECDF $\rightarrow$ Q-Q $\rightarrow$ 箱形 $\rightarrow$ 小提琴 $\rightarrow$ 山脊 $\rightarrow$ 2D 直方圖 $\rightarrow$ 2D KDE 等高線 $\rightarrow$ 背景基準疊加分面比較四大案例），每張圖提供五步完整解說並停下來等待使用者回應。
+     - **軌道 C（使用者要求逐步導學分配與密度圖形 `step_by_step_tutor`）**：完成上述 `01_phase1_socratic_log.md` 骨架後，**畫第 1 張圖前仍須先依 [`../shared/router.md`](../shared/router.md) 與 [`../shared/blueprint_template.md`](../shared/blueprint_template.md) 建立 `02_phase2_generation_blueprint.md` 骨架**（鎖定 Format D `step_by_step_tutor`，完整列出三支柱所有選項並獲明示拍板清零 `[待使用者明示拍板]`，確認目標變數與 `df_detail` 口徑清零 `[待確認分枝細節]`），清零後再銜接 [`../formats/format_d_charts/families/family4_distribution_and_density.md`](../formats/format_d_charts/families/family4_distribution_and_density.md) 依序每次生成 1 張圖（直方圖 $\rightarrow$ KDE $\rightarrow$ ECDF $\rightarrow$ Q-Q $\rightarrow$ 箱形 $\rightarrow$ 小提琴 $\rightarrow$ 山脊 $\rightarrow$ 2D 直方圖 $\rightarrow$ 2D KDE 等高線 $\rightarrow$ 背景基準疊加分面比較四大案例），每張圖提供五步完整解說、即時更新 `01_phase1_socratic_log.md` 進度並停下來等待使用者回應。
 2. **製圖前確認條件「全預填確認表」＋ 原表 `df_other`（「其他」列）與 `4+1` 灰色長尾（`#CBD5E1`）之雙重語義消歧**：
    - **製圖條件全預填表**：向使用者展示由《資料說明書》與 `df_detail` 自動帶入的預填表（含：① 欄位 Schema 與枚舉映射、② 單位、③ **純明細 `df_detail` `Min/Max` vs. 全檔 `Min/Max`**、④ 指標極性同質化檢核、⑤ 缺失值 `NA` `#D9D9D9` 筆數、⑥ 超界值／Winsorization 狀態），僅需使用者與 AI 討論拍板 **「故事切角與圖表模式（`editorial_storytelling` vs. `pure_dataviz`）」、「發散色階中心基準（`#F5F6F7`）」與「`4+1` 長尾聚焦策略」**。
    - **原表 `df_other` vs. `4+1` 長尾灰柱（`#CBD5E1`）消歧鐵律**：
@@ -61,4 +63,4 @@
    - **防超譯與三層指標護欄**：在討論過程中，自動拿《資料說明書》第 6 章列出的**「生態謬誤（Ecological Fallacy，嚴格區分村里總額 $\neq$ 每納稅單位平均所得 $\neq$ 個人所得分布）」、「抽樣／申報母體涵蓋偏差」、「跨年名目金額 vs. 實質購買力」**幫使用者的論點把關。
    - **單一故事線漏斗收斂（針對 Medium 每週一圖／輕量數據敘事專欄任務）**：**豁免**模式 1 的 Step 4 跨域類比與 Step 5 多分支零刪減擴張，最終收斂定案為：
      - **「1 個核心數據故事主軸 ＋ 1～2 張圖表的敘事分工（主色破題 $\rightarrow$ 次色深挖）＋ `<= 1,600` 字報導大綱（含說明書第 6 章的 1 項核心外推邊界反思）」**。
-   - 使用者確認收斂大綱後，完整定稿 `01_phase1_socratic_log.md`（保持為獨立自洽之 Phase 1 思辨與數據探索紀錄，不附掛 Phase 2 藍圖連結），隨即讀取 [`../shared/router.md`](../shared/router.md) 進入第二階段「樹狀主幹分枝流程（主幹格式與全域預設 $\rightarrow$ 選定分枝 `01_plan.md`）」，並按時機 A 逐層寫入 `02_phase2_generation_blueprint.md`！
+   - **逐輪更新與 Phase 2 骨架交接（佔位符硬閘門）**：迴路三每輪互動即時覆寫 `01_phase1_socratic_log.md` 第 2 節（切角挑選）與第 3 節（深挖與製圖 6 條件全預填拍板）；使用者確認收斂大綱後，覆寫第 5 節並將狀態改為 `已完成`（保持獨立自洽，不附掛 Phase 2 藍圖連結），隨即讀取 [`../shared/router.md`](../shared/router.md) 並**立即依 [`../shared/blueprint_template.md`](../shared/blueprint_template.md) 建立 `02_phase2_generation_blueprint.md` 骨架**（未明示拍板之主幹項填 `[待使用者明示拍板]`、選定分枝填 `[待確認分枝細節]`）。**即使格式已透過「智慧直通」鎖定（如 `D+B`），仍須完整列出全域三支柱所有選項並獲使用者明示拍板（嚴禁將確認大綱／無異議視為默許預設）；藍圖殘留任何佔位符前絕對禁止生成圖表或文章！**

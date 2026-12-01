@@ -2,6 +2,7 @@
 
 > **單一職責定位（Single Responsibility）**：本檔專責 **Format A（視覺化知識圖譜 `.png`）** 的多圖拆分策略、五大瑞士網格拓撲（T1～T5）、主幹分叉連線與 `matplotlib`（搭配 [`../../scripts/generate_mindmap.py`](../../scripts/generate_mindmap.py) 引擎）座標級渲染工程守則，並收錄供 Format B 調用之 **A4 直向原生（`7.44"` / `189mm`）輕量流程簡圖輔助 API**。
 > - **前置選型與設計武器庫連動**：分枝規劃見 [`01_plan.md`](./01_plan.md)；驗收流程見 [`03_qa.md`](./03_qa.md)；若主幹或本分枝開啟模式 2（`editorial_narrative`：80/20 聚光燈高亮與瓶頸膠囊地標）請加載 **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)**；若開啟模式 3（`bespoke_metaphor`：`0~100` 畫布冰山分層／階梯漏斗／雙向天平空間隱喻）請加載 **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)**。
+> - **動工前藍圖硬閘門**：撰寫繪圖腳本或產圖前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 > - **筆風與色彩底線**：全圖文字受 `Slot 1`、`Slot 4`、`Slot 5` 與 `Slot 8` 控制，分層色彩與共通原則請見 [`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)（Format A 專屬之 $4 \to 2 \to 3$ 三層組塊、字級與留白規範由本檔定義）。知識圖譜色彩預設服務視覺引導與結構語意（`GLOBAL_COLOR_CONTRACT`），不強制綁定 `02_color_registry.json`；僅當圖譜節點或圖例色標明確對應統計圖表中的同一資料實體、且該元件支援配色覆寫時，始可調用 `get_active_registry().hex_for(name)` 精準對齊。
 
 > [!CAUTION]

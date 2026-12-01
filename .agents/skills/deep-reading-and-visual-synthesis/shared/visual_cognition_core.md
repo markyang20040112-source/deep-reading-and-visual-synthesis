@@ -21,7 +21,7 @@
 
 - **設計哲學與徹底解耦原則（Full Decoupling of Visual Geometry vs. Writing Style vs. Design Spectrum）**：
   - 底層視覺規範僅定義「空間幾何、字級對比與色彩結構」，**絕對不寫死任何單一行文語氣或單一裝飾風格**。
-  - 在 Phase 2 主幹定裝（[`style_and_color_core.md`](./style_and_color_core.md)）與各分枝 `01_plan.md` 局部覆寫中，透過「表達三支柱」統御所有選定之產出格式（Format A / B / C / D / E）：
+  - 在 Phase 2 主幹定裝（[`style_and_color_core.md`](./style_and_color_core.md)）與各分枝 `01_plan.md` 局部覆寫中，透過「表達三支柱」統御所有選定之產出格式（Format A / B / C / D / E）；主幹階段必須完整列出三支柱全部可用選項並獲使用者明示拍板、覆寫 `02_phase2_generation_blueprint.md` 內之 `[待使用者明示拍板]`（不可因格式智慧直通跳過，亦嚴禁推定默許）：
     1. **支柱 1：設計光譜與轉譯武器庫開／關**：依任務特性於 `standard_rigorous`（模式 1：標準嚴謹）、`editorial_narrative`（模式 2：資料八／經濟學人編輯室敘事，見 [`editorial_narrative_spec.md`](./editorial_narrative_spec.md)）與 `bespoke_metaphor`（模式 3：開放式創意材質與幾何空間隱喻武器庫，見 [`creative_armory/INDEX.md`](./creative_armory/INDEX.md)）間切換，可全域統一或分枝局部覆寫。
     2. **支柱 2：筆風設定檔（`Slot 1～8` 語氣與護欄全域穿透）**：控制所有生成內容的人設語氣、敘事節奏、標題句型、圖譜謂詞、統計圖表微文案、簡報講稿與禁用詞護欄。
     3. **支柱 3：分層顏色設定集（`chart_palettes` ＋ `document_themes` ＋ `derive_thematic_palette`）**：統籌數值色彩科學與文件視覺佈景主題。

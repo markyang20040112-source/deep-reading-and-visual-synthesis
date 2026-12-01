@@ -1,6 +1,6 @@
 # Format C 內容細節規劃（Step 1 定位、DISCAS 視距地板、單一議題章節與模式 3 Tier/DNA 決策大腦）
 
-> **單一職責定位（Single Responsibility）**：本檔為 **Format C（16:9 視距自適應簡報 `.pptx`）** 分枝的內容細節決策大腦，對應五步內容優先流程之 **Step 1（定位與視距地板）＋ Step 2（本分枝風格／模式 3 `Tier 1～3` 與 Topic Art Direction DNA 拍板）**，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format C 時按需開啟**。
+> **單一職責定位（Single Responsibility）**：本檔為 **Format C（16:9 視距自適應簡報 `.pptx`）** 分枝的內容細節決策大腦，對應五步內容優先流程之 **Step 1（定位與視距地板）＋ Step 2（本分枝風格／模式 3 `Tier 1～3` 與 Topic Art Direction DNA 拍板）**，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format C 且主幹三支柱已獲明示拍板（`## 0` 無 `[待使用者明示拍板]`）時按需開啟**。
 > - **核心邊界（不提前鎖死版型）**：本檔專責協助使用者拍板「北極星認知轉移」、「獨立閱覽／兩棲 vs. 現場口說定位」、「以觀看視距 $D/H$ 反推 DISCAS `min_font_pt` 字級地板」、「坑 2 寫作顆粒度分流」、「單一議題章節清單」與「模式 3 `Tier 1/2/3` 及 DNA 卡」；**具體版型代號嚴禁在此階段早鎖**，須待 **Step 3 文案審核凍結**後，才於 **Step 4A** 依文案內在邏輯自動配框架對齊。
 > - **自給自足邊界**：若簡報內僅需簡單流程、機制或四象限圖，直接於 [`02_build.md`](./02_build.md) 採用原生向量版型（`F3-A`、`F3-B`、`F4-A`）或模式 3 `Tier 3` `render_svg_to_png_300dpi` 渲染 HTML+SVG 透明底層，無須為此額外勾選 Format A 或 Format D。
 
@@ -70,7 +70,7 @@ $$\text{min\_font\_pt} = \max\left(12.0,\ \text{round}\left(3.18 \times \frac{D\
   1. **動態主題色票（`derive_slide_theme_from_topic()`）**：依主題語義與場域（開燈教室淺底安全組優先 vs. 可控深場發表）於 CIELAB 推導色票並強制通過 WCAG AA（$\ge 4.5:1$），杜絕千篇一律商務藍；
   2. **`image-generator` 無文字概念主視覺（存於 `02_outputs/assets/`）**：緊扣唯一核心隱喻且預留乾淨負空間，嚴禁商務握手／發光大腦圖庫照與無關裝飾圖（Bartsch & Cobern 2003）；
   3. **HTML+SVG `300 DPI` 透明視覺底層**：僅服務 1～2 頁核心系統／因果隱喻，視覺語彙與色票須與原生頁一體成型，標題與註解維持原生可編輯。
-- **Topic Art Direction DNA 卡（使用者拍板後寫入 `02_phase2_generation_blueprint.md` 之 `## Format C 分枝藍圖`）**：
+- **Topic Art Direction DNA 卡（使用者明示拍板後覆寫 `02_phase2_generation_blueprint.md` 之 `## Format C 分枝藍圖` 內 `[待確認分枝細節]`）**：
   ```markdown
   - **Topic Art Direction DNA 卡（Format C 模式 3）**：
     - **拍板等級與理由**：`Tier 1` / `Tier 2` / `Tier 3` — <選型依據>
@@ -99,4 +99,4 @@ $$\text{min\_font\_pt} = \max\left(12.0,\ \text{round}\left(3.18 \times \frac{D\
    - **Step 3 ⏸️ 文案審核關卡 ＆ 拍板文案保真鐵律（Approved Copy Fidelity Rule）**：主對話以人眼好讀之 Markdown 逐頁呈現文案草案供使用者審核拍板（不讓使用者讀原始 JSON），拍板後凍結寫入工作階段根目錄之 `02c_slide_spec_lock.json`（`copy` 區）；文案一經凍結即嚴禁 Step 4 未經同意壓縮或刪改內容（極端孤兒字微調須先列修改前後對照徵求同意）。
    - **Step 4A ⏸️ 渲染前純文字配置對齊關卡**：文案凍結後、動手渲染 `.pptx` 前，以人眼好讀之純文字「逐頁版面配置＋配圖對齊表」經使用者點頭鎖入 `02c_slide_spec_lock.json`（`layout` 區）；隨後可將 **Step 4B（確定性渲染）＋ Step 5（[`03_qa.md`](./03_qa.md) 方案 C 三階內部品管）** 交由獨立 Subagent 或單執行緒執行完畢後交付。
 
-**⏸️ 暫停關卡**：等待使用者確認 Format C 定位、DISCAS `min_font_pt` 地板、單一議題章節清單與分枝覆寫（含模式 3 Tier/DNA）後，立即寫入 `02_phase2_generation_blueprint.md` 之 **`## Format C 分枝藍圖`**，輪到 Format C 執行時進入 [`02_build.md`](./02_build.md)！
+**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認** Format C 定位、DISCAS `min_font_pt` 地板、單一議題章節清單與分枝覆寫（含模式 3 Tier/DNA；嚴禁將「僅改部分內容／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format C 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format C 執行時始得進入 [`02_build.md`](./02_build.md)！

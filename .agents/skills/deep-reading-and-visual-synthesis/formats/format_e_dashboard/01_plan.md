@@ -1,6 +1,6 @@
 # Format E 內容細節規劃（數據儀表板呈現架構、內部圖表與部署選型大腦）
 
-> **單一職責定位（Single Responsibility）**：本檔為 **Format E（零後端互動式 Web 數據儀表板 ＋ 選配靜態全景圖 `.png`）** 分枝的內容細節決策大腦，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format E 時按需開啟**。專責診斷「呈現模式 A / B / C（嚴禁寫死固定四圖頁籤）」、「內部圖表選型與 `02_color_registry.json` 連動」、「模式 2 / 3 前端組件與本分枝局部覆寫」及「雲端部署偏好」，拍板後寫入 `02_phase2_generation_blueprint.md` 之 **`## Format E 分枝藍圖`**，交由 [`02_build.md`](./02_build.md) ＋ [`03_qa.md`](./03_qa.md) 執行。
+> **單一職責定位（Single Responsibility）**：本檔為 **Format E（零後端互動式 Web 數據儀表板 ＋ 選配靜態全景圖 `.png`）** 分枝的內容細節決策大腦，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format E 且主幹三支柱已獲明示拍板（`## 0` 無 `[待使用者明示拍板]`）時按需開啟**。專責診斷「呈現模式 A / B / C（嚴禁寫死固定四圖頁籤）」、「內部圖表選型與 `02_color_registry.json` 連動」、「模式 2 / 3 前端組件與本分枝局部覆寫」及「雲端部署偏好」，獲明示拍板後覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format E 分枝藍圖`** 內的 `[待確認分枝細節]`，待藍圖佔位符全數清零後再交由 [`02_build.md`](./02_build.md) ＋ [`03_qa.md`](./03_qa.md) 執行。
 
 ---
 
@@ -34,4 +34,4 @@
 2. **雲端直推部署目標預告（`config/user_preferences.json` 之 `web_deploy.provider`）**：
    - 確認驗收完畢後要部署至單一平台（`netlify` / `cloudflare_pages` / `github_pages_fallback`）或先保留本機 Deploy-Ready 封裝（`none`）；若含機密或未公開數據，提前標記公開網址資料曝光風險。
 
-**⏸️ 暫停關卡**：等待使用者確認 Format E 呈現模式（A / B / C）、內部圖表組合、`df_other` 消歧、分枝覆寫與部署偏好後，立即寫入 `02_phase2_generation_blueprint.md` 之 **`## Format E 分枝藍圖`**；輪到 Format E 執行時，依 [`02_build.md`](./02_build.md) 建構並依 [`03_qa.md`](./03_qa.md) 驗收！
+**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認** Format E 呈現模式（A / B / C）、內部圖表組合、`df_other` 消歧、分枝覆寫與部署偏好（嚴禁將「僅改部分內容／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format E 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format E 執行時始得依 [`02_build.md`](./02_build.md) 建構並依 [`03_qa.md`](./03_qa.md) 驗收！
