@@ -13,14 +13,14 @@ Provides:
 - build_pptx_contact_sheet(png_paths, out_path, cols=4, rows=4, ...) -> str
 - build_pptx_qa_grids(png_paths, out_dir, ...) -> List[str]
 - cleanup_preview_artifacts(target_dir) -> List[str]
-- verify_medium_article_words(md_path_or_text, max_body_words=1600) -> dict
+- verify_medium_article_words(md_path_or_text, min_body_words=None, max_body_words=None, min_charts=None, max_charts=None, require_hr_footer=False) -> dict
 - verify_pptx_structure(pptx_path, min_font_pt=None, profile="reading", spec_lock_path=None, ...) -> dict
 - verify_dashboard_bundle(dashboard_dir) -> dict
 - verify_color_registry(session_dir) -> dict
 - check_matplotlib_text_collisions(fig, shrink_pt=1.5, print_report=True) -> dict
 - CLI:
   python verify_visual_outputs.py --input <file.pdf|file.pptx> [--out-dir <dir>] [--slides 1,4] [--qa-grids]
-  python verify_visual_outputs.py --verify-medium <02_medium_article.md>
+  python verify_visual_outputs.py --verify-medium <02_medium_article.md> [--min-words N] [--max-words M] [--require-footer]
   python verify_visual_outputs.py --verify-pptx <deck.pptx> [--min-font-pt 16.0] [--spec-lock <02c_slide_spec_lock.json>]
   python verify_visual_outputs.py --verify-dashboard <dashboard_dir>
   python verify_visual_outputs.py --cleanup <02_outputs_dir>
@@ -270,17 +270,21 @@ def _count_cjk_and_words(markdown_segment: str) -> int:
 
 def verify_medium_article_words(
     md_path_or_text: str,
-    max_body_words: int = 1600,
+    min_body_words: int | None = None,
+    max_body_words: int | None = None,
+    min_charts: int | None = None,
+    max_charts: int | None = None,
+    require_hr_footer: bool = False,
 ) -> dict:
     """
-    Verify a Format B Genre 5 Medium Data Storytelling Column (`02_medium_article.md`):
-    1. Splits body text from the trailing `---` official reference source block.
-    2. Computes `body_words` (excluding the `---` source block) and `total_words` (including it).
-    3. Verifies `body_words <= max_body_words` (<= 1,600 words).
+    Verify a Format B Medium / web native Markdown article (`02_medium_article.md`):
+    1. Splits body text from the trailing `---` official reference source / endnote block.
+    2. Computes `body_words` (excluding the `---` footer block) and `total_words` (including it).
+    3. Optionally verifies `min_body_words <= body_words <= max_body_words` only when user bounds are given.
     4. Verifies 100% Medium-native syntax (zero `<div`, `.card-grid-2`, `<table`, `<figure`, or Markdown tables).
-    5. Verifies chart count is 1 or 2 (`![...](...)`).
+    5. Optionally checks chart count (`![...](...)`) against `min_charts` / `max_charts` when specified.
     6. Verifies the source declaration does NOT falsely cite `資料說明書` as the official data source.
-    Returns a dict with `passed`, `body_words`, `footer_words`, `total_words`, `chart_count`, `issues`, and `stats_line`.
+    Returns a dict with `passed`, `body_words`, `footer_words`, `total_words`, `chart_count`, `issues`, `warnings`, and `stats_line`.
     """
     import re
     p = Path(md_path_or_text)
@@ -292,7 +296,7 @@ def verify_medium_article_words(
     # Remove existing word-count summary line so re-runs are idempotent
     cleaned_text = re.sub(r"(?m)^>?\s*📊\s*字數統計：.*$", "", raw_text).strip()
 
-    # Split at the horizontal rule `---` separating body from official source block
+    # Split at the horizontal rule `---` separating body from official source / endnote block
     hr_parts = re.split(r"(?m)^\s*---\s*$", cleaned_text)
     if len(hr_parts) >= 2:
         body_md = "\n---\n".join(hr_parts[:-1]).strip()
@@ -308,10 +312,19 @@ def verify_medium_article_words(
     total_words = body_words + footer_words
 
     issues: list[str] = []
+    warnings: list[str] = []
     if not has_hr_footer:
-        issues.append("缺少文末 `---` 水平分隔線與「參考資料來源」附註區塊。")
-    if body_words > max_body_words:
-        issues.append(f"正文字數 ({body_words} 字) 超過 Medium 專欄上限 ({max_body_words} 字)！")
+        msg = "未偵測到文末 `---` 水平分隔線與「註／參考資料來源」附註區塊（若本文有引用資料或須說明統計口徑，請補上）。"
+        if require_hr_footer:
+            issues.append(msg)
+        else:
+            warnings.append(msg)
+
+    if min_body_words is not None and body_words < min_body_words:
+        issues.append(f"正文字數 ({body_words} 字) 低於使用者指定下限 ({min_body_words} 字)！")
+    if max_body_words is not None and body_words > max_body_words:
+        issues.append(f"正文字數 ({body_words} 字) 超過使用者指定上限 ({max_body_words} 字)！")
+
     if re.search(r"<(div|table|figure)\b|\.card-grid-2", cleaned_text, re.IGNORECASE):
         issues.append("偵測到 Medium 不支援之自訂 HTML 標籤 (`<div>` / `<table>` / `<figure>` / `.card-grid-2`)。")
     if re.search(r"(?m)^\s*\|.*\|.*\n\s*\|\s*[-:]+", body_md):
@@ -319,16 +332,33 @@ def verify_medium_article_words(
 
     charts = re.findall(r"!\[[^\]]*\]\([^)]+\)", body_md)
     chart_count = len(charts)
-    if chart_count < 1 or chart_count > 2:
-        issues.append(f"圖表數量 ({chart_count} 張) 不符合『至少 1 張、至多 2 張』規定。")
+    if min_charts is not None and chart_count < min_charts:
+        issues.append(f"圖表數量 ({chart_count} 張) 低於指定下限 ({min_charts} 張)。")
+    if max_charts is not None and chart_count > max_charts:
+        issues.append(f"圖表數量 ({chart_count} 張) 超過指定上限 ({max_charts} 張)。")
 
     if footer_md and re.search(r"(資料來源|數據來源|取自)\s*[：:]\s*[^\n]*資料說明書", footer_md):
         issues.append("嚴禁將使用者自己生成的『資料說明書』寫成官方資料來源！必須填寫原始公開資料集之發布機關與名稱。")
 
-    status_str = f"符合 <= {max_body_words:,} 字規範" if body_words <= max_body_words else f"超過 <= {max_body_words:,} 字規範"
+    if min_body_words is not None and max_body_words is not None:
+        in_range = min_body_words <= body_words <= max_body_words
+        status_str = (
+            f"{'符合' if in_range else '未符'} {min_body_words:,}–{max_body_words:,} 字規範"
+        )
+    elif min_body_words is not None:
+        status_str = (
+            f"{'符合' if body_words >= min_body_words else '低於'} >= {min_body_words:,} 字下限"
+        )
+    elif max_body_words is not None:
+        status_str = (
+            f"{'符合' if body_words <= max_body_words else '超過'} <= {max_body_words:,} 字上限"
+        )
+    else:
+        status_str = "未設字數上下限，請依 03_qa.md 檢核冗餘字數"
+
     stats_line = (
-        f"📊 字數統計：正文共 {body_words} 字（不含文末參考資料來源，{status_str}；"
-        f"若含文末來源共 {total_words} 字）。"
+        f"📊 字數統計：正文共 {body_words} 字（不含文末註與來源，{status_str}；"
+        f"若含文末共 {total_words} 字）。"
     )
     return {
         "passed": len(issues) == 0,
@@ -337,6 +367,7 @@ def verify_medium_article_words(
         "total_words": total_words,
         "chart_count": chart_count,
         "issues": issues,
+        "warnings": warnings,
         "stats_line": stats_line,
     }
 
@@ -645,6 +676,9 @@ if __name__ == "__main__":
     parser.add_argument("--slides", type=str, default=None, help="Optional comma-separated 1-based slide indices for partial PPTX re-render (e.g., 1,4).")
     parser.add_argument("--qa-grids", action="store_true", help="When rendering a .pptx, also build 4x4 contact sheet and 1920x1080 HD 2x2 QA grids.")
     parser.add_argument("--verify-medium", "-m", type=str, default=None, help="Path to 02_medium_article.md to verify separated word count and Medium syntax.")
+    parser.add_argument("--min-words", type=int, default=None, help="Optional user-specified minimum body word count floor for Medium verification.")
+    parser.add_argument("--max-words", type=int, default=None, help="Optional user-specified maximum body word count ceiling for Medium verification.")
+    parser.add_argument("--require-footer", action="store_true", help="Fail Medium verification if trailing `---` endnote/source section is missing.")
     parser.add_argument("--verify-pptx", "-p", type=str, default=None, help="Path to .pptx file to verify two-track physical/typography/collision/fidelity rules & Speaker Notes.")
     parser.add_argument("--pptx-profile", type=str, default="reading", choices=["reading", "live"], help="PPTX verification profile (default: reading >=12.0pt; live >=16.0pt).")
     parser.add_argument("--min-font-pt", type=float, default=None, help="Optional override for minimum content font size floor in pt.")
@@ -660,8 +694,15 @@ if __name__ == "__main__":
     cleanup_dir = None
 
     if args.verify_medium:
-        report = verify_medium_article_words(args.verify_medium)
+        report = verify_medium_article_words(
+            args.verify_medium,
+            min_body_words=args.min_words,
+            max_body_words=args.max_words,
+            require_hr_footer=args.require_footer,
+        )
         print(report["stats_line"])
+        for w_msg in report.get("warnings", []):
+            print(f"[WARN] {w_msg}")
         if not report["passed"]:
             for iss in report["issues"]:
                 print(f"[ISSUE] {iss}")
@@ -713,8 +754,15 @@ if __name__ == "__main__":
         if t_path.is_dir():
             cleanup_dir = str(t_path)
         elif t_path.suffix.lower() == ".md":
-            report = verify_medium_article_words(str(t_path))
+            report = verify_medium_article_words(
+                str(t_path),
+                min_body_words=args.min_words,
+                max_body_words=args.max_words,
+                require_hr_footer=args.require_footer,
+            )
             print(report["stats_line"])
+            for w_msg in report.get("warnings", []):
+                print(f"[WARN] {w_msg}")
             if not report["passed"]:
                 for iss in report["issues"]:
                     print(f"[ISSUE] {iss}")

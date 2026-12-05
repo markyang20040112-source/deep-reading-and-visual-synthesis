@@ -41,9 +41,8 @@
 
 ## Format B 分枝藍圖（深度報告 ／ Medium 專欄）
 - **分枝狀態與覆寫**：[待確認分枝細節]（承襲主幹 或 指定模式／筆風／主題）
-- **體裁與路徑**：文體 1～4（A4 PDF ➔ `02_build_pdf.md`） / 文體 5（Medium `<=1,600` 字 ➔ `02_build_medium.md`）
-- **PDF 字體（文體 1～4）**：`modern_sans` / `clreq_kaiti`（標楷體＋首行空兩格）
-- **大綱與配圖分工**：<章節／七步大綱、內建 `7.44"` A4 簡圖切點或 D 配圖位置>
+- **載體與字數**：A4 PDF（`02_build_pdf.md`，字體 `modern_sans`/`clreq_kaiti`）或 Medium（`02_build_medium.md`）｜字數：`<依需求>`
+- **章節文體混搭**：<逐章指定 `genres/*.md`、配圖或 `7.44"` A4 簡圖切點>
 - **交付（`./02_outputs/`）**：`- [ ] <02_report.md / .pdf 或 02_medium_article.md> — <定位>`
 
 ## Format C 分枝藍圖（16:9 視距自適應簡報）

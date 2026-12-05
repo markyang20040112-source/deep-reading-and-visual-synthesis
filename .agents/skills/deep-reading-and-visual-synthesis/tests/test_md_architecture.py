@@ -117,6 +117,10 @@ def test_1_structural_completeness() -> None:
         "formats/format_a_diagram/03_qa.md",
         # Format B
         "formats/format_b_document/01_plan.md",
+        "formats/format_b_document/genres/empirical_data.md",
+        "formats/format_b_document/genres/analytical_argument.md",
+        "formats/format_b_document/genres/narrative_reflection.md",
+        "formats/format_b_document/genres/structured_blueprint.md",
         "formats/format_b_document/02_build_pdf.md",
         "formats/format_b_document/02_build_medium.md",
         "formats/format_b_document/03_qa.md",
@@ -238,6 +242,7 @@ def test_5_architectural_invariants() -> None:
     assert "render_svg_to_png_300dpi" in router_text, "shared/router.md must document Format C Mode 3 Tier 3 SVG API"
     assert "02c_slide_spec_lock.json" in router_text, "shared/router.md Subagent packet must include 02c_slide_spec_lock.json for Format C"
     assert "formats/format_d_charts/02_build_core.md" in router_text, "shared/router.md Subagent packet must include Format D SSOT for Format E"
+    assert "genres/*.md" in router_text, "shared/router.md Subagent packet must include Format B genres/*.md"
     assert "*_slide.png" in router_text, "shared/router.md Subagent packet must pass upstream Format D charts to Format B/C"
 
     p1_guide = (SKILL_ROOT / "phase1_reading" / "phase1_socratic_reading_guide.md").read_text(encoding="utf-8")
@@ -267,6 +272,15 @@ def test_5_architectural_invariants() -> None:
     assert "clreq_kaiti" in format_b_plan and "modern_sans" in format_b_plan, (
         "Format B PDF font choice must reside in formats/format_b_document/01_plan.md"
     )
+    for g_name in (
+        "empirical_data.md",
+        "analytical_argument.md",
+        "narrative_reflection.md",
+        "structured_blueprint.md",
+    ):
+        assert g_name in format_b_plan, (
+            f"Format B 01_plan.md missing orthogonal genre module: {g_name}"
+        )
 
 
 def test_6_skeleton_and_anti_skip_gate_consistency() -> None:

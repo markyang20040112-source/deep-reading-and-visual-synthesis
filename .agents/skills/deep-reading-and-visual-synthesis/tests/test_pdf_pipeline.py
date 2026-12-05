@@ -20,6 +20,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import pdf_report_engine as pre
+import verify_visual_outputs as vvo
 
 
 def test_1_short_and_long_table_rules() -> None:
@@ -78,10 +79,41 @@ def test_2_adaptive_pagination_and_single_browser_reuse() -> None:
         )
 
 
+def test_3_medium_verifier_flexible_bounds() -> None:
+    long_body = "# 測試文章\n\n" + ("實證數據與結構脈絡分析段落。" * 160)
+    assert len(long_body) > 1600
+
+    # Default call: no hardcoded 1600-word cap and allows 0-chart pure text articles
+    res_default = vvo.verify_medium_article_words(long_body)
+    assert res_default["passed"], f"Expected default call to pass without hardcoded cap: {res_default}"
+    assert res_default["body_words"] > 1600
+
+    # Optional user-specified floor & ceiling
+    res_min_fail = vvo.verify_medium_article_words("# 短文\n\n只有幾句話。", min_body_words=200)
+    assert not res_min_fail["passed"] and any("低於" in x for x in res_min_fail["issues"])
+
+    res_min_pass = vvo.verify_medium_article_words(long_body, min_body_words=1000)
+    assert res_min_pass["passed"]
+
+    res_max_fail = vvo.verify_medium_article_words(long_body, max_body_words=1200)
+    assert not res_max_fail["passed"] and any("超過" in x for x in res_max_fail["issues"])
+
+    # Footer separation and banned HTML / table / fake source checks still hold
+    with_footer = f"{long_body}\n\n---\n\n### 註\n官方來源：教育部統計處"
+    res_footer = vvo.verify_medium_article_words(with_footer)
+    assert res_footer["passed"]
+    assert res_footer["footer_words"] > 0 and res_footer["body_words"] < res_footer["total_words"]
+
+    bad_html = "# 標題\n\n<div>不支援</div>\n\n---\n\n資料來源：資料說明書"
+    res_bad = vvo.verify_medium_article_words(bad_html)
+    assert not res_bad["passed"] and len(res_bad["issues"]) >= 2
+
+
 def main() -> int:
     tests = [
         test_1_short_and_long_table_rules,
         test_2_adaptive_pagination_and_single_browser_reuse,
+        test_3_medium_verifier_flexible_bounds,
     ]
     failed = 0
     for fn in tests:

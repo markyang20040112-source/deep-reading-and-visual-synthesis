@@ -56,11 +56,12 @@ deep-reading-and-visual-synthesis/
     │   │   ├── 01_plan.md                                    # 無損分圖 (01/02/03+)、T1~T5 拓撲診斷與分枝覆寫
     │   │   ├── 02_build.md                                   # 23.8"×12.6"–15.4" 瑞士網格圖譜 (T1~T5) ＋ Format B 7.44" 直向簡圖 API
     │   │   └── 03_qa.md                                      # 零文字碰撞預檢、零穿線／真弧頂置中／避頭尾／清暫存驗收清單
-    │   ├── format_b_document/                                # [Format B 報告與專欄]
-    │   │   ├── 01_plan.md                                    # 文體 1~4 PDF（含字體 modern_sans / clreq_kaiti 與內建 A4 簡圖）vs. 文體 5 Medium
-    │   │   ├── 02_build_pdf.md                               # 文體 1~4：A4 自適應分頁印刷 PDF、注意力波峰波谷與內建 7.44" 直向簡圖
-    │   │   ├── 02_build_medium.md                            # 文體 5：<=1,600 字純淨原生 Markdown 專欄（禁 HTML/表格、免 PDF）
-    │   │   └── 03_qa.md                                      # 雙軌驗收：PDF 全頁轉圖檢查 vs. --verify-medium 分離計字與來源驗證
+    │   ├── format_b_document/                                # [Format B 報告與專欄 — 文體與載體三軸解耦]
+    │   │   ├── 01_plan.md                                    # 第一層診斷路由：章節級文體自由混搭（無預設組合）＋ 載體選型與字體
+    │   │   ├── genres/                                       # 第二層 A：按需載入 4 大章節文體模組（empirical_data / analytical_argument / narrative_reflection / structured_blueprint）
+    │   │   ├── 02_build_pdf.md                               # 第二層 B 載體：A4 自適應分頁印刷 PDF、注意力波峰波谷與內建 7.44" 直向簡圖
+    │   │   ├── 02_build_medium.md                            # 第二層 B 載體：Medium 原生 Markdown（禁 HTML/表格、免 PDF、字數依需求）
+    │   │   └── 03_qa.md                                      # 第三層雙軸驗收：逐章文體紀律＋冗餘偵測 vs. PDF 轉圖 / --verify-medium 技術驗收
     │   ├── format_c_slides/                                  # [Format C 16:9 視距自適應簡報]
     │   │   ├── 01_plan.md                                    # Step 1 北極星 AST、DISCAS 視距地板、單一議題清單 ＋ 模式 3 Tier 1~3 / DNA 卡
     │   │   ├── 02_build.md                                   # 五步管線、02c_slide_spec_lock.json、五大家族 13 版型 (F1-A~F5-C)、去方塊與 API

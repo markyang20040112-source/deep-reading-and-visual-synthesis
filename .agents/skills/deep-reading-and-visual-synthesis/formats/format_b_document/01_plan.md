@@ -1,42 +1,53 @@
-# Format B 內容細節規劃（深度報告體裁、PDF 字體與 Medium 專欄選型大腦）
+# Format B 內容與文體路由規劃（第一層：目的診斷 × 章節文體自由混搭 × 載體解耦）
 
-> **單一職責定位（Single Responsibility）**：本檔為 **Format B（深度分析報告 `.md`/`.pdf` 或 Medium 數據專欄 `.md`）** 分枝的內容細節決策大腦，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format B 且主幹三支柱已獲明示拍板（`## 0` 無 `[待使用者明示拍板]`）時按需開啟**。專責診斷「五大文體（文體 1～4 A4 PDF 深度報告 vs. 文體 5 Medium 專欄）」、章節與配圖分工、**Format B 專屬 PDF 字體（`modern_sans` vs. `clreq_kaiti`）** 以及本分枝局部覆寫，獲明示拍板後覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format B 分枝藍圖`** 內的 `[待確認分枝細節]`，待藍圖佔位符全數清零後再互斥單開 [`02_build_pdf.md`](./02_build_pdf.md) 或 [`02_build_medium.md`](./02_build_medium.md) 搭配 [`03_qa.md`](./03_qa.md) 執行。
-
----
-
-## 一、 第一步：五大報告與專欄體裁選型顧問表（5 Document Genres Diagnostic Matrix）
-
-依據素材來源、目標讀者與發布媒介，查表診斷出**首選推薦文體 ＋ 推薦理由 ＋ 備選方案**：
-
-| 文體類型 | 觸發情境與最佳適用素材（何時首選） | 核心結構與篇幅權重配比（`%`） | 產出形式與互斥終端規格檔 |
-| :--- | :--- | :--- | :--- |
-| **文體 1：深度綜合評論**<br>*(Comprehensive Synthesis)* | 跨領域長文、多學科理論交鋒、歷史脈絡重構與批判反思 | ① 核心命題與金字塔結論 (`15%`) $\rightarrow$ ② 原文論證脈絡與實證拆解 (`35%`) $\rightarrow$ ③ 跨領域視角與結構映射 (`25%`) $\rightarrow$ ④ 反思盲點與延伸應用 (`25%`) | `.md` + A4 印刷級 `.pdf`<br>$\rightarrow$ [`02_build_pdf.md`](./02_build_pdf.md) |
-| **文體 2：高階決策備忘錄**<br>*(Executive Strategy Memo)* | 商業調查報告、產業研究、策略轉型或具量化實證的政策分析 | ① 執行摘要與 SCQA 破題 (`15%`) $\rightarrow$ ② 核心矛盾與實證數據診斷 (`25%`) $\rightarrow$ ③ 系統架構與失效機制解剖 (`30%`) $\rightarrow$ ④ 雙軌治理與分階段行動路線圖 (`30%`) | `.md` + A4 印刷級 `.pdf`<br>$\rightarrow$ [`02_build_pdf.md`](./02_build_pdf.md) |
-| **文體 3：方法論實踐藍圖**<br>*(Methodological Blueprint)* | 工程架構、演算法、資料治理管線、SOP 或技術操作指南 | ① 核心設計哲學與邊界 (`15%`) $\rightarrow$ ② 系統架構與運作機制 (`35%`) $\rightarrow$ ③ 落地步驟與檢核矩陣 (`30%`) $\rightarrow$ ④ 常見反模式與防禦對策 (`20%`) | `.md` + A4 印刷級 `.pdf`<br>$\rightarrow$ [`02_build_pdf.md`](./02_build_pdf.md) |
-| **文體 4：跨域知識卡片組**<br>*(Atomic Knowledge Cards)* | 概念密度極高之教材或經典，需拆解為可複用的個人知識原子卡片 | ① 全局概念索引地圖 (`15%`) $\rightarrow$ ② 原子概念卡（白話定義、運作機制、正反案例、跨域連結）(`65%`) $\rightarrow$ ③ 實踐自測清單 (`20%`) | `.md` + A4 印刷級 `.pdf`<br>$\rightarrow$ [`02_build_pdf.md`](./02_build_pdf.md) |
-| **文體 5：Medium 每週一圖數據敘事專欄**<br>*(Medium Data Storytelling Column)* | **CSV 原始檔＋《資料說明書》**、公開數據新聞、或課堂「每週一圖」作業（追求手機與網頁流暢快讀） | ① 新聞感標題與黃金數字 Hook (`15%`) $\rightarrow$ ② 圖 1 嵌入與結構拆解短段落 (`35%`) $\rightarrow$ ③ 數據金句引言塊與圖 2 深挖 (`35%`) $\rightarrow$ ④ 第 6 章解讀邊界反思 (`15%`) ＋ `---` 分離計字官方來源 | **僅產出 Medium 原生 `.md`**（正文 `<= 1,600` 字、**禁用 HTML/表格、免 PDF**）<br>$\rightarrow$ [`02_build_medium.md`](./02_build_medium.md) |
+> **單一職責定位（Single Responsibility）**：本檔為 **Format B（文字報告／專欄分枝）** 的**第一層決策與診斷大腦**，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format B 且主幹三支柱已獲明示拍板（`## 0` 無 `[待使用者明示拍板]`）時按需開啟**。
+> - **三軸徹底解耦架構**：
+>   1. **全域筆風（`config/*_styles/*.md` `Slot 1～8`）**：決定「**誰在說話**」（人稱、語氣冷熱度、約數或精確風格）。
+>   2. **章節文體模組（`genres/*.md`，按需載入）**：決定「**這一章要做什麼溝通任務、守什麼認知紀律**」，可依文章目的與各章節（或段落）需求**自由混搭**。
+>   3. **輸出載體（[`02_build_pdf.md`](./02_build_pdf.md) vs. [`02_build_medium.md`](./02_build_medium.md)）**：決定「**最終生成什麼檔案與排版規格**」，與寫作文體完全獨立。
+> - **確認與交接**：提案獲使用者明示拍板後，將「章節 × 文體混搭表」、輸出載體、字數要求（如有）與局部覆寫寫入 `02_phase2_generation_blueprint.md` 之 **`## Format B 分枝藍圖`**，清零所有 `[待確認分枝細節]` 後，**僅按需載入本次有用到的 `genres/*.md` 模組 ＋ 選定的單一載體檔 ＋ [`03_qa.md`](./03_qa.md)**（未選用之文體與載體 **0 讀取**）。
 
 ---
 
-## 二、 第二步：結構骨架、圖文配置與 Format B 專屬字體設定
+## 一、 第一步：文章目的診斷與「章節級文體自由混搭」判斷依據
 
-1. **若推薦為文體 1～4（A4 PDF 深度報告）**：
-   - **動態擴章無損承載**：依 Phase 1 收斂分支總數動態規劃一級章節（`壹、貳、參、肆、伍、陸、柒...`），確保每個核心論證與批判延伸分支擁有獨立章節，絕不強制壓縮總頁數。
-   - **自給自足 A4 直向簡圖切點（免勾選 Format A）**：確認每個大章節採「敘事散文（波谷）$\rightarrow$ 三線表／卡片矩陣／公式盒（波峰）$\rightarrow$ 洞見收斂」交錯節律；同時掃描各章節抽象度，預先標註哪 1～2 個核心機制章節直接呼叫 `generate_mindmap.py` 之 **`setup_a4_portrait_canvas()`** 安插 **A4 直向原生輕量流程簡圖（`7.44"` / `189mm` 寬，`300 DPI`）**。**嚴禁將高密度 Format A 知識圖譜或 Format E 靜態全景圖塞入 PDF 報告（亦禁用 A4 橫向跨頁）**，全景大圖一律維持獨立檔案交付。
-   - **Format B 專屬 PDF 字體確認（Format B 專屬設定）**：
-     - **`modern_sans`（預設）**：現代無襯線正黑體（`Microsoft JhengHei` / `PingFang TC` / `Noto Sans CJK TC`），適用商業策略備忘錄、技術藍圖與現代評論。
-     - **`clreq_kaiti`**：台灣大專院校正式中文課程報告／傳統公文書模式（W3C CLReq `DFKai-SB` 標楷體 ＋ 正文散文段落首行空兩格 `text-indent: 2em`；表格、卡片、收斂框與圖說維持不縮排）。
-   - **與 Format C 預設獨立**：確認 PDF 報告與 PPTX 簡報維持**預設獨立**（除非使用者特別要求於報告中列出簡報頁次配當）。
-2. **若推薦為文體 5（Medium 專欄）**：
-   - 鎖定 **單一故事線（Single Hook）** 與七步敘事大綱，明確分配 **圖 1（`01_chart_hook.png`）** 與選配之 **圖 2（`02_chart_drilldown.png`）** 在文章中的敘事分工（兩者須互補為 $1+1>2$，且為各自獨立單面板圖片；免編譯 PDF，免選 PDF 字體）。
+規劃前先診斷兩件事：**整篇文章要達成什麼溝通目的？各個章節／區段分別承擔什麼功能？** 依據下方四類文體模組的判斷依據，為每個章節獨立指派單一文體或進行跨章節混搭（**本表僅提供判斷依據與自由混搭概念，刻意不設預設組合範本，請依每次任務真實需求從零規劃**）：
+
+| 文體模組（`genres/`） | 判斷依據：何時為該章節選用本模組 | 核心溝通任務與認知紀律 |
+| :--- | :--- | :--- |
+| **1. 數據實證文體**<br>[`empirical_data.md`](./genres/empirical_data.md) | 該章節涉及**統計指標、開放資料／《資料說明書》解讀、跨期或跨群組數據對比** | 嚴守四類推論邊界（相關 $\neq$ 因果、分布 $\neq$ 動機、跨群體 $\neq$ 個人反事實報酬、不把 A 指標腦補成 B 現象）；數字強制綁定分母與口徑；去誇飾標籤、去圖表報幕語、文末統一「註」。<br>*（優先規則：啟用本章節文體時，其證據紀律與去誇飾規則優先於筆風檔中可能衝突之修辭慣例。）* |
+| **2. 論述剖析文體**<br>[`analytical_argument.md`](./genres/analytical_argument.md) | 該章節負責**提出命題、拆解因果／制度運作機制、理論交鋒、策略診斷或跨域結構映射** | 金字塔命題推進、論述因果時強制「機制補橋」、區分「經驗事實」與「分析假說」、納入反例與邊界條件。 |
+| **3. 敘事引導與延伸思辨／抒情文體**<br>[`narrative_reflection.md`](./genres/narrative_reflection.md) | 該章節負責**情境／直覺破題、具體個案故事、第一人稱／同儕反思、抒情共鳴，或需要有目的感的結尾收束** | 以真實場景或生活直覺建立張力與溫度（不空轉、不重複修辭）；用於結尾時採**「證據邊界內的引導式思考」**——先收斂本文已釐清的層次，再拋出 1～3 個錨定前文事實、指向明確的思考問題或延伸方向（不硬開未驗證藥方，也不寫平淡免責句）。 |
+| **4. 結構化實踐與知識卡文體**<br>[`structured_blueprint.md`](./genres/structured_blueprint.md) | 該章節負責**系統架構、操作流程（SOP）、檢核矩陣、原子知識卡片或反模式防禦清單** | 並列項目結構對稱、必附適用前提與常見反模式、依輸出載體適配排版（PDF 用表格／卡片、Medium 轉純淨條列）並避免視覺網格疲勞。 |
+
+---
+
+## 二、 第二步：獨立選擇輸出載體、字數需求與配圖規劃
+
+文體決定完畢後，**獨立選擇最終交付的檔案載體與版型細節**（任一載體皆可承載上述任一種或混搭的章節文體）：
+
+1. **載體 A：A4 印刷級深度報告（`.md` + `.pdf` $\rightarrow$ [`02_build_pdf.md`](./02_build_pdf.md)）**
+   - **結構與擴章**：依 Phase 1 收斂分支或本次目的動態規劃一級章節（`壹、貳、參...`），不強制壓縮總頁數；並確認圖文交錯節律（若含 `structured_blueprint` 表格／卡片，須搭配前導敘事與收斂）。
+   - **自給自足 A4 直向簡圖切點（免勾選 Format A）**：標註哪 1～2 個機制章節直接呼叫 `generate_mindmap.py` 之 `setup_a4_portrait_canvas()` 安插 `7.44"` / `189mm` 直向輕量簡圖（嚴禁塞入高密度 Format A 全景圖或 A4 橫向跨頁）。若納入 Format D 統計圖，標明安插章節與互文導讀分工。
+   - **Format B 專屬 PDF 字體確認**：
+     - **`modern_sans`（預設）**：現代無襯線正黑體（`Microsoft JhengHei` / `PingFang TC` / `Noto Sans CJK TC`）。
+     - **`clreq_kaiti`**：台灣大專院校正式中文課程報告／傳統公文書模式（W3C CLReq `DFKai-SB` 標楷體 ＋ 正文散文首行空兩格 `2em`，表格／卡片／收斂框／圖說不縮排）。
+   - **與 Format C 預設獨立**：維持與 PPTX 簡報獨立（除非使用者明示要求於報告中列簡報頁次配當）。
+
+2. **載體 B：Medium / 網頁純淨原生 Markdown（`.md`，免 PDF $\rightarrow$ [`02_build_medium.md`](./02_build_medium.md)）**
+   - **原生相容與免編譯**：100% 原生 Markdown（全面禁用 HTML 卡片／`<table>`／`<figure>` 與 Markdown 表格），免編譯 PDF。
+   - **配圖分工（按需選配）**：若搭配統計圖表，須為各自獨立的單面板 `300 DPI` `.png`（嚴禁 `ncols=2` 橫向並排雙子圖），並在規劃中明確分配每張圖在對應章節中的任務（純論述或思辨文章亦可為 `0` 張）。
+
+3. **字數與篇幅原則（無寫死上限，以去冗餘為核心）**
+   - **不預設固定字數上限**：正文字數的**下限或上限完全由使用者依發布需求或作業規範指定**；若使用者未指定字數限制，則不為篇幅硬砍合理展開的內容，改於 [`03_qa.md`](./03_qa.md) 執行嚴格的**冗餘字數偵測**（清除重複敘述、無關支線數字、圖表報幕語與空洞套語）。
 
 ---
 
 ## 三、 第三步：本分枝混合式局部覆寫與提案確認
 
-向使用者提出 **Format B 分枝體裁與章節大綱提案**，同時確認是否覆寫主幹預設（見 [`../../shared/style_and_color_core.md`](../../shared/style_and_color_core.md)）：
-- **設計模式覆寫（可選）**：承襲主幹，或針對文體 1～4 PDF 開啟 **模式 2 編輯室社論組件**（`.editorial-masthead`、`.big-stat-callout`、`.myth-reality-split`、`.methodology-traffic-light`，見 [`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)）或 **模式 3 主題裝幀**。
-- **筆風與佈景主題覆寫（可選）**：承襲主幹，或單獨為 Format B 指定筆風檔（`Slot 1, 3, 4, 8`）與 `document_theme`。
-- **PDF 字體（僅文體 1～4）**：確認 `modern_sans` 或 `clreq_kaiti`。
+向使用者提出 **Format B 規劃提案**，包含：
+- **文章目的與「章節 × 文體混搭表」**（逐章說明選用哪些 `genres/*.md` 模組及原因）
+- **輸出載體**（A4 PDF 或 Medium 原生 `.md`）、**字數需求（如有）**、**配圖／簡圖位置**與 **PDF 字體（若選 PDF）**
+- **局部覆寫（可選）**：承襲主幹，或單獨為 Format B 指定模式 2（[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)）／模式 3、筆風檔或 `document_theme`。
 
-**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認** Format B 體裁、大綱、配圖位置、PDF 字體（若文體 1～4）與分枝覆寫（嚴禁將「僅改大綱／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format B 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format B 執行時始得依體裁互斥載入 [`02_build_pdf.md`](./02_build_pdf.md) 或 [`02_build_medium.md`](./02_build_medium.md) 並執行 [`03_qa.md`](./03_qa.md) 驗收。
+**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認**上述 Format B 章節文體配置、輸出載體、字數條件（如有）、配圖位置、PDF 字體（若選 PDF）與分枝覆寫（嚴禁將「僅改大綱／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format B 分枝藍圖`** 內的 `[待確認分枝細節]`。**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，依藍圖僅載入**有用到的 `genres/*.md` ＋ 選定單一載體檔（[`02_build_pdf.md`](./02_build_pdf.md) 或 [`02_build_medium.md`](./02_build_medium.md)）＋ [`03_qa.md`](./03_qa.md)** 開工撰寫與驗收。
