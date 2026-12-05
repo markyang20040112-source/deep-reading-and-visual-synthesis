@@ -1,0 +1,42 @@
+name: "🐛 異常回報 (Bug Report)"
+description: 回報圖表文字重疊、素材擷取失敗、排版破版或腳本執行錯誤
+title: "[FR-BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感謝回報！請簡單描述遇到的問題，這能幫助這個技能庫持續進化。
+  - type: dropdown
+    id: output_format
+    attributes:
+      label: 發生問題的階段或產出格式
+      options:
+        - "啟動初始化 / 更新檢查"
+        - "素材匯入（網頁 / YouTube / PDF / Word / 數據表）"
+        - "格式 A：知識圖譜"
+        - "格式 B：A4 PDF 報告 / Medium 專欄"
+        - "格式 C：16:9 簡報 (.pptx)"
+        - "格式 D：量化統計圖"
+        - "格式 E：互動數據儀表板"
+        - "其他"
+    validations:
+      required: true
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: 實際發生的狀況
+      description: 請說明看到了什麼異常、報錯訊息或排版問題（可直接貼上截圖）。
+      placeholder: "例如：在產出格式 A 圖譜時，右側兩張卡片文字發生微幅重疊..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: 期待的正常表現
+      placeholder: "例如：卡片之間應保有清晰間距，無壓字現象。"
+  - type: input
+    id: environment
+    attributes:
+      label: 執行環境（選填）
+      placeholder: "例如：Windows 11 / Python 3.11 / Antigravity"

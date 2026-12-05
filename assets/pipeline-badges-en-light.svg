@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 44" width="960" height="44" role="img" aria-label="Sequential Workflow Badges: 01 Ingest Sources to 05 Auto QA Delivery">
+  <style>
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif; }
+  </style>
+  <!-- Step 01 -->
+  <rect x="1" y="5" width="138" height="34" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="70" y="26.5" class="font-sans" font-size="12.5" font-weight="700" fill="#1E293B" text-anchor="middle">01 Ingest Sources</text>
+
+  <text x="151" y="26.5" class="font-sans" font-size="14" font-weight="700" fill="#64748B" text-anchor="middle">→</text>
+
+  <!-- Step 02 -->
+  <rect x="163" y="5" width="146" height="34" rx="7" fill="#FFF0F5" stroke="#C46487" stroke-width="1.2"/>
+  <text x="236" y="26.5" class="font-sans" font-size="12.5" font-weight="700" fill="#8D3658" text-anchor="middle">02 Guided Reading</text>
+
+  <text x="321" y="26.5" class="font-sans" font-size="14" font-weight="700" fill="#64748B" text-anchor="middle">→</text>
+
+  <!-- Step 03 -->
+  <rect x="333" y="5" width="136" height="34" rx="7" fill="#FFF3EA" stroke="#CA6F35" stroke-width="1.2"/>
+  <text x="401" y="26.5" class="font-sans" font-size="12.5" font-weight="700" fill="#97481B" text-anchor="middle">03 Style &amp; Layout</text>
+
+  <text x="481" y="26.5" class="font-sans" font-size="14" font-weight="700" fill="#64748B" text-anchor="middle">→</text>
+
+  <!-- Step 04 -->
+  <rect x="493" y="5" width="150" height="34" rx="7" fill="#EBF7F9" stroke="#2C8B9F" stroke-width="1.2"/>
+  <text x="568" y="26.5" class="font-sans" font-size="12.5" font-weight="700" fill="#0E5B6B" text-anchor="middle">04 5 Visual Outputs</text>
+
+  <text x="655" y="26.5" class="font-sans" font-size="14" font-weight="700" fill="#64748B" text-anchor="middle">→</text>
+
+  <!-- Step 05 -->
+  <rect x="667" y="5" width="152" height="34" rx="7" fill="#F1F7EE" stroke="#5E8F56" stroke-width="1.2"/>
+  <text x="743" y="26.5" class="font-sans" font-size="12.5" font-weight="700" fill="#396032" text-anchor="middle">05 Auto QA Delivery</text>
+</svg>

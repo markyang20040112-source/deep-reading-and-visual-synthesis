@@ -1,0 +1,151 @@
+[繁體中文](./README.md) ｜ **English**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg">
+  <img alt="Deep Reading & Visual Synthesis" src="./assets/banner-light.svg" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/pipeline-badges-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/pipeline-badges-en-light.svg">
+  <img alt="Workflow: 01 Ingest Sources → 02 Guided Reading → 03 Style & Layout → 04 5 Visual Outputs → 05 Auto QA Delivery" src="./assets/pipeline-badges-en-light.svg" width="100%">
+</picture>
+
+[Why This Skill](#why) · [5 Output Formats](#formats) · [Showcase](#showcase) · [Quick Start](#quickstart) · [Architecture](#architecture) · [License](#feedback)
+
+---
+
+<a id="why"></a>
+
+## 💡 Why This Skill?
+
+Dropping long articles, videos, or raw data tables into a generic AI prompt often gives you forgettable summaries, miscalculated numbers, and inconsistent visual formatting across sessions.
+
+**Deep Reading & Visual Synthesis** turns your AI assistant into a **structured thinking partner** paired with a **deterministic visual publishing engine**:
+
+> [!TIP]
+> **Key Highlights**
+> 1. **Guided Understanding First (with Fast-Track Support)**: Automatically cleans and archives web pages, YouTube transcripts, PDFs, Word docs, or data tables, then guides structured inquiry before rendering—or skips straight to visual synthesis on command.
+> 2. **One-Time Style & Palette Setup**: First-time users build their own perceptually balanced color palette and 8-slot writing style profile. Personal configs and reading logs stay isolated via `.gitignore`, safe from upstream skill updates.
+> 3. **Automated Visual QA Before Delivery**: Deterministic Python/Playwright renderers handle layout spacing, cross-chart color locking, and collision checks, cleaning up temporary files before presenting final deliverables.
+
+---
+
+<a id="formats"></a>
+
+## 🎨 Five Output Formats
+
+| Format | Deliverable | Best For | Key Capability |
+| :--- | :--- | :--- | :--- |
+| **A · Knowledge Map** | High-res panoramic `.png` | Grasping complex articles, frameworks, or comparisons at a glance | Collision-free Swiss grid layout with lossless multi-chart splitting |
+| **B · Report & Column** | Print-grade A4 `.pdf` or `.md` column | Formal research notes, executive briefs, or editorial columns | Embedded portrait diagrams in PDF; clean length-checked Markdown |
+| **C · Slide Deck** | 16:9 `.pptx` presentation | Talks, class presentations, and executive briefings | Viewing-distance typography, 13 layout families, 3-stage visual QA |
+| **D · Quantitative Charts** | High-res `.png` (5 families, 30+ types) | Data journalism, empirical analysis, and distribution exploration | Standard editorial & creative metaphor modes with locked category colors |
+| **E · Web Dashboard** | Zero-backend single-page web app | Interactive exploration with filters, tooltips, and drill-downs | Runs offline in any browser or deploys directly to static hosting |
+
+---
+
+<a id="showcase"></a>
+
+## 🖼️ Output Showcase
+
+All examples below were generated from public research articles and open government datasets (private notes and personal profiles are strictly excluded via `.gitignore`):
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./assets/showcase/01_knowledge_map_mckinsey.png">
+        <img src="./assets/showcase/01_knowledge_map_mckinsey.png" alt="Format A Knowledge Map: Enterprise AI Transformation" width="100%">
+      </a>
+      <br />
+      <strong>Format A · Knowledge Map</strong><br />
+      Synthesizes a dense strategy article into structured problem roots, four core pillars, and real-world case evidence without overlapping labels.
+    </td>
+    <td width="50%" valign="top">
+      <a href="./assets/showcase/02_chart_scissors_standard.png">
+        <img src="./assets/showcase/02_chart_scissors_standard.png" alt="Format D Standard Chart: Tourism Scissors Gap" width="100%">
+      </a>
+      <br />
+      <strong>Format D · Editorial Line &amp; Gap Chart</strong><br />
+      Highlights multi-year divergence using clean direct labels, shaded gap bands, and structured source footnotes.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./assets/showcase/03_chart_horizon_creative.png">
+        <img src="./assets/showcase/03_chart_horizon_creative.png" alt="Format D Creative Metaphor: Horizon Mirror Area Chart" width="100%">
+      </a>
+      <br />
+      <strong>Format D · Creative Metaphor Mode</strong><br />
+      Reimagines the same dataset as an above/below horizon mirror with a 1:1 flipped reference line to make imbalance immediately intuitive.
+    </td>
+    <td width="50%" valign="top">
+      <a href="./assets/showcase/04_chart_momentum_arrows.png">
+        <img src="./assets/showcase/04_chart_momentum_arrows.png" alt="Format D Bidirectional Momentum Arrows Chart" width="100%">
+      </a>
+      <br />
+      <strong>Format D · Bidirectional Momentum Arrows</strong><br />
+      Encodes direction and magnitude between two metrics simultaneously with an aligned delta column on the right.
+    </td>
+  </tr>
+</table>
+
+---
+
+<a id="quickstart"></a>
+
+## 🚀 Quick Start
+
+1. **Clone the repository** (works 100% locally—no cloud accounts required):
+   ```bash
+   git clone https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis.git
+   ```
+2. **Install core Python dependencies** (Python 3.10+ recommended):
+   ```bash
+   pip install matplotlib numpy pandas
+   ```
+3. **Start a session**:
+   Provide an article URL, YouTube link, PDF/Word file, or dataset to your AI agent. On first run, an interactive onboarding wizard guides you through a 1-minute setup for your personal palette and writing style.
+
+<details>
+<summary>🔧 Optional Dependencies & 7-Suite Regression Test Command</summary>
+
+- **Optional packages for PDF, PPTX, and automatic web/document ingestion**:
+  ```bash
+  pip install Pillow python-pptx playwright pymupdf pymupdf4llm python-docx requests youtube-transcript-api
+  playwright install chromium
+  ```
+- **Run all 7 automated safety-net test suites**:
+  ```bash
+  py .agents/skills/deep-reading-and-visual-synthesis/tests/run_all.py
+  ```
+
+</details>
+
+---
+
+<a id="architecture"></a>
+
+## 🏗️ Architecture Overview
+
+![Deep Reading & Visual Synthesis System Architecture](./技能說明與架構圖/skill_architecture_overview.png)
+
+> 📖 For the complete module-by-module specification in Traditional Chinese, see [技能介紹與架構指南.md](./技能說明與架構圖/技能介紹與架構指南.md) and the tree router [SKILL.md](./.agents/skills/deep-reading-and-visual-synthesis/SKILL.md).
+
+```mermaid
+flowchart LR
+    S0["01 Ingest Sources<br/>Web / Video / PDF / Table"] --> P1["02 Guided Reading<br/>Structured Inquiry & Audit"]
+    P1 --> Trunk["03 Style & Layout<br/>Thin Trunk & Branch Plan"]
+    Trunk --> Formats["04 5 Visual Outputs<br/>A Map · B PDF · C Slides · D Charts · E Web"]
+    Formats --> QA["05 Auto QA Delivery<br/>Collision & Color Verification"]
+```
+
+---
+
+<a id="feedback"></a>
+
+## 💬 Feedback & License
+
+- **Bug Reports & Ideas**: Open a structured form on [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) (matching the built-in `FR-*` feedback categories).
+- **License**: Released under the [MIT License](./LICENSE) (`Copyright (c) 2026 Mark Yang`).

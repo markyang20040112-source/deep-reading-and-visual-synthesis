@@ -1,130 +1,204 @@
-# Deep Reading & Visual Synthesis (深度閱讀引導與視覺化知識統整技能庫)
+**繁體中文** ｜ [English](./README.en.md)
 
-本倉庫包含 **「深度閱讀引導與視覺化知識統整（Deep Reading & Visual Synthesis）」** Agent 技能之完整樹狀模組化規範、科學渲染引擎，以及公私雙倉庫隔離範本架構。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg">
+  <img alt="深度閱讀引導與視覺化知識統整 — Deep Reading & Visual Synthesis" src="./assets/banner-light.svg" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/pipeline-badges-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/pipeline-badges-light.svg">
+  <img alt="執行順序：01 匯入素材 → 02 對話讀透 → 03 挑風格與版型 → 04 五大視覺產出 → 05 自動品管交付" src="./assets/pipeline-badges-light.svg" width="100%">
+</picture>
+
+[為什麼做這個技能](#why) · [五大產出格式](#formats) · [實戰成果畫廊](#showcase) · [快速上手](#quickstart) · [系統架構](#architecture) · [回饋與授權](#feedback)
 
 ---
 
-## 🏗️ 全系統架構總覽圖與完整介紹（System Architecture Overview）
+<a id="why"></a>
 
-![Deep Reading & Visual Synthesis 核心架構圖](技能說明與架構圖/skill_architecture_overview.png)
+## 💡 為什麼做這個技能？
 
-> 📖 **想由淺入深了解這個技能怎麼用、有哪些設計巧思，以及各 `.md` / `.py` 檔案的詳細分工？**
-> 請閱讀 👉 **[技能介紹與架構指南（白話功能解說 ＋ 完整架構流程與模組職責）](技能說明與架構圖/技能介紹與架構指南.md)**
+平常把長文、論文、影片連結或數據表直接丟給一般 AI，最常遇到三個問題：**只拿到看完就忘的罐頭摘要**、**數據分析容易亂猜算錯或把合計列混進去**，以及**每次開新對話都要重講自己喜歡的配色、語氣與版面習慣**。
+
+**「深度閱讀引導與視覺化知識統整」**就是為了把 AI 從「代寫摘要機器」升級成**陪伴思考的導讀夥伴 × 出版級製圖工作室**：
+
+> [!TIP]
+> **這個技能的三大特色**
+> 1. **先讀透、再出圖（趕時間也能一鍵直通）**：會把網頁、YouTube 字幕、PDF、Word 或表格整理成乾淨底稿，透過分段提問陪你挖出關鍵洞見，也支援明確指令直接跳關生成成品。
+> 2. **專屬配色與筆風，一次設定永久生效**：首次啟用會引導你建立專屬色票與寫作語氣；個人設定與歷史閱讀紀錄皆受 `.gitignore` 隔離保護，更新技能核心絕不覆蓋你的心血。
+> 3. **做完自動檢查防撞與跑色，沒過關不交付**：所有圖表與排版皆由底層程式精準算座標並自動轉圖檢查，確認零壓字、零破版並清理暫存檔後才交到你手上。
 
 ---
 
-## 🗺️ 倉庫全景檔案地圖與單一職責分工 (Project File Map & Single Responsibility)
+<a id="formats"></a>
 
-本技能庫採 **「樹狀主幹分枝（Thin Trunk + 5 Independent Format Branches）＋ 分格式 Subagent 隔離（單執行緒備援）＋ 混合式表達三支柱 ＋ 底層黑盒引擎」** 設計，確保 AI 在極低注意力負荷下維持高穩定度的知識萃取與出版級視覺渲染：
+## 🎨 五大產出格式一次看懂
 
-```text
-deep-reading-and-visual-synthesis/
-├── README.md                                                 # [人類導覽] 倉庫總覽、樹狀檔案地圖與執行階段邊界說明
-├── 技能說明與架構圖/                                           # [給使用者看的白話介紹與架構圖]
-│   ├── skill_architecture_overview.png                       # [架構圖] 清爽白話版核心架構總覽圖（10 秒看懂技能功用）
-│   ├── 技能介紹與架構指南.md                                   # [完整介紹] 壹、白話功能與流程解說 ＋ 貳、詳細架構流程與各 .md/.py 定位
-│   ├── generate_architecture_diagram.py                      # [生圖腳本] 生成核心架構圖的 Python 腳本（含防撞檢查）
-│   └── architecture_diagram_spec.md                          # [規格提示詞] 架構圖構圖規格、色票與日後交給 AI 修改重繪之提示詞
-└── .agents/skills/deep-reading-and-visual-synthesis/         # 【核心技能定義區 — 採樹狀分枝與 O(1) 按需載入】
-    ├── SKILL.md                                              # [總控台 <=8KB] Gate 0 身分驗證門神、五大運作鐵律、樹狀地圖與歸檔規範
-    ├── THEORY_ARCHIVE.md                                     # [文獻庫] 認知心理學、視覺感知、投影光學與排版工學實證文獻封存庫 (T01~T26)
-    ├── config/                                               # [設定範本] 公開範本與 8 插槽筆風契約（私人色票/筆風由 .gitignore 隔離）
-    │   ├── user_preferences.template.json                    # 個人化設定公開範本（含確認關卡、分層色票、筆風映射與 Git 同步設定）
-    │   ├── styles/_style_schema_template.md                  # 8 大全場景筆風控制契約（Slots 1～8）標準範本
-    │   └── user_styles/.gitkeep                              # 外部使用者自訂筆風存放目錄
-    ├── setup/                                                # [初始化與同步協定]
-    │   ├── onboarding_wizard.md                              # 外部新使用者首次啟動強制初始化精靈
-    │   └── git_sync_and_evolution_protocol.md                # 公私雙倉庫同步、Format E 防嵌套開站、Medium 繳交與 Step E1~E3 進化閉環
-    ├── phase1_reading/                                       # [階段一：深度閱讀與數據探索]
-    │   ├── phase1_socratic_reading_guide.md                  # Stage 0 素材嗅探正規化 ＋ 四大輸入模式路由與 01_phase1_socratic_log.md 持久化
-    │   ├── mode1_article_socratic_protocol.md                # 模式 1/3/4：Step 0～5 蘇格拉底鷹架、圖爾敏論證與跨域類比
-    │   └── mode2_dataset_codebook_protocol.md                # 模式 2：CSV＋《資料說明書》「讀取—分析—討論」三迴路與 Track A/B/C 導學
-    ├── shared/                                               # [階段二主幹與共用元件 — 極簡主幹，未選格式零讀取]
-    │   ├── router.md                                         # [主幹總路由 <=8KB] 格式分枝選擇、自給自足邊界鐵律、Subagent 隔離封包與單執行緒備援
-    │   ├── blueprint_template.md                             # [樹狀藍圖範本 <=6KB] 02_phase2_generation_blueprint.md 主幹 (## 0) ＋ 分枝切片範本
-    │   ├── style_and_color_core.md                           # [混合式定裝核心 <=8KB] 全域預設三支柱（模式 1/2/3 × 筆風 × 分層色票）＋ 分枝局部覆寫
-    │   ├── visual_cognition_core.md                          # [跨格式底盤] 無損擴展哲學、表達三支柱、事實與因果保真底線、避頭尾保護與 75-20-5
-    │   ├── editorial_narrative_spec.md                       # [模式 2 專檔] 資料八編輯室 5 大技法、Format B 社論組件與 A/C/E 敘事延伸（徹底解耦）
-    │   └── creative_armory/                                  # [模式 3 開放式創意隱喻武器庫 — O(1) 單行索引＋按需原子案例卡]
-    │       ├── INDEX.md                                      # 模式 3 唯一輕量入口：開放式 Form-as-Metaphor 五大底線 ＋ 單行案例索引表
-    │       └── cases/                                        # 依視覺編碼分類之原子案例卡（按需單開，成功案例可持續回饋入庫）
-    │           ├── 01_texture_and_container/                 # glass_liquid_bars.md、masked_texture_wedges.md、sprite_coord_scatter.md
-    │           ├── 02_structural_geometry/                   # 純向量幾何結構隱喻開放成長目錄（Form-as-Metaphor 預留庫）
-    │           └── 03_spatial_and_thematic/                  # thematic_palette_frame.md、diagram_spatial_metaphors.md
-    ├── formats/                                              # [階段二五大獨立格式分枝 — 每枝內聚 01_plan ➔ 02_build* ➔ 03_qa]
-    │   ├── format_a_diagram/                                 # [Format A 知識圖譜]
-    │   │   ├── 01_plan.md                                    # 無損分圖 (01/02/03+)、T1~T5 拓撲診斷與分枝覆寫
-    │   │   ├── 02_build.md                                   # 23.8"×12.6"–15.4" 瑞士網格圖譜 (T1~T5) ＋ Format B 7.44" 直向簡圖 API
-    │   │   └── 03_qa.md                                      # 零文字碰撞預檢、零穿線／真弧頂置中／避頭尾／清暫存驗收清單
-    │   ├── format_b_document/                                # [Format B 報告與專欄 — 文體與載體三軸解耦]
-    │   │   ├── 01_plan.md                                    # 第一層診斷路由：章節級文體自由混搭（無預設組合）＋ 載體選型與字體
-    │   │   ├── genres/                                       # 第二層 A：按需載入 4 大章節文體模組（empirical_data / analytical_argument / narrative_reflection / structured_blueprint）
-    │   │   ├── 02_build_pdf.md                               # 第二層 B 載體：A4 自適應分頁印刷 PDF、注意力波峰波谷與內建 7.44" 直向簡圖
-    │   │   ├── 02_build_medium.md                            # 第二層 B 載體：Medium 原生 Markdown（禁 HTML/表格、免 PDF、字數依需求）
-    │   │   └── 03_qa.md                                      # 第三層雙軸驗收：逐章文體紀律＋冗餘偵測 vs. PDF 轉圖 / --verify-medium 技術驗收
-    │   ├── format_c_slides/                                  # [Format C 16:9 視距自適應簡報]
-    │   │   ├── 01_plan.md                                    # Step 1 北極星 AST、DISCAS 視距地板、單一議題清單 ＋ 模式 3 Tier 1~3 / DNA 卡
-    │   │   ├── 02_build.md                                   # 五步管線、02c_slide_spec_lock.json、五大家族 13 版型 (F1-A~F5-C)、去方塊與 API
-    │   │   └── 03_qa.md                                      # 方案 C 三階內部品管（verify_pptx_structure＋4×4 接觸表＋2×2 四宮格＋高風險滿版精檢）
-    │   ├── format_d_charts/                                  # [Format D 量化統計圖表 — 5 大家族 30+ 圖型]
-    │   │   ├── 01_plan.md                                    # 4D 資料快篩 × 8 溝通意圖 × 30+ 圖表決策樹、T25 選型與 D➔C `*_slide.png` 銜接
-    │   │   ├── 02_build_core.md                              # Format D⇄E SSOT：編碼誠實三鐵律、8 元件檢核、配色 SSOT、02_color_registry.json 與 API
-    │   │   ├── 03_qa.md                                      # 三層分流 assert、文字碰撞預檢、--verify-colors 鎖色與 8 元件實地驗收
-    │   │   └── families/                                     # 按需單開 1～2 個圖表家族微檔（未選家族 0 讀取）
-    │   │       ├── family1_ranking_and_deviation.md          # 克里夫蘭點陣、棒棒糖、啞鈴＆雙向動量向量箭頭、斜坡、子彈、蝴蝶金字塔、柏拉圖
-    │   │       ├── family2_trend_and_comparison.md           # 共用基線剪刀差折線＋面積帶、空間重力斷崖、時期色帶折線、配對雙柱、面積、甘特
-    │   │       ├── family3_composition_and_flow.md           # 4+1 堆疊、中心 KPI 環形、馬賽克雙維圖、瀑布、樹圖、旭日、桑基/弦圖
-    │   │       ├── family4_distribution_and_density.md       # 10 大分配與密度圖形 ＋ 背景基準分面 (Context Overlay) 8 鐵律與逐步導學
-    │   │       └── family5_multivariate_and_spatial.md       # 全樣本波士頓四象限氣泡矩陣（類別深色箭頭指引線）、熱力表、雷達、主圖＋角落副卡
-    │   └── format_e_dashboard/                               # [Format E 互動數據儀表板]
-    │       ├── 01_plan.md                                    # 呈現模式 A/B/C 動態選型、內部圖表連動、模式 2/3 前端組件與部署目標規劃
-    │       ├── 02_build.md                                   # 零後端自包含前端、CSS `:root` + `gephi_palette.js`、24"×14" 全景圖與雲端直推部署
-    │       └── 03_qa.md                                      # --verify-dashboard 封裝體檢、--verify-colors 鎖色、互動／CSV BOM 與靜態圖驗收
-    ├── scripts/                                              # 【底層黑盒擷取、渲染、色彩、圖表、驗收與進化引擎 — 免讀原始碼直接呼叫】
-    │   ├── ingest_source_material.py                         # Stage 0 四合一素材黑盒擷取引擎（網頁 URL / YouTube 字幕 / PDF / DOCX → 00_source_article.md）
-    │   ├── hcl_color_engine.py                               # 統一相容入口門面（轉接 color_core / color_registry / owner_sync / chart_* 各模組）
-    │   ├── color_core.py                                     # CIELAB/HCL 色彩科學、全域色票契約、主題衍生與前端 JS 匯出核心
-    │   ├── color_registry.py                                 # 跨圖工作階段類別色彩登記表（02_color_registry.json 持久化鎖色）
-    │   ├── owner_sync.py                                     # 使用者身分識別與公私雙倉庫同步 CLI
-    │   ├── chart_data.py                                     # 輕量 DataFrame、數值/NA 解析與三層 CSV 分流引擎
-    │   ├── chart_common.py                                   # CJK 字型設定、黃金畫布工廠 setup_chart_canvas、despine_axes、聚光燈配色與 1D 防撞共用工具
-    │   ├── chart_editorial.py                                # 資料八編輯室敘事組件（膠囊基準線、時期色帶、角落排行卡、四層底註）
-    │   ├── chart_family1_ranking.py                          # 圖表家族 1 引擎（克里夫蘭點陣圖、啞鈴/雙向動量箭頭圖、斜坡圖、子彈圖）
-    │   ├── chart_family2_trend.py                            # 圖表家族 2 引擎（共用基線剪刀差折線＋面積帶、配對雙柱＋差距標註）
-    │   ├── chart_family3_composition.py                      # 圖表家族 3 引擎（Marimekko 雙維佔比圖、瀑布圖）
-    │   ├── chart_family4_distribution.py                     # 圖表家族 4 引擎（裁切 KDE、背景基準分面與分布輔助函式）
-    │   ├── chart_family5_multivariate.py                     # 圖表家族 5 引擎（全樣本波士頓四象限氣泡矩陣＋指引線）
-    │   ├── chart_creative_armory.py                          # 模式 3 創意隱喻圖（液體容器柱、遮罩紋理扇形、圖示散佈）
-    │   ├── gephi_palette.js                                  # 前端 JS 色彩 SSOT、CIELAB 插值、entityColors 查詢與 deriveThematicPalette (UMD/Browser/Node)
-    │   ├── generate_mindmap.py                               # Format A 出版級繁體中文知識圖譜引擎 ＋ Format B 7.44" A4 直向簡圖 API
-    │   ├── pdf_report_engine.py                              # Format B A4 自適應分頁 CSS 生成器與 Playwright PDF 編譯引擎
-    │   ├── pptx_slide_engine.py                              # Format C 16:9 統一相容入口門面（底層模組位於 pptx_engine/）
-    │   ├── verify_visual_outputs.py                          # PDF/PPTX 轉圖、Medium/網站/色彩登記表驗收與清理門面（Format C QA 位於 pptx_engine/qa.py）
-    │   ├── pptx_engine/                                      # Format C 16:9 五大家族 13 版型與方案 C QA 套件
-    │   │   ├── tokens.py                                     # 主題載入、DISCAS 字級階梯、Design Tokens 與 OOXML 底層
-    │   │   ├── text_layout.py                                # Pillow 微軟正黑體實寬量測、Kinsoku 避頭尾與幾何優先縮放
-    │   │   ├── media_omml.py                                 # Playwright/Chrome 300 DPI SVG 轉圖與原生 <m:oMath> 公式
-    │   │   ├── primitives.py                                 # Zone 1/3、全域光學垂直平衡、三層表頭與封面/過場
-    │   │   ├── layouts_data.py                               # F4-A/B、F5-A/B/C 與 Mode 3 Tier 1 幾何原語
-    │   │   ├── layouts_narrative.py                          # F1-C、F2-A/B/C 與 F3-A/B
-    │   │   ├── spec_pipeline.py                              # 版型推薦、序列驗證、Step 4A 預覽、確定性渲染與保真檢查
-    │   │   └── qa.py                                         # 方案 C 接觸表/2×2 四宮格、單頁重繪與結構/碰撞體檢
-    │   ├── report_skill_feedback.py                          # 技能優化靈感三通道自動化 GitHub Issues 回報工具
-    │   └── check_skill_updates.py                            # 30 天節流之無損技能更新檢查工具
-    └── tests/
-        ├── run_all.py                                        # 一鍵執行全部 7 套安全網測試之總入口
-        ├── test_color_registry.py                            # 跨圖類別色彩登記表與繪圖模組回歸測試套件
-        ├── test_charts_regression.py                         # 全圖表渲染、零文字碰撞與家族 2/5 鎖色回歸測試
-        ├── test_pdf_pipeline.py                              # Format B PDF 自適應分頁與單瀏覽器重用測試
-        ├── test_mindmap_and_ingest.py                        # Format A 延遲載入出圖與素材擷取離線測試
-        ├── test_pptx_pipeline.py                             # Format C 五大家族 13 版型端到端渲染與方案 C QA 測試
-        ├── test_dashboard_bundle.py                          # Format E Deploy-Ready 封裝與防嵌套 .git 測試
-        └── test_md_architecture.py                           # 樹狀 .md 架構完整性、零斷鏈、零舊路徑與體積紅線測試
+| 格式 | 成品形式 | 最適合的情境 | 核心亮點 |
+| :--- | :--- | :--- | :--- |
+| **A｜知識圖譜** | 高解析全景 `.png` 圖表 | 一眼看懂長文脈絡、商業邏輯或架構對比 | 自動計算卡片間距防撞，主題過大時無損拆圖 |
+| **B｜報告與專欄** | 印刷級 A4 `.pdf` 或 `.md` 專欄 | 正式研究報告歸檔、讀書筆記或長文發表 | PDF 內建直向流程簡圖；專欄自動控管篇幅與排版 |
+| **C｜高階簡報** | 16:9 `.pptx` 簡報檔 | 會議口頭報告、課堂發表、提案簡報 | 依投影視距調整大字級、多元版型與三階視覺品管 |
+| **D｜統計與敘事圖** | 高解析統計圖 `.png`（30+ 圖型） | 數據分析、研究插圖、專題報導 | 標準版與創意隱喻雙軌呈現，跨多張圖自動鎖定同色 |
+| **E｜互動儀表板** | 零後端單頁互動網頁 | 想讓讀者自行篩選條件、看明細的互動作品 | 本機雙擊即可離線開啟，也支援一鍵部署成線上網站 |
+
+---
+
+<a id="showcase"></a>
+
+## 🖼️ 實戰成果畫廊
+
+以下皆為使用公開研究文獻與政府公開統計資料產出的真實成品（本倉庫內的個人筆記與隱私紀錄已透過 `.gitignore` 嚴格隔離）：
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./assets/showcase/01_knowledge_map_mckinsey.png">
+        <img src="./assets/showcase/01_knowledge_map_mckinsey.png" alt="Format A 知識圖譜：McKinsey 百年轉型全景" width="100%">
+      </a>
+      <br />
+      <strong>Format A｜知識圖譜（結構全景）</strong><br />
+      將長篇商業研究文獻自動拆解為「問題痛點 ➔ 四大核心支柱 ➔ 落地實證」，卡片與箭頭自動避讓零重疊。
+    </td>
+    <td width="50%" valign="top">
+      <a href="./assets/showcase/02_chart_scissors_standard.png">
+        <img src="./assets/showcase/02_chart_scissors_standard.png" alt="Format D 標準統計圖：台灣觀光出入境剪刀差" width="100%">
+      </a>
+      <br />
+      <strong>Format D｜標準編輯室敘事圖</strong><br />
+      以乾淨折線搭配差距色帶與重點標註，直接點出多年期數據背後的關鍵落差。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="./assets/showcase/03_chart_horizon_creative.png">
+        <img src="./assets/showcase/03_chart_horizon_creative.png" alt="Format D 創意隱喻圖：國境海平面上下失衡鏡像" width="100%">
+      </a>
+      <br />
+      <strong>Format D｜創意隱喻圖（同份數據不同表達）</strong><br />
+      將同一組出入境數據化為「海平面上下鏡像」，透過基準虛線讓失衡幅度一目了然。
+    </td>
+    <td width="50%" valign="top">
+      <a href="./assets/showcase/04_chart_momentum_arrows.png">
+        <img src="./assets/showcase/04_chart_momentum_arrows.png" alt="Format D 向量動量圖：來臺景點名氣與真愛落差" width="100%">
+      </a>
+      <br />
+      <strong>Format D｜雙向向量動量圖</strong><br />
+      用空心起點與實心箭頭同時呈現兩項指標的「方向與落差」，右側自動對齊差值欄。
+    </td>
+  </tr>
+</table>
+
+---
+
+<a id="quickstart"></a>
+
+## 🚀 快速上手
+
+只要把這個技能放進支援 Agent Skills 的環境，就能直接開始使用（**完全沒有 GitHub 或雲端帳號也能 100% 本機運作**）：
+
+1. **取得本倉庫**：
+   ```bash
+   git clone https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis.git
+   ```
+2. **安裝基礎繪圖套件**（建議使用 Python 3.10+）：
+   ```bash
+   pip install matplotlib numpy pandas
+   ```
+3. **丟入素材並啟動對話**：
+   將文章網址、YouTube 連結、PDF／Word 檔或數據表格丟給你的 AI Agent；首次啟動會自動帶你完成 **1 分鐘個人化配色與語氣設定**，之後便會自動套用。
+
+<details>
+<summary>🔧 選配套件與 7 套安全網測試指令（輸出 PDF / PPTX / 擷取連結或開發者驗證用）</summary>
+
+- **進階格式與自動擷取選配**（僅在需要對應功能時安裝）：
+  ```bash
+  pip install Pillow python-pptx playwright pymupdf pymupdf4llm python-docx requests youtube-transcript-api
+  playwright install chromium
+  ```
+- **執行完整 7 套自動化回歸測試**：
+  ```bash
+  py .agents/skills/deep-reading-and-visual-synthesis/tests/run_all.py
+  ```
+
+</details>
+
+---
+
+<a id="architecture"></a>
+
+## 🏗️ 系統架構總覽
+
+![Deep Reading & Visual Synthesis 核心架構圖](./技能說明與架構圖/skill_architecture_overview.png)
+
+> 📖 **想看更完整的功能介紹、設計哲學與每個模組的分工說明？**  
+> 請閱讀 👉 **[技能介紹與架構指南（白話功能解說 ＋ 完整架構流程與模組職責）](./技能說明與架構圖/技能介紹與架構指南.md)**
+
+```mermaid
+flowchart LR
+    S0["01 匯入素材<br/>網頁 / 影片 / PDF / 表格"] --> P1["02 對話讀透<br/>分段提問與數據驗算"]
+    P1 --> Trunk["03 挑風格與版型<br/>主幹定裝與分枝規劃"]
+    Trunk --> Formats["04 五大視覺產出<br/>A 圖譜 · B 報告 · C 簡報 · D 圖表 · E 網頁"]
+    Formats --> QA["05 自動品管交付<br/>防撞檢查 · 鎖色驗證 · 清理暫存"]
 ```
 
 ---
 
-## 📋 核心執行階段與嚴格邊界 (Execution Phases & Strict Boundaries)
+## 🔍 進階結構與工程規範（開發者與維護者展開檢視）
+
+<details>
+<summary>📦 完整倉庫全景檔案地圖（點擊展開）</summary>
+
+```text
+deep-reading-and-visual-synthesis/
+├── README.md                                                 # [繁中主門面] 產品介紹、成果畫廊、快速上手與架構導覽
+├── README.en.md                                              # [英文門面] 英文精簡導覽版
+├── LICENSE                                                   # MIT 授權條款（Copyright (c) 2026 Mark Yang）
+├── .github/ISSUE_TEMPLATE/                                   # 問題回報與 6 大類別技能回饋表單
+├── assets/                                                   # 統一視覺資產（雙模式橫幅、順序徽章條、成果展示圖、封面縮圖）
+├── 技能說明與架構圖/                                           # [白話介紹與架構圖]
+│   ├── skill_architecture_overview.png                       # 核心架構總覽圖
+│   ├── 技能介紹與架構指南.md                                   # 完整功能介紹與模組職責說明
+│   ├── generate_architecture_diagram.py                      # 架構圖生成腳本
+│   └── architecture_diagram_spec.md                          # 架構圖規格與重繪提示詞
+└── .agents/skills/deep-reading-and-visual-synthesis/         # 【核心技能定義區 — 採樹狀分枝與 O(1) 按需載入】
+    ├── SKILL.md                                              # [總控台 <=8KB] Gate 0 身分驗證門神、五大運作鐵律、樹狀地圖與歸檔規範
+    ├── THEORY_ARCHIVE.md                                     # [文獻庫] 實證認知心理與視覺排版文獻庫 (T01~T26)
+    ├── config/                                               # [設定範本] 公開範本與 8 插槽筆風契約（私人資產受 .gitignore 隔離）
+    │   ├── user_preferences.template.json
+    │   ├── styles/_style_schema_template.md
+    │   └── user_styles/.gitkeep
+    ├── setup/                                                # [初始化與同步協定]
+    │   ├── onboarding_wizard.md
+    │   └── git_sync_and_evolution_protocol.md
+    ├── phase1_reading/                                       # [階段一：深度閱讀與數據探索]
+    │   ├── phase1_socratic_reading_guide.md
+    │   ├── mode1_article_socratic_protocol.md
+    │   └── mode2_dataset_codebook_protocol.md
+    ├── shared/                                               # [階段二主幹與共用元件 — 極簡主幹，未選格式零讀取]
+    │   ├── router.md
+    │   ├── blueprint_template.md
+    │   ├── style_and_color_core.md
+    │   ├── visual_cognition_core.md
+    │   ├── editorial_narrative_spec.md
+    │   └── creative_armory/
+    ├── formats/                                              # [階段二五大獨立格式分枝 — 01_plan ➔ 02_build* ➔ 03_qa]
+    │   ├── format_a_diagram/
+    │   ├── format_b_document/
+    │   ├── format_c_slides/
+    │   ├── format_d_charts/
+    │   └── format_e_dashboard/
+    ├── scripts/                                              # [底層黑盒擷取、色彩、繪圖、排版、驗收與回饋引擎]
+    └── tests/                                                # [7 套自動化安全網回歸測試]
+        └── run_all.py
+```
+
+</details>
+
+<details>
+<summary>⚙️ 核心執行階段與嚴格邊界（工程規範詳表 — 點擊展開）</summary>
 
 | 執行階段 | 讀取檔案順序 | 核心職責（管什麼） | 嚴格邊界（不管什麼／禁止事項） |
 | :--- | :--- | :--- | :--- |
@@ -134,3 +208,14 @@ deep-reading-and-visual-synthesis/
 | **3. 分枝規劃 (Branch Plan)**<br>*(各格式內容細節決定)* | 僅開選定格式之<br>`formats/format_*/01_plan.md` | 確認 `## 0` 無 `[待使用者明示拍板]` 後，依選定分枝規劃拓撲、文體與 PDF 字體（B）、DISCAS 視距與模式 3 Tier/DNA（C）、30+ 圖表選型（D）、儀表板模式（E）及分枝局部覆寫，獲明示確認後覆寫藍圖對應之 `[待確認分枝細節]`。 | **未選中之格式分枝 100% 零讀取**；Format C 此階段嚴禁提前鎖死版型代號；**藍圖殘留任何佔位符前嚴禁開工或派 Subagent**。 |
 | **4. 隔離建構與驗收**<br>*(Build & QA — Subagent 優先)* | 僅開當前格式之<br>`02_build*.md` + `03_qa.md`<br>+ `shared/visual_cognition_core.md`<br>+ 單一筆風檔（＋按需模式 2/3） | **優先採分格式 Subagent 隔離**（僅傳 `00`、`01`、`02_color_registry.json`、選 C 傳 `02c_slide_spec_lock.json`、含 D 傳上游圖檔清單、藍圖 `## 0`＋該格式分枝與該格式資料夾；E 併傳 D 共通 SSOT 與選定 `families/`）或 **單執行緒 `D➔A➔B➔C➔E` 接力備援**；黑盒呼叫 `scripts/` 引擎生成並執行對應 `03_qa.md` 與 `read_file` 實地檢查（Format C 採 `02c_slide_spec_lock.json` ➔ `Step 4A` ➔ 方案 C 三階品管）。 | **日常執行嚴禁讀取 `scripts/*.py` 原始碼**；驗收後立即 `--cleanup` 清除暫存檔；格式 D/E 配色或編碼規則變動須同步更新對應 SSOT。 |
 | **5. 結案進化閉環**<br>*(Step E1～E3 & Sync)* | `git_sync_and_evolution_protocol.md`<br>+ `THEORY_ARCHIVE.md` | 查證實證文獻（T01~T26）、一鍵透過 `report_skill_feedback.py` 回報 GitHub Issues、將模式 3 勝出創意沉澱入 `shared/creative_armory/cases/`（單行寫入 `INDEX.md`）、清理已結案靈感。 | **日常閱讀與製圖階段不開啟**，僅於 Git 同步、開站或 Step E1~E3 結案進化時按需載入。 |
+
+</details>
+
+---
+
+<a id="feedback"></a>
+
+## 💬 問題回饋與授權
+
+- **問題回報與建議**：歡迎直接前往 [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) 選擇對應分類表單提交，或於日常使用結束後透過技能內建的三通道回饋工具自動送出。
+- **授權條款**：本專案採 [MIT License](./LICENSE) 釋出（`Copyright (c) 2026 Mark Yang`）。

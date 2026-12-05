@@ -1,0 +1,34 @@
+name: "💡 技能優化與靈感建議 (Skill Feedback)"
+description: 提出流程、視覺排版、筆風配色、新圖表或文件說明的改進想法（與內建三通道回報分類同步）
+title: "[FR-FLOW] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        歡迎提供讓這套深度閱讀與視覺化技能更好用的想法！分類代號與技能內建回報工具 `report_skill_feedback.py` 一致。
+  - type: dropdown
+    id: category
+    attributes:
+      label: 建議類別（對應技能內建 FR-* 分類）
+      options:
+        - "[FR-FLOW] 引導流程與互動"
+        - "[FR-VIS] 視覺設計與圖表排版"
+        - "[FR-STYLE] 筆風與色彩引擎"
+        - "[FR-CODE] 底層引擎與工程除錯"
+        - "[FR-DOC] 技能文件與結構"
+        - "[FR-BUG] 異常與防呆缺口"
+    validations:
+      required: true
+  - type: textarea
+    id: pain_point
+    attributes:
+      label: 觀察到的痛點或想新增的能力
+      placeholder: "描述你在哪個使用場景遇到不便，或希望支援什麼新的視覺呈現方式..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 具體建議做法（選填）
+      placeholder: "如果有期望的版型、互動方式或參考範例，歡迎貼在這裡。"
