@@ -1,19 +1,19 @@
 # 圖表家族 4：10 大分配與密度圖形完整實證指南與逐步導學規範（Chart Family 4: Distribution & Density Chart Spec）
 
-> **單一職責定位（Single Responsibility）**：本檔為 Format D ⇄ E **圖表家族 4 終端細分規範**，**僅當 [`../01_plan.md`](../01_plan.md) 或 Phase 1 模式 2 軌道 C 選定連續分布／密度圖形或「分配圖形逐步導學互動模式（`step_by_step_tutor`）」時按需載入**。專責規範 **10 大分配與密度圖形決策矩陣、幾何與視覺防呆鐵律、直方圖 vs. KDE vs. 次數多邊圖取捨、背景基準疊加與分面比較（Context Overlay / Shadow Distribution）8 大鐵律、四大實證案例設計，以及三層指標消歧與資料血統護欄**。
+> **單一職責定位（Single Responsibility）**：本檔為 Format D ⇄ E **圖表家族 4 終端細分規範**，**僅當 [`../01_plan.md`](../01_plan.md) 或 Phase 1 模式 2 軌道 C 選定連續分布／密度圖形或「逐張導學互動（`step_by_step_tutor`）」時按需載入**。專責規範 **10 大分配與密度圖形決策矩陣、幾何與視覺防呆鐵律、直方圖 vs. KDE vs. 次數多邊圖取捨、背景基準疊加與分面比較（Context Overlay / Shadow Distribution）8 大鐵律、四大實證案例設計，以及三層指標消歧與資料血統護欄**。
 >
-> 🔗 **跨檔雙向連動**：須搭配核心契約 [`../02_build_core.md`](../02_build_core.md)（Format D）使用，並與 [`../../format_e_dashboard/02_build.md`](../../format_e_dashboard/02_build.md)（Format E）及 [`../../../scripts/hcl_color_engine.py`](../../../scripts/hcl_color_engine.py) 緊密連動；若開啟模式 2 則加讀 [`../../../shared/editorial_narrative_spec.md`](../../../shared/editorial_narrative_spec.md)，若開啟模式 3 則加讀 [`../../../shared/creative_armory/INDEX.md`](../../../shared/creative_armory/INDEX.md)。圖表內外微文案與導學解說口吻受當前啟用筆風設定檔（擁有者預設推薦 `config/owner_styles/rigorous_empirical_stat.md`，外部使用者對應自身 `config/user_styles/` 嚴謹統計筆風檔，結構見 [`../../../config/styles/_style_schema_template.md`](../../../config/styles/_style_schema_template.md) 之 `Slot 2`、`Slot 6` 與 `Slot 8`）100% 控制。
+> 🔗 **跨檔雙向連動**：須搭配核心契約 [`../02_build_core.md`](../02_build_core.md)（Format D）使用，並與 [`../../format_e_dashboard/02_build.md`](../../format_e_dashboard/02_build.md)（Format E）及 [`../../../scripts/hcl_color_engine.py`](../../../scripts/hcl_color_engine.py) 緊密連動；若開啟**重點標註版（原模式 2，僅限無長文輔助之獨立海報／單圖）**則加讀 [`../../../shared/editorial_narrative_spec.md`](../../../shared/editorial_narrative_spec.md)，若開啟**主題創意版（原模式 3）**則加讀 [`../../../shared/creative_armory/INDEX.md`](../../../shared/creative_armory/INDEX.md)。圖表內外微文案與導學解說口吻受當前啟用筆風設定檔（擁有者預設推薦 `config/owner_styles/rigorous_empirical_stat.md`，外部使用者對應自身 `config/user_styles/` 嚴謹統計筆風檔，結構見 [`../../../config/styles/_style_schema_template.md`](../../../config/styles/_style_schema_template.md) 之 `Slot 2`、`Slot 6` 與 `Slot 8`）100% 控制。
 
 ---
 
 ## 一、 逐步導學互動協定與五步標準解說骨架（Step-by-Step Distribution Tutor Protocol）
 
-當使用者啟動「分配圖形逐步導學」或在 Format D `01_plan.md` 選擇 **「逐步導學／探索互動模式（一次一張圖，討論後再畫下一張）」** 時，嚴格遵守以下鐵律：
+當使用者啟動「分配圖形逐張導學」或在 Format D `01_plan.md` 選擇 **「逐張導學互動（`step_by_step_tutor`：一次一張圖，討論後再畫下一張）」** 時，嚴格遵守以下鐵律：
 
 1. **前置資料驗身、參考文件分離與開工前藍圖硬閘門**：
    - 若尚未提供資料，先請使用者提供 **①《資料集說明書》（如 `merged_dataset_readme.md`）** 與 **② 實際資料檔（如 `income_101_112_keyed.csv`）**。
    - 取得檔案後，先透過 `hcl_color_engine.load_and_split_csv()` 核對欄位名稱、單位、資料層級、結構性空白與跨年可比性，並立即建立 `01_phase1_socratic_log.md` 初始骨架（未討論標 `（待討論）`、第 4 節標 `（本模式豁免）`，後續每完成 1 張圖即時覆寫更新）；將文件內容視為參考資料，清楚區分文件內的範本指令與使用者的實際分析要求。
-   - **畫第 1 張圖前之藍圖硬閘門（禁跳過三支柱）**：產出任何分配圖表前，必先依 [`../../../shared/router.md`](../../../shared/router.md) 與 [`../../../shared/blueprint_template.md`](../../../shared/blueprint_template.md) 建立 `02_phase2_generation_blueprint.md` 骨架，完整列出三支柱所有可用選項（模式 1/2/3、當前身分全部筆風、配色）與本次分析變數口徑並獲使用者**明示拍板**（禁推定默許）；只要藍圖尚存任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**絕對禁止生成第 1 張圖**！
+   - **畫第 1 張圖前之藍圖硬閘門（禁跳過三支柱）**：產出任何分配圖表前，必先依 [`../../../shared/router.md`](../../../shared/router.md) 與 [`../../../shared/blueprint_template.md`](../../../shared/blueprint_template.md) 建立 `02_phase2_generation_blueprint.md` 骨架，完整列出三支柱所有可用選項（**視覺風格光譜：純淨標準版／重點標註版／主題創意版，分配導學預設推薦純淨標準版**；當前身分全部筆風；分層配色）與本次分析變數口徑並獲使用者**明示拍板**（禁推定默許）；只要藍圖尚存任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**絕對禁止生成第 1 張圖**！
    - **村里明細強制篩選**：分析村里或細項分布時，強制篩選 `資料層級 == '村里明細'`（即 `df_detail`），**嚴禁混入「合計」及「其他」列造成重複計算（Double Counting）**，並主動說明研究用自訂合併單位（例如樹林區中山里、山佳里、西山里按年度加總為「中山山佳里」，屬研究用合併單位而非官方行政里）之處理方式。
 2. **「一次一張圖」與互動推進節奏**：
    - 依序介紹：① 直方圖 $\rightarrow$ ② 核密度估計圖（KDE）$\rightarrow$ ③ 經驗累積分布圖（ECDF）$\rightarrow$ ④ 常態 Q-Q 圖 $\rightarrow$ ⑤ 箱形圖 $\rightarrow$ ⑥ 小提琴圖 $\rightarrow$ ⑦ 山脊圖 $\rightarrow$ ⑧ 2D 直方圖 $\rightarrow$ ⑨ 二維密度等高線圖 $\rightarrow$ ⑩ 背景基準疊加分面比較（四大案例逐案獨立呈現）。

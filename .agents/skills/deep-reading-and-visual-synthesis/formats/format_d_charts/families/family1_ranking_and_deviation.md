@@ -1,6 +1,6 @@
 # 圖表家族 1：比較、排名、跨距與目標偏差（Chart Family 1: Ranking, Span & Deviation Spec）
 
-> **單一職責定位（Single Responsibility）**：本檔為 Format D ⇄ E **圖表家族 1 終端細分規範**，**僅當 [`../01_plan.md`](../01_plan.md) 選定比較排名、非零區間點陣、雙態跨距／雙向動量向量箭頭、兩期洗牌、垂直對稱蝴蝶金字塔或目標偏差圖型時按需載入**（須搭配核心契約 [`../02_build_core.md`](../02_build_core.md) 使用；若開啟模式 2 同步加載 [`../../../shared/editorial_narrative_spec.md`](../../../shared/editorial_narrative_spec.md)，若開啟模式 3 同步加載 [`../../../shared/creative_armory/INDEX.md`](../../../shared/creative_armory/INDEX.md)）。
+> **單一職責定位（Single Responsibility）**：本檔為 Format D ⇄ E **圖表家族 1 終端細分規範**，**僅當 [`../01_plan.md`](../01_plan.md) 選定比較排名、非零區間點陣、雙態跨距／雙向動量向量箭頭、雙向正負發散長條圖、兩期洗牌、垂直對稱蝴蝶金字塔或目標偏差圖型時按需載入**（須搭配核心契約 [`../02_build_core.md`](../02_build_core.md) 使用；若開啟**重點標註版（原模式 2）**同步加載 [`../../../shared/editorial_narrative_spec.md`](../../../shared/editorial_narrative_spec.md)，若開啟**主題創意版（原模式 3）**同步加載 [`../../../shared/creative_armory/INDEX.md`](../../../shared/creative_armory/INDEX.md)）。
 
 ```python
 # === Family 1 Black-Box API Signatures (scripts/hcl_color_engine.py) ===
@@ -9,6 +9,7 @@ from hcl_color_engine import (
     plot_dumbbell,          # (ax, labels, val_start, val_end, label_start="期初 / 基準", label_end="期末 / 現況", color_start=None, color_end=None, bar_color="#CBD5E1", bar_linewidth=3.2, dot_size=90.0, show_delta=True, delta_fmt="{:+.1f}", sort_by="end", directed=False, category_color_map=None, **kwargs) -> Dict
     plot_slope_chart,       # (ax, labels, val_t1, val_t2, t1_label="期初 (T1)", t2_label="期末 (T2)", up_color=None, down_color=None, neutral_color="#94A3B8", value_fmt="{:.1f}", linewidth=2.4, dot_size=75.0, **kwargs) -> Dict
     plot_bullet,            # (ax, labels, actuals, targets, bands=None, band_colors=None, actual_color=None, target_color="#0F172A", bar_height=0.6, actual_height=0.28, value_fmt="{:.1f}", **kwargs) -> Dict
+    plot_diverging_bar,     # (ax, labels, values, center=0.0, max_span=None, sort_values=True, ascending=True, value_fmt="{:+.1f}", bar_height=0.62, center_line_color="#334155", center_line_width=1.4, discrete_steps=False, symmetric_xlim=True, auto_adjust_left=True, label_fontsize=10.5, value_fontsize=9.5, value_offset_pts=6.0, right_margin=0.96, **kwargs) -> Dict
     add_badge_vline,        # (ax, x, badge_text, color=None, linestyle="--", linewidth=2.0, badge_y_axes=1.03, x_offset_pts=0.0, zorder=6, **kwargs) -> _BadgeVLineResult
     apply_spotlight_colors, # (values_or_labels, top_n=1, bottom_n=1, highlight_indices=None, highlight_color=None, context_color="#94A3B8", **kwargs) -> _SpotlightStyleResult
     add_editorial_footer,   # (fig, footer_lines, y_top=0.088, line_spacing=0.022, rule_color="#CBD5E1", fontsize=9.0, **kwargs) -> List[Text]
@@ -90,3 +91,17 @@ from hcl_color_engine import (
      - 若某側頂層長條占比龐大且含細部子級距（如「5 次以上」內含 `5–9 次`、`10–19 次`、`20+ 次`），可於該條內部以純白垂直分隔線（`lw=1.8`）與白字直接切割標註，在不破壞對稱輪廓下補齊深度細節。
 2. **80/20 柏拉圖（Pareto Chart — 資料五）**：
    - 步驟：① 僅在純明細 `df_detail` 上按數值由大到小降冪排序繪製左 Y 軸長條（強制從 0 起算）；② 計算累積百分比 $C_k = \sum_{i=1}^k v_i / \sum v$，於右副軸（`ax2 = ax.twinx()`, `ylim(0, 105)`）繪製累積折線；③ 在 `80%` 處加上水平虛線與交叉垂直截斷虛線，醒目標示「前 $K$ 項貢獻 `80%` 核心總量」。
+
+---
+
+## 七、 雙向正負發散長條圖（Symmetric Diverging Horizontal Bar Chart — `[003]` 黑盒防偏移規範）
+
+1. **適用時機與手刻風險**：
+   - 適合比較各實體相對於同一中性基準（如 `center=0.0` 或 `0%` 變動率）之正負增減偏離。
+   - **禁止手刻 `subplots_adjust(left=...)`**：實務上手動猜測固定 `left` 極易因不同圖表 Y 軸標籤長度差異，導致 `x=0` 軸線明顯向右偏移（或造成過寬左白邊擠壓長條）。
+2. **黑盒呼叫與對稱映色規範**：
+   - 一律呼叫 `plot_diverging_bar(ax, labels, values, center=0.0, symmetric_xlim=True, auto_adjust_left=True, value_fmt="{:+.1f}")`：
+     - **動態左邊距平衡（`0.11–0.36`）**：依最長 Y 軸標籤寬度動態估算安全 `left` 邊距並保持 `xlim` 嚴格以 `center` 為中心對稱，確保 `x=0` 落於畫布水平視覺平衡區間；
+     - **9 階對稱發散映色（中心 `#F5F6F7`）**：自動透過 `get_diverging_color()` 對稱映射正負偏離（絕不退回雙色非黑即白），靠近 `center` 之極淺長條自動補細框線 `#CBD5E1` 防隱形；
+     - **防邊界出界**：自動過濾最外緣貼邊 X 刻度並於長條末端加上白色描邊（White Halo）數值標籤。
+   - 繪圖完成後於 [`../03_qa.md`](../03_qa.md) 必執行 `verify_visual_outputs.check_diverging_bar_balance(fig, ax, center=0.0)` 驗證左白邊與中心線水平偏移。

@@ -26,9 +26,9 @@ Dropping long articles, videos, or raw data tables into a generic AI prompt ofte
 
 > [!TIP]
 > **Key Highlights**
-> 1. **Guided Understanding First (with Fast-Track Support)**: Automatically cleans and archives web pages, YouTube transcripts, PDFs, Word docs, or data tables, then guides structured inquiry before rendering—or skips straight to visual synthesis on command.
-> 2. **One-Time Style & Palette Setup**: First-time users build their own perceptually balanced color palette and 8-slot writing style profile. Personal configs and reading logs stay isolated via `.gitignore`, safe from upstream skill updates.
-> 3. **Automated Visual QA Before Delivery**: Deterministic Python/Playwright renderers handle layout spacing, cross-chart color locking, and collision checks, cleaning up temporary files before presenting final deliverables.
+> 1. **Pre-Alignment & Guided Understanding First (with Fast-Track Support)**: Automatically archives web pages, YouTube transcripts, PDFs, Word docs, or single/multi-CSV datasets; runs a quick Gate 1 alignment to dynamically tailor reading depth plus optional 0-read helpers (strict anti-hallucination citation ledger, scoped web research, dual-track CSV codebook prep with a token-saver prompt pack), or skips straight to synthesis on command.
+> 2. **Clear Triplet Menus & One-Time Style Setup**: All user choices use standardized Chinese triplet menus ("Name | One-line Definition | Impact on Output"). First-time users build their own perceptually balanced color palette and 8-slot writing style profile, safely isolated via `.gitignore`.
+> 3. **Automated Visual, Balance & Precision QA Before Delivery**: Deterministic Python/Playwright renderers handle layout spacing, diverging-bar horizontal centering, configurable prose numeric precision, cross-chart color locking, and collision checks, cleaning up temporary files before final handoff.
 
 ---
 
@@ -39,9 +39,9 @@ Dropping long articles, videos, or raw data tables into a generic AI prompt ofte
 | Format | Deliverable | Best For | Key Capability |
 | :--- | :--- | :--- | :--- |
 | **A · Knowledge Map** | High-res panoramic `.png` | Grasping complex articles, frameworks, or comparisons at a glance | Collision-free Swiss grid layout with lossless multi-chart splitting |
-| **B · Report & Column** | Print-grade A4 `.pdf` or `.md` column | Formal research notes, executive briefs, or editorial columns | Embedded portrait diagrams in PDF; clean length-checked Markdown |
+| **B · Report & Column** | Print-grade A4 `.pdf` or `.md` column | Formal research notes, executive briefs, or editorial columns | Embedded portrait diagrams in PDF; selectable prose precision (intuitive rounded vs. exact numbers) |
 | **C · Slide Deck** | 16:9 `.pptx` presentation | Talks, class presentations, and executive briefings | Viewing-distance typography, 13 layout families, 3-stage visual QA |
-| **D · Quantitative Charts** | High-res `.png` (5 families, 30+ types) | Data journalism, empirical analysis, and distribution exploration | Standard editorial & creative metaphor modes with locked category colors |
+| **D · Quantitative Charts** | High-res `.png` (5 families, 30+ types) | Data journalism, empirical analysis, or standalone poster charts | 3-tier visual spectrum (Clean Standard for prose companions / Poster-Style Annotated for standalone no-prose contexts / Creative Metaphor), auto-balanced diverging bars & locked colors |
 | **E · Web Dashboard** | Zero-backend single-page web app | Interactive exploration with filters, tooltips, and drill-downs | Runs offline in any browser or deploys directly to static hosting |
 
 ---
@@ -135,10 +135,10 @@ All examples below were generated from public research articles and open governm
 
 ```mermaid
 flowchart LR
-    S0["01 Ingest Sources<br/>Web / Video / PDF / Table"] --> P1["02 Guided Reading<br/>Structured Inquiry & Audit"]
-    P1 --> Trunk["03 Style & Layout<br/>Thin Trunk & Branch Plan"]
+    S0["01 Ingest Sources<br/>Web / Video / PDF / Multi-CSV"] --> P1["02 Align & Guided Reading<br/>Dynamic Depth · Ledger · Codebook"]
+    P1 --> Trunk["03 Triplet Menus & Blueprint<br/>Visual Spectrum · Style · Palette"]
     Trunk --> Formats["04 5 Visual Outputs<br/>A Map · B PDF · C Slides · D Charts · E Web"]
-    Formats --> QA["05 Auto QA Delivery<br/>Collision & Color Verification"]
+    Formats --> QA["05 Auto QA Delivery<br/>Collision · Balance · Precision · Color Lock"]
 ```
 
 ---

@@ -457,7 +457,7 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         w=19.2,
         h=9.2,
         title="開始使用",
-        body_lines=["提供文章 / 網頁 / YouTube", "PDF / DOCX 或 數據集＋說明書"],
+        body_lines=["提供文章 / 網頁 / YouTube", "PDF / DOCX 或單／多份數據集"],
         edgecolor=COLORS["slate_border"],
         facecolor=COLORS["slate_fill"],
         title_color=COLORS["ink_dark"],
@@ -630,7 +630,7 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
     )
 
     # =========================================================================
-    # 中左：第一階段 — 深度閱讀與資料探索 (X: 2.0 ~ 70.4, Y: 40.5 ~ 63.0)
+    # 中左：第一階段 — 前期對齊、深度閱讀與資料探索 (X: 2.0 ~ 70.4, Y: 40.5 ~ 63.0)
     # =========================================================================
     zone_p1 = draw_zone(
         ax,
@@ -638,7 +638,7 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         y=40.5,
         w=68.4,
         h=22.5,
-        title="第一階段：深度閱讀與資料探索（自動擷取歸檔，不中斷思辨）",
+        title="第一階段：前期對齊、深度閱讀與資料探索（依目標動態定流）",
         facecolor=COLORS["purple_fill"],
         edgecolor=COLORS["purple_border"],
         title_color=COLORS["purple_text"],
@@ -649,8 +649,8 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         y=42.5,
         w=15.4,
         h=15.4,
-        title="自動擷取與分流",
-        body_lines=["網頁 / 影片 / PDF /", "CSV 一鍵歸檔整理", "自動辨識四大閱讀模式"],
+        title="整理與前期對齊",
+        body_lines=["自動歸檔多媒介素材", "依目標動態排定流程", "選配溯源・補查・說明書"],
         edgecolor=COLORS["purple_card_border"],
         facecolor=COLORS["white"],
         title_color=COLORS["purple_text"],
@@ -663,7 +663,7 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         w=30.6,
         h=7.0,
         title="模式一：文獻與多檔深度導讀",
-        body_lines=["單篇 / 多檔診斷 / 跨篇統整 → 蘇格拉底五步提問與跨域類比"],
+        body_lines=["依對齊深度進行蘇格拉底提問與跨域類比（可選嚴格溯源）"],
         edgecolor=COLORS["purple_card_border"],
         facecolor=COLORS["white"],
         title_color=COLORS["purple_text"],
@@ -676,7 +676,7 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         w=30.6,
         h=7.0,
         title="模式二：數據集探索與分配導學",
-        body_lines=["CSV ＋ 資料說明書 → 三層分流驗算 → 故事切角與 10 大分配圖"],
+        body_lines=["單／多表說明書雙軌建置 → 三層分流 → 切角與 10 大分配圖"],
         edgecolor=COLORS["purple_card_border"],
         facecolor=COLORS["white"],
         title_color=COLORS["purple_text"],
@@ -689,7 +689,7 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         w=14.8,
         h=15.4,
         title="即時保存思辨軌跡",
-        body_lines=["完整留存討論脈絡", "與關鍵數據驗算", "（亦支援跳關直通）"],
+        body_lines=["逐輪留存討論與來源", "階段轉換給出方向路標", "（亦支援跳關直通）"],
         edgecolor=COLORS["purple_border"],
         facecolor=COLORS["purple_soft_fill"],
         title_color=COLORS["purple_text"],
@@ -773,8 +773,8 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         y=24.6,
         w=31.1,
         h=7.0,
-        title="主幹定裝：格式範圍 × 表達三支柱",
-        body_lines=["先拍板格式，再統一訂定設計光譜 (1/2/3)、筆風與配色"],
+        title="主幹定裝：格式範圍 × 中文菜單三支柱",
+        body_lines=["中文菜單拍板：純淨 / 重點標註 / 創意光譜、筆風與配色"],
         edgecolor=COLORS["teal_border"],
         facecolor=COLORS["white"],
         title_color=COLORS["teal_text"],
@@ -787,7 +787,7 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         w=31.1,
         h=7.0,
         title="獨立分枝規劃與隔離建構",
-        body_lines=["未選格式零讀取；各格式獨立執行規劃、生成與驗收"],
+        body_lines=["未選格式零讀取；依格式細調細節、隔離生成並逐關報備"],
         edgecolor=COLORS["teal_border"],
         facecolor=COLORS["white"],
         title_color=COLORS["teal_text"],
@@ -804,9 +804,9 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
     # 五大視覺化格式卡片 (Y: 12.2 ~ 21.6)
     formats_spec = [
         ("格式 A\n知識圖譜", ["多主題防撞", "高解析全景圖"]),
-        ("格式 B\n報告與專欄", ["PDF（含內建簡圖）", "或 Medium 專欄"]),
+        ("格式 B\n報告與專欄", ["PDF 與 Medium 專欄", "自選約數或實數精度"]),
         ("格式 C\n高階簡報", ["視距自適應", "多元版型防撞"]),
-        ("格式 D\n量化統計圖", ["5 大家族 30+ 圖", "與 10 大分配圖"]),
+        ("格式 D\n量化統計圖", ["5 大家族 30+ 圖", "三段光譜與自動鎖色"]),
         ("格式 E\n數據儀表板", ["單頁互動網頁", "支援一鍵部署"]),
     ]
     fmt_w = 12.15
@@ -860,7 +860,7 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
         w=54.5,
         h=6.0,
         title="自動化視覺品質驗收 ＋ 乾淨交付",
-        body_lines=["自動檢查版面防撞與配色一致性、清除中介暫存檔，交付完整正式成果"],
+        body_lines=["自動檢查文字防撞、發散圖平衡、精度與鎖色，清暫存後交付"],
         edgecolor=COLORS["teal_border"],
         facecolor=COLORS["teal_soft_fill"],
         title_color=COLORS["teal_text"],
@@ -1077,12 +1077,10 @@ def build_architecture_diagram(output_path: Path = OUTPUT_PNG) -> Path:
     )
     plt.close(fig)
 
+    print(collision_report.get("stats_line", ""))
     print(f"[OK] Saved architecture diagram -> {output_path}")
-    if collision_report.get("collision_count", 0) > 0:
-        print(
-            f"[WARN] Detected {collision_report['collision_count']} text collisions; "
-            "please inspect and adjust coordinates."
-        )
+    if not collision_report.get("passed", True):
+        print(f"[WARN] Text collision or bounds warning: {collision_report.get('issues', [])}")
     return output_path
 
 

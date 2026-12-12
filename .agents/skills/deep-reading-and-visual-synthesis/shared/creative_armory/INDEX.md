@@ -1,7 +1,7 @@
-# 模式 3：開放式創意隱喻武器庫總索引（Mode 3: Open-Ended Creative Armory Index）
+# 主題創意版（原模式 3）：開放式創意隱喻武器庫總索引 (Bespoke Metaphor Armory Index)
 
-> **單一職責定位（Single Responsibility）**：本檔為 Phase 2 **模式 3（`bespoke_metaphor` 議題具象材質、純幾何物理隱喻與空間轉譯）之唯一輕量入口**，**僅當主幹（[`../style_and_color_core.md`](../style_and_color_core.md)）或分枝 `01_plan.md` 明確開啟模式 3 時才按需載入**。
-> - **與模式 2 徹底解耦**：本武器庫可獨立運作（零圖內多餘浮動說明框），無須強制載入 [`../editorial_narrative_spec.md`](../editorial_narrative_spec.md)；唯有當使用者同時開啟模式 2 編輯室標註或 PDF 社論組件時，才併同載入該檔。
+> **單一職責定位（Single Responsibility）**：本檔為 Phase 2 **主題創意版（`bespoke_metaphor`，原模式 3：議題具象材質、純幾何物理隱喻與空間轉譯）之唯一輕量入口**，**僅當主幹（[`../style_and_color_core.md`](../style_and_color_core.md)）或分枝 `01_plan.md` 明確開啟主題創意版時才按需載入**。
+> - **與重點標註版徹底解耦**：本武器庫可獨立運作（零圖內多餘浮動說明框），無須強制載入 [`../editorial_narrative_spec.md`](../editorial_narrative_spec.md)；唯有當使用者同時在無長文輔助場景疊加「重點標註版（原模式 2）」海報式標註時，才併同載入該檔。
 > - **O(1) 注意力零浪費設計**：下方案例庫僅保留「單行索引表」，**禁止一次讀完所有案例卡**！唯有鎖定某項技法參考時，才點開對應之單一原子案例卡（`cases/<category>/<case>.md`）。
 
 ---
@@ -24,8 +24,8 @@
 > **【底線 4：優先讓幾何結構本身說話，不硬塞浮動說明框】**
 > 模式 3 支援極簡無浮動文字框的「純幾何隱喻（Pure Form-as-Metaphor）」，無須為了營造設計感而堆砌多餘裝飾方框或圖內長段旁白。
 >
-> **【底線 5：Format C 簡報模式 3 三級解鎖與防花俏紅線（`Tier 1 / 2 / 3`）】**
-> Format C 開啟模式 3 時須先於 [`../../formats/format_c_slides/01_plan.md`](../../formats/format_c_slides/01_plan.md) 由使用者拍板 **`Tier 1`（原生幾何原語＋動態主題色票）／`Tier 2`（加無文字概念主視覺）／`Tier 3`（加 1～2 頁 HTML+SVG `300 DPI` 透明底層）** 並寫入 **Topic Art Direction DNA 卡**；全簡報嚴限 **`1` 個核心視覺母題**、嚴守 **`20/80` 克制比**（70%～80% 頁採乾淨無框與細線承托）、禁無關裝飾廢圖（Bartsch & Cobern 2003），且全頁仍強制通過 `verify_pptx_structure(min_font_pt=...)`。
+> **【底線 5：Format C 簡報主題創意版（原模式 3）三級解鎖與防花俏紅線（`L1 / L2 / L3`）】**
+> Format C 開啟主題創意版時須先於 [`../../formats/format_c_slides/01_plan.md`](../../formats/format_c_slides/01_plan.md) 由使用者拍板 **`L1 純向量幾何 (Tier 1)`／`L2 加封面無字概念主視覺 (Tier 2)`／`L3 加 1～2 頁 HTML+SVG `300 DPI` 透明底層 (Tier 3)`** 並寫入 **Topic Art Direction DNA 卡**；全簡報嚴限 **`1` 個核心視覺母題**、嚴守 **`20/80` 克制比**（70%～80% 頁採乾淨無框與細線承托）、禁無關裝飾廢圖（Bartsch & Cobern 2003），且全頁仍強制通過 `verify_pptx_structure(min_font_pt=...)`。
 
 ---
 

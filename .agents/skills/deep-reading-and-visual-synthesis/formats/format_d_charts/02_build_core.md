@@ -13,13 +13,13 @@
 
 | 圖表家族／武器庫專檔 | 涵蓋圖型與專屬規範 | 開啟時機 |
 | :--- | :--- | :--- |
-| **[`families/family1_ranking_and_deviation.md`](./families/family1_ranking_and_deviation.md)** | **家族 1（比較、排名、跨距與偏差）**：**資料八編輯室克里夫蘭點陣圖**、棒棒糖、排行長條、**啞鈴圖＆雙向動量向量箭頭 (`directed=True`)**、**斜坡圖**、**子彈圖**、**蝴蝶金字塔圖**、**柏拉圖（80/20）** | `01_plan.md` 選定此家族圖型時 |
+| **[`families/family1_ranking_and_deviation.md`](./families/family1_ranking_and_deviation.md)** | **家族 1（比較、排名、跨距與偏差）**：**資料八編輯室克里夫蘭點陣圖**、棒棒糖、排行長條、**啞鈴圖＆雙向動量向量箭頭 (`directed=True`)**、**雙向正負發散長條圖 (`plot_diverging_bar`)**、**斜坡圖**、**子彈圖**、**蝴蝶金字塔圖**、**柏拉圖（80/20）** | `01_plan.md` 選定此家族圖型時 |
 | **[`families/family2_trend_and_comparison.md`](./families/family2_trend_and_comparison.md)** | **家族 2（時序趨勢、斷崖與同案反差）**：**空間重力斷崖折線＋直柱複合圖**、**指標極性 100% 同質化**、底部雙層 `【四字定位】`、**共用基線剪刀差折線＋面積帶**、**時期色帶＋事件折線（數據百閱）**、**配對雙柱＋剪刀差**、面積圖、範圍／甘特圖 | `01_plan.md` 選定此家族圖型時 |
 | **[`families/family3_composition_and_flow.md`](./families/family3_composition_and_flow.md)** | **家族 3（結構佔比、雙維馬賽克、瀑布與流向）**：`4+1` 堆疊與環形圖、**馬賽克雙維佔比圖（Marimekko）**、**增減瀑布圖（Waterfall）**、矩形樹圖、**巢狀環／旭日／圓堆圖**、**桑基流向與弦圖** | `01_plan.md` 選定此家族圖型時 |
 | **[`families/family4_distribution_and_density.md`](./families/family4_distribution_and_density.md)** | **家族 4（10 大分配與密度圖形 ＋ 背景基準疊加分面）**：直方圖（`add_halo_vline`＋`annotate_floor_extreme`）、非負截斷 KDE、ECDF、Q-Q、箱形、小提琴、山脊、2D 直方、2D 等高線、**Context Overlay 8 大鐵律**與三層指標消歧 | `01_plan.md` 選定分配圖形或逐步導學時 |
 | **[`families/family5_multivariate_and_spatial.md`](./families/family5_multivariate_and_spatial.md)** | **家族 5（多維關聯、矩陣與空間複合）**：**波士頓四象限散點／氣泡矩陣**、**突出顯示熱力表**、雷達圖（$\le 3$ 組）、**主圖＋角落微型排行副卡複合構圖** | `01_plan.md` 選定此家族圖型時 |
-| **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)** | **模式 2 編輯室敘事專檔**：資料八／數據百閱編輯室 5 大技法（聚光燈、雙基準膠囊、時期色帶、角落排行卡、四層底註）與 Format B PDF 社論組件 | **僅當開啟模式 2 時加載** |
-| **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)** | **模式 3 開放式創意武器庫總索引**：開放式 Form-as-Metaphor 創意原則 ＋ 單行原子案例索引表（按需單開 `creative_armory/cases/` 下對應之單一案例卡） | **僅當開啟模式 3 時加載** |
+| **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)** | **重點標註版（原模式 2 `editorial_narrative`）海報式圖內敘述專檔**：像海報一樣在圖內直接插入聚光燈、雙基準膠囊、時期色帶、角落排行卡、四層底註與 Format B PDF 社論組件（有長文輔助時優先改選「純淨標準版」） | **僅當開啟重點標註版時加載** |
+| **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)** | **主題創意版（原模式 3 `bespoke_metaphor`）開放式創意武器庫總索引**：開放式 Form-as-Metaphor 創意原則 ＋ 單行原子案例索引表（按需單開 `creative_armory/cases/` 下對應之單一案例卡） | **僅當開啟主題創意版時加載** |
 
 ---
 
@@ -43,7 +43,7 @@
 5. **極簡去邊框座標軸、字級階層與零旋轉標籤**：隱藏頂部與右側軸線（`despine_axes`），區塊／軸標題 `12.5~13.5pt`、刻度與資料標籤 **`10.5~12.0pt`**，**中文標籤 100% 水平零旋轉（禁止斜放 45°/90°）**。
 6. **背景極淡輔助基準格線**：`#CBD5E1` 細虛線（`alpha=0.45~0.65`），絕不搶奪主視覺。
 7. **資料數列與直接數據標註**：主角極值聚光燈高亮，節點或長條末端直接標註數值並採白色外框避讓；**雙序列差距比較必守共用基線**，多條折線右側末端直接標籤應在 X 軸右側預留乾淨留白對齊排列（嚴防與線段或邊界相撞）。
-8. **底部官方來源與方法論圖註**：預設採雙行精簡官方來源（1. 官方資料集網址、2. 資料涵蓋期間）；若開啟編輯室模式則呼叫 `add_editorial_footer` 繪製四層結構化底註（`資料補充 / 註 / 來源 / 提醒`）。
+8. **底部官方來源與方法論圖註**：預設採雙行精簡官方來源（1. 官方資料集網址、2. 資料涵蓋期間）；若開啟**重點標註版（原模式 2，無文字輔助海報／單圖場合）**則呼叫 `add_editorial_footer` 繪製四層結構化底註（`資料補充 / 註 / 來源 / 提醒`）。
 
 ---
 
@@ -136,6 +136,7 @@ from hcl_color_engine import (
     plot_dumbbell,                      # (ax, labels, val_start, val_end, label_start="期初 / 基準", label_end="期末 / 現況", color_start=None, color_end=None, bar_color="#CBD5E1", bar_linewidth=3.2, dot_size=90.0, show_delta=True, delta_fmt="{:+.1f}", sort_by="end", directed=False, category_color_map=None, **kwargs) -> Dict
     plot_slope_chart,                   # (ax, labels, val_t1, val_t2, t1_label="期初 (T1)", t2_label="期末 (T2)", up_color=None, down_color=None, neutral_color="#94A3B8", value_fmt="{:.1f}", linewidth=2.4, dot_size=75.0, **kwargs) -> Dict
     plot_bullet,                        # (ax, labels, actuals, targets, bands=None, band_colors=None, actual_color=None, target_color="#0F172A", bar_height=0.6, actual_height=0.28, value_fmt="{:.1f}", **kwargs) -> Dict
+    plot_diverging_bar,                 # (ax, labels, values, center=0.0, max_span=None, sort_values=True, ascending=True, value_fmt="{:+.1f}", bar_height=0.62, center_line_color="#334155", center_line_width=1.4, discrete_steps=False, symmetric_xlim=True, auto_adjust_left=True, label_fontsize=10.5, value_fontsize=9.5, value_offset_pts=6.0, right_margin=0.96, **kwargs) -> Dict
     plot_scissors_line,                 # (ax, x_vals, y_series_a, y_series_b, label_a="序列 A", label_b="序列 B", color_a=None, color_b=None, fill_gap=True, gap_color=None, gap_alpha=0.55, value_fmt="{:.1f}", show_end_labels=True, right_pad_ratio=0.22, category_color_map=None, **kwargs) -> Dict
     plot_paired_dual_bar,               # (ax, labels, vals_a, vals_b, label_a="基準 / 預期", label_b="實際 / 對照", color_a=None, color_b=None, bar_width=0.34, show_delta=True, delta_fmt="{:+.1f}", value_fmt="{:.1f}", category_color_map=None, **kwargs) -> Dict
     plot_marimekko,                     # (ax, categories, weights, sub_matrix_pct, sub_labels, colors=None, edgecolor="#FFFFFF", linewidth=1.6, show_cell_labels=True, min_pct_for_label=7.5, show_weight_header=True, weight_fmt="{:.0f}", category_color_map=None, **kwargs) -> Dict
@@ -146,7 +147,7 @@ from hcl_color_engine import (
     compute_clipped_kde,                # (data, x_min=0.0, x_max=None, bw_method="scott", grid_size=512) -> (x_grid, density_norm, h)
     plot_clipped_kde,                   # (ax, data, x_min=0.0, x_max=None, bw_method="scott", grid_size=512, color=None, fill_color=None, fill_alpha=0.28, linewidth=2.2, label=None, zorder=3) -> (x_grid, density_norm, h)
     setup_context_overlay_grid,         # (n_panels, ncols=4, figsize_per_panel=(4.2, 3.2), dpi=300, xlim=None, ylim=None, baseline_data=None, baseline_x_min=0.0, baseline_bw="scott", baseline_color="#CBD5E1", baseline_fill_alpha=0.35, baseline_label="全體基準分布 (Context)") -> (fig, axes, bg_info)
-    # --- Mode 2 & Mode 3 Armory (Editorial Narrative & RE:LAB Bespoke Metaphor) ---
+    # --- 重點標註版（原模式 2） & 主題創意版（原模式 3） Armory ---
     apply_spotlight_colors,             # (values_or_labels, top_n=1, bottom_n=1, highlight_indices=None, highlight_color=None, context_color="#94A3B8", **kwargs) -> _SpotlightStyleResult
     add_badge_vline,                    # (ax, x, badge_text, color=None, linestyle="--", linewidth=2.0, badge_y_axes=1.03, x_offset_pts=0.0, zorder=6, **kwargs) -> _BadgeVLineResult
     add_editorial_footer,               # (fig, footer_lines, y_top=0.088, line_spacing=0.022, rule_color="#CBD5E1", fontsize=9.0, **kwargs) -> List[Text]
@@ -158,6 +159,7 @@ from hcl_color_engine import (
 )
 from verify_visual_outputs import (
     check_matplotlib_text_collisions,   # (fig, shrink_pt=1.5, print_report=True) -> dict (Zero-token text-on-text & canvas bounds pre-check before view_file)
+    check_diverging_bar_balance,        # (fig, ax=None, center=0.0, max_left_margin=0.38, max_center_offset=0.16, print_report=True) -> dict (發散圖左白邊與 x=0 水平偏移預檢)
     verify_color_registry,              # (session_dir) -> dict (CLI: --verify-colors <session_dir>)
 )
 ```
@@ -167,7 +169,7 @@ from verify_visual_outputs import (
 1. **腳本頂部一行啟用**：每個繪圖腳本最上方呼叫 `use_session_registry(SESSION_DIR)`（會自動載入或建立 `<session_dir>/02_color_registry.json`）。
 2. **`bind_qualitative_colors()` 自動連動**：只要工作階段登記表處於啟用狀態，`bind_qualitative_colors()` 會自動透過登記表依「先查表、未登記者取最小空槽位」分配並持久化儲存，不再因各圖排序先後不同而換色。
 3. **繪圖函式只查不寫**：`plot_cleveland_dot()`、`plot_dumbbell()`、`plot_marimekko()`、`plot_scissors_line()`、`plot_paired_dual_bar()` 與 `plot_quadrant_bubble()` 皆支援 `category_color_map` 參數且僅執行唯讀查詢（`hex_for()`），不會擅自登記時間軸等非類別標籤；新類別登記必須顯式透過 `bind_qualitative_colors()` 或 `registry.assign()` 完成。
-4. **純語意編碼不受影響**：斜坡圖漲跌色、瀑布圖／有向啞鈴圖正負方向色、聚光燈高亮對比與模式 3 創意隱喻圖等純語意或設計性配色，仍維持各自語意規則，不寫入或覆寫登記表。
+4. **純語意編碼不受影響**：斜坡圖漲跌色、瀑布圖／有向啞鈴圖正負方向色、聚光燈高亮對比與**主題創意版（原模式 3）**創意隱喻圖等純語意或設計性配色，仍維持各自語意規則，不寫入或覆寫登記表。
 5. **交稿前色彩一致驗證**：完成圖表與儀表板輸出後，執行 `python .agents/skills/deep-reading-and-visual-synthesis/scripts/verify_visual_outputs.py --verify-colors "<session_dir>"`，確認登記表結構與前端 `gephi_palette.js` 內嵌 `entityColors` 完全一致。
 
 1. **強制三層互斥分流 `assert` 與兩段式安全轉型**：

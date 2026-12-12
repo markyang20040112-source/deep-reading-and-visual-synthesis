@@ -1,7 +1,7 @@
 # Format E 終端建構規格（數據儀表板設計、前端色彩工程與雲端直推部署規範）
 
-> **單一職責定位（Single Responsibility）**：本檔專責 **Format E（數據儀表板：互動式 Web 數據儀表板 `.html`/`.css`/`.js` ＋ 出版級靜態全景儀表板圖 `.png`）** 的**動態呈現架構（工作台 / Bento 網格 / 雙模態交付，嚴禁寫死圖表類型與呈現格式）**、**前端 CSS `:root` 變數與 `scripts/gephi_palette.js` 色彩工程實作**、模式 2/3 前端延伸，以及**零後端自包含前端工程與雲端直推部署守則**。
-> - **圖表選型、色彩 SSOT、家族規格與驗收連動**：分枝規劃見 [`01_plan.md`](./01_plan.md)；驗收見 [`03_qa.md`](./03_qa.md)；內部圖表動態選型見 **[`../format_d_charts/01_plan.md`](../format_d_charts/01_plan.md)**；配色設定集與編碼誠實三鐵律見 **[`../format_d_charts/02_build_core.md`](../format_d_charts/02_build_core.md)**；各家族繪圖細則依需求按需開啟 [`../format_d_charts/families/family1_ranking_and_deviation.md`](../format_d_charts/families/family1_ranking_and_deviation.md) ～ [`family5_multivariate_and_spatial.md`](../format_d_charts/families/family5_multivariate_and_spatial.md)；若開啟模式 2 則加讀 **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)**，若開啟模式 3 則加讀 **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)**。
+> **單一職責定位（Single Responsibility）**：本檔專責 **Format E（數據儀表板：互動式 Web 數據儀表板 `.html`/`.css`/`.js` ＋ 出版級靜態全景儀表板圖 `.png`）** 的**動態呈現架構（工作台 / Bento 網格 / 雙模態交付，嚴禁寫死圖表類型與呈現格式）**、**前端 CSS `:root` 變數與 `scripts/gephi_palette.js` 色彩工程實作**、**重點標註版（原模式 2）／主題創意版（原模式 3）**前端延伸，以及**零後端自包含前端工程與雲端直推部署守則**。
+> - **圖表選型、色彩 SSOT、家族規格與驗收連動**：分枝規劃見 [`01_plan.md`](./01_plan.md)；驗收見 [`03_qa.md`](./03_qa.md)；內部圖表動態選型見 **[`../format_d_charts/01_plan.md`](../format_d_charts/01_plan.md)**；配色設定集與編碼誠實三鐵律見 **[`../format_d_charts/02_build_core.md`](../format_d_charts/02_build_core.md)**；各家族繪圖細則依需求按需開啟 [`../format_d_charts/families/family1_ranking_and_deviation.md`](../format_d_charts/families/family1_ranking_and_deviation.md) ～ [`family5_multivariate_and_spatial.md`](../format_d_charts/families/family5_multivariate_and_spatial.md)；若開啟**重點標註版（原模式 2 `editorial_narrative`，儀表板屬無長文輔助之獨立互動視覺場景）**則加讀 **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)**，若開啟**主題創意版（原模式 3 `bespoke_metaphor`）**則加讀 **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)**。
 > - **筆風設定檔 100% 穿透綁定**：儀表板標題、KPI 卡、頁籤、座標軸籤與 Tooltip 解說微文案受 **`Slot 6`** 與 **`Slot 8`** 控制（[`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)）。
 > - **動工前藍圖硬閘門**：撰寫儀表板程式碼或靜態全景圖前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 
@@ -26,9 +26,9 @@
    - **互動網頁端**：產出零後端依賴、雙擊 `index.html` 即可離線秒開、且可直接透過雲端直推發布為線上網站的互動式 Web 專案（使用 `ECharts` / `Chart.js` / `Plotly` / 原生 Canvas 等）。
    - **靜態出版端**：同步以 Python `matplotlib` (`GridSpec`) 渲染一張遵循完全相同配色與黃金比例垂直空間規範（`24" × 14"`, `dpi=300`）的出版級靜態全景儀表板圖（`.png`）。
 
-### 2. 設計武器庫前端連動（模式 2 編輯室工作台 & 模式 3 主題沉浸式策展網頁）
-- 若開啟 **模式 2 (`editorial_narrative`)**：頂部 KPI 卡增設「與基準線正負差距膠囊」，圖表區提供「統計基準線切換開關（未加權平均／官方加權／中位數）」與「首尾極值聚光燈高亮」控制項。
-- 若開啟 **模式 3 (`bespoke_metaphor`)**：直接調用 `window.GephiPalette.deriveThematicPalette(presetOrHex, { activate: true })` 將主題語義色階動態注入 CSS `:root`，並可於卡片中嵌入容器式液面進度條或 $10 \times 10$ 象形陣列佔比卡（詳見 [`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md) 與 [`../../shared/creative_armory/cases/03_spatial_and_thematic/thematic_palette_frame.md`](../../shared/creative_armory/cases/03_spatial_and_thematic/thematic_palette_frame.md)）。
+### 2. 設計武器庫前端連動（重點標註版編輯室工作台 & 主題創意版沉浸式策展網頁）
+- 若開啟 **重點標註版（原模式 2 `editorial_narrative`）**：儀表板屬無長文輔助之獨立互動視覺場景，最適合在頂部 KPI 卡增設「與基準線正負差距膠囊」，於圖表區提供「統計基準線切換開關（未加權平均／官方加權／中位數）」與「首尾極值聚光燈高亮」控制項，讓圖表直接自帶重點解讀。
+- 若開啟 **主題創意版（原模式 3 `bespoke_metaphor`）**：直接調用 `window.GephiPalette.deriveThematicPalette(presetOrHex, { activate: true })` 將主題語義色階動態注入 CSS `:root`，並可於卡片中嵌入容器式液面進度條或 $10 \times 10$ 象形陣列佔比卡（詳見 [`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md) 與 [`../../shared/creative_armory/cases/03_spatial_and_thematic/thematic_palette_frame.md`](../../shared/creative_armory/cases/03_spatial_and_thematic/thematic_palette_frame.md)）。
 
 ---
 
@@ -112,7 +112,7 @@ from verify_visual_outputs import verify_dashboard_bundle # (dashboard_dir) -> d
 ## 三、 Format E 專屬互動回饋、75-20-5 與全景靜態圖佈局守則（Format E Interactive Polish & Static Overview）
 
 所有共通之三層互斥分流（`df_detail`/`df_other`/`df_subtotal` `assert`）、極性同質化、零旋轉中文標籤、編碼誠實三鐵律與單面板黃金比例畫布，**一律直接引用 [`../format_d_charts/02_build_core.md`](../format_d_charts/02_build_core.md) 及對應之 `families/family1~5` 規格檔（免跨檔重複抄寫）**；Format E 額外執行以下互動與全景圖專屬守則：
-1. **高可讀性自訂 Tooltip 與直接數據回饋**：互動式圖表必須配置含色塊圖示、等寬對齊精確數值、單位與佔比提示之自訂 `tooltip`；單序列排行／發散圖於末端直接顯示數值標籤；隱藏不必要的外框線（靜態端調用 `despine_axes(ax)`），僅留極淡 `#F1F5F9` / `#CBD5E1` 輔助網格線。
+1. **高可讀性自訂 Tooltip 與直接數據回饋**：互動式圖表必須配置含色塊圖示、等寬對齊精確數值、單位與佔比提示之自訂 `tooltip`；單序列排行／發散圖於末端直接顯示數值標籤；隱藏不必要的外框線（靜態端調用 `despine_axes(ax)`），僅留極淡 `#F1F5F9` / `#CBD5E1` 輔助網格線。**涉及雙向正負發散長條圖時，靜態全景圖子圖強制調用 `plot_diverging_bar()`（動態平衡 `left` 與 `#F5F6F7` 對稱色階），互動網頁端則呼叫 `window.GephiPalette.getDivergingColor(val, center, maxSpan)` 保持前後端完全一致。**
 2. **75-20-5 畫布呼吸與微軟正黑體零 Emoji 防護**：整體頁面採 75% 中性結構底色（畫布 `#F8FAFC`、卡片 `#FFFFFF`、邊框 `#E2E8F0`、主字 `#0F172A` / `#1E293B`、次字 `#475569` / `#64748B`），頁尾標註原始官方發布機關與資料集（1. 官方資料集網址、2. 資料涵蓋期間）；靜態輸出圖嚴禁 Emoji（僅用 `▲`、`●`、`■`、`★`）。
 3. **多面板靜態全景儀表板匯出圖（`GridSpec` Overview PNG，預設 `24" × 14"`, `dpi=300`）**：維持寬景比例（`1.71:1`），明確切分頂部主副標題、共用圖例／KPI 摘要條、主多面板視覺化區（占總高約 `62%–72%`，`GridSpec` 邊界建議 `top ≈ 0.80–0.84`、`bottom ≈ 0.08–0.12`）與底部官方來源圖註，各層間維持均衡垂直間距（單面板靜態匯出直接套用 [`../format_d_charts/02_build_core.md`](../format_d_charts/02_build_core.md) `12.0" × 6.4"` / `12.8" × 6.7"` 黃金比例標準）。
 

@@ -4,15 +4,15 @@
 
 ---
 
-## 一、 第一步：動態呈現架構診斷（Zero Hardcoded Layouts — Modes A / B / C）
+## 一、 第一步：動態呈現版型診斷（Zero Hardcoded Layouts — 中文三元組菜單）
 
-遵循 **Shneiderman (1996) 視覺資訊尋求箴言（*"Overview first, zoom and filter, then details-on-demand"*）**，依資料維度與決策任務選擇最適呈現拓撲（**嚴禁機械套用固定四圖或固定版型**）：
+遵循 **Shneiderman (1996) 視覺資訊尋求箴言（*"Overview first, zoom and filter, then details-on-demand"*）**，以固定「中文名稱｜一句話白話定義｜對產出影響」呈現三種儀表板版型（**嚴禁機械套用固定四圖**）：
 
-| 呈現模式 | 適用情境 | 核心組件配置 |
+| 儀表板版型（中文名稱） | 一句話白話定義與適用情境 | 對產出的具體影響與組件配置 |
 | :--- | :--- | :--- |
-| **模式 A：多視角切換互動工作台**<br>*(Multi-Perspective Workbench)* | 資料含多個觀察切面（結構組成、跨實體排行、期比增減、分配密度或多指標切換） | 頂部全局維度篩選列 $\rightarrow$ 3～4 張 KPI 摘要卡 $\rightarrow$ 動態生成之 $N$ 個互動視角頁籤 $\rightarrow$ 可搜尋、排序並匯出 CSV（含 `\uFEFF` BOM）之明細表 |
-| **模式 B：多面板全景聯動網格**<br>*(Synchronized Bento Grid)* | 需於單一畫面同屏比對「全局結構 × 關鍵排行 × 變化趨勢／落差診斷」供主管決策 | 不對稱 Bento 網格（寬主視覺面板 `55%～60%` ＋ 右側上下堆疊互補副面板），跨面板嚴格鎖定同實體色彩 |
-| **模式 C：雙模態協同交付**<br>*(Web Dashboard + Static Overview PNG)* | 同時需要可離線雙擊／雲端部署的互動網頁，以及可印刷／附檔分享之全景高解析圖 | 完整零後端 Deploy-Ready 互動網頁專案 ＋ 1 張 `24" × 14"`, `300 DPI` `GridSpec` 出版級靜態全景儀表板圖（`.png`） |
+| **版型 A｜多分頁互動工作台**<br>*(Multi-Perspective Workbench)* | 適合含多觀察切面（組成、排行、增減、分配或多指標切換）之資料 | 頂部全局篩選列 $\rightarrow$ 3～4 張 KPI 卡 $\rightarrow$ 動態生成 $N$ 個視角頁籤 $\rightarrow$ 可搜尋排序並匯出 CSV（含 `\uFEFF` BOM）明細表。 |
+| **版型 B｜單屏全景便當盒網格**<br>*(Synchronized Bento Grid)* | 適合主管單屏同屏比對「全局結構 × 關鍵排行 × 趨勢落差」 | 不對稱 Bento 網格（寬主視覺面板 `55%～60%` ＋ 右側堆疊互補副面板），跨面板嚴格鎖定同實體色彩。 |
+| **版型 C｜網頁＋靜態全景圖雙交付**<br>*(Web Dashboard + Static Overview PNG)* | 同時需要可部署互動網頁，以及可印刷／附檔分享之全景圖 | 完整零後端 Deploy-Ready 互動網頁專案 ＋ 1 張 `24" × 14"`, `300 DPI` `GridSpec` 出版級靜態全景儀表板圖（`.png`）。 |
 
 ---
 
@@ -28,10 +28,10 @@
 
 向使用者提出 **Format E 分枝提案** 時，同步確認以下三項：
 1. **分枝風格覆寫（承襲主幹或局部調整，見 [`../../shared/style_and_color_core.md`](../../shared/style_and_color_core.md)）**：
-   - 若開啟 **模式 2 (`editorial_narrative`)**：頂部 KPI 卡內嵌「與基準線正負差距膠囊（`Δ vs. 全國均值`）」，圖表工具列配置「基準線切換器（未加權平均／官方加權／中位數）」與「首尾極值聚光燈開關」。
-   - 若開啟 **模式 3 (`bespoke_metaphor`)**：透過 `window.GephiPalette.deriveThematicPalette(..., { activate: true })` 注入主題語義色階，並選配容器液面進度條或 $10 \times 10$ 象形陣列卡。
-   - 筆風檔（`Slot 6 & 8`）與 `chart_palette`（預設承襲主幹，可單獨指定）。
+   - 若開啟 **重點標註版（`editorial_narrative` — 適合無長文輔助之獨立互動看板）**：頂部 KPI 卡內嵌「與基準線正負差距膠囊（`Δ vs. 全國均值`）」，圖表工具列配置「基準線切換器（未加權平均／官方加權／中位數）」與「首尾極值聚光燈開關」。
+   - 若開啟 **主題創意版（`bespoke_metaphor`）**：透過 `window.GephiPalette.deriveThematicPalette(..., { activate: true })` 注入主題語義色階，並選配容器液面進度條或 $10 \times 10$ 象形陣列卡。
+   - 敘事筆風（`Slot 6 & 8`）與 `chart_palette`（預設承襲主幹，可單獨指定）。
 2. **雲端直推部署目標預告（`config/user_preferences.json` 之 `web_deploy.provider`）**：
    - 確認驗收完畢後要部署至單一平台（`netlify` / `cloudflare_pages` / `github_pages_fallback`）或先保留本機 Deploy-Ready 封裝（`none`）；若含機密或未公開數據，提前標記公開網址資料曝光風險。
 
-**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認** Format E 呈現模式（A / B / C）、內部圖表組合、`df_other` 消歧、分枝覆寫與部署偏好（嚴禁將「僅改部分內容／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format E 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format E 執行時始得依 [`02_build.md`](./02_build.md) 建構並依 [`03_qa.md`](./03_qa.md) 驗收！
+**⏸️ 暫停關卡、轉場路標與動工硬閘門**：等待使用者**明示確認** Format E 呈現版型（A / B / C）、內部圖表組合、`df_other` 消歧、分枝覆寫與部署偏好（嚴禁將「僅改部分內容／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format E 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format E 執行時始得依 [`02_build.md`](./02_build.md) 建構並依 [`03_qa.md`](./03_qa.md) 驗收；交付確認後輸出轉換 4 結案路標！

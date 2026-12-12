@@ -109,11 +109,56 @@ def test_3_medium_verifier_flexible_bounds() -> None:
     assert not res_bad["passed"] and len(res_bad["issues"]) >= 2
 
 
+def test_4_medium_precision_and_citation_checks() -> None:
+    # 1) Unrounded decimals/amounts trigger precision warning under default intuitive mode
+    unrounded_md = (
+        "# 預算解析\n\n"
+        "今年度執行率高達 57.75%，核定金額為 123.45 億元，單筆補助平均 13,131 元。\n\n"
+        "---\n\n### 註\n來源：主計總處\n"
+    )
+    res_warn = vvo.verify_medium_article_words(unrounded_md)
+    assert res_warn["passed"], "Precision warnings should remain non-blocking"
+    assert len(res_warn["precision_warnings"]) >= 3, (
+        f"Expected precision warnings for 57.75%, 123.45 億元, 13,131 元; got {res_warn['precision_warnings']}"
+    )
+    assert any("正文數字精度提醒" in w for w in res_warn["warnings"])
+
+    # 2) exact_numbers=True suppresses precision warnings
+    res_exact = vvo.verify_medium_article_words(unrounded_md, exact_numbers=True)
+    assert res_exact["passed"] and res_exact["precision_warnings"] == []
+    assert not any("正文數字精度提醒" in w for w in res_exact["warnings"])
+
+    # 3) Rounded prose produces zero precision warnings even in default mode
+    rounded_md = (
+        "# 預算解析\n\n"
+        "今年度執行率約 58%，核定金額突破 120 億元，單筆補助約 1.3 萬元或 9,500 元。\n\n"
+        "---\n\n### 註\n來源：主計總處\n"
+    )
+    res_clean = vvo.verify_medium_article_words(rounded_md)
+    assert res_clean["passed"] and res_clean["precision_warnings"] == []
+
+    # 4) Citation ledger verification: valid vs. orphan [S9]
+    with tempfile.TemporaryDirectory() as tmp:
+        ledger_p = Path(tmp) / "00_sources_and_citations.md"
+        ledger_p.write_text(
+            "# 來源帳本\n- [S1] 憲法法庭 112 年憲判字第 1 號\n- [S2] 政府採購法第 22 條\n",
+            encoding="utf-8",
+        )
+        ok_doc = "依憲法法庭判決 [S1] 與政府採購法規定 [S2]。"
+        res_ok = vvo.verify_source_citations(ok_doc, str(ledger_p))
+        assert res_ok["passed"] and res_ok["orphan_ids"] == []
+
+        bad_doc = "依判決 [S1] 及未建檔推論 [S9]。"
+        res_orphan = vvo.verify_source_citations(bad_doc, str(ledger_p))
+        assert not res_orphan["passed"] and res_orphan["orphan_ids"] == ["S9"]
+
+
 def main() -> int:
     tests = [
         test_1_short_and_long_table_rules,
         test_2_adaptive_pagination_and_single_browser_reuse,
         test_3_medium_verifier_flexible_bounds,
+        test_4_medium_precision_and_citation_checks,
     ]
     failed = 0
     for fn in tests:

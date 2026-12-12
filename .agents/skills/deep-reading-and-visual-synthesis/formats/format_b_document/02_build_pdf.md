@@ -1,7 +1,7 @@
 # Format B 輸出載體規格（A4 印刷級深度報告 `.md` + `.pdf`）
 
 > **單一職責定位（Single Responsibility）**：本檔專責 **Format B 輸出至 A4 印刷級深度報告（`.md` + `.pdf`）之載體編排、注意力節律、內建 A4 直向輕量簡圖 API、Playwright/Chromium A4 印刷 CSS 規格與防斷框工程守則**，與具體寫作文體徹底解耦——**僅當 [`01_plan.md`](./01_plan.md) 選定 A4 PDF 載體時按需載入**，並須搭配藍圖中該篇各章節所選用之 `genres/*.md` 文體模組共同執行（Medium 純淨原生 `.md` 載體已獨立拆出至 [`02_build_medium.md`](./02_build_medium.md)，與本檔 100% 隔離）。
-> - **分枝規劃、驗收與設計武器庫連動**：前置章節文體混搭與字體規劃見 [`01_plan.md`](./01_plan.md)；驗收見 [`03_qa.md`](./03_qa.md)；筆風 `Slot 1`、`Slot 3`、`Slot 4` & `Slot 8` 控制語氣與錨點（[`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)），惟啟用 `genres/empirical_data.md` 之章節由該文體紀律優先把關；若主幹或本分枝開啟模式 2，同步載入 **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)**；若開啟模式 3 主題裝幀則按需加載 **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)**。
+> - **分枝規劃、驗收與設計武器庫連動**：前置章節文體混搭與字體規劃見 [`01_plan.md`](./01_plan.md)；驗收見 [`03_qa.md`](./03_qa.md)；筆風 `Slot 1`、`Slot 3`、`Slot 4` & `Slot 8` 控制語氣與錨點（[`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)），惟啟用 `genres/empirical_data.md` 之章節由該文體紀律優先把關；若主幹或本分枝開啟**重點標註版（原模式 2 `editorial_narrative`，用於獨立無正文輔助附頁圖表或編輯室社論組件）**，同步載入 **[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)**；若開啟**主題創意版（原模式 3 `bespoke_metaphor`）**主題裝幀則按需加載 **[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)**。
 > - **動工前藍圖硬閘門**：撰寫報告或編譯 PDF 前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 
 ---
@@ -13,6 +13,7 @@
   - 報告總頁數與篇幅由內容深度、圖表數量、視覺留白以及使用者指定之字數下限／上限（若有）自然決定，**嚴禁設定任意固定頁數上限強行砍內容，亦嚴禁為湊頁數而灌水**。
   - 當 Phase 1 Step 5 收斂出多項核心論證與批判延伸分支時，**嚴禁刪減或合併壓縮批判議題**，應**動態擴充一級大章節（`壹、貳、參、肆、伍、陸、柒...`）** 並依 [`01_plan.md`](./01_plan.md) 藍圖為每章套用最合適的 `genres/*.md` 文體模組（如以 `narrative_reflection` 破題 $\rightarrow$ `empirical_data` 呈現統計實證 $\rightarrow$ `analytical_argument` 剖析機制 $\rightarrow$ `structured_blueprint` 收斂檢核矩陣 $\rightarrow$ `narrative_reflection` 引導式思考結尾）。
   - **跨文體銜接與文末「註」**：切進數據實證章節時收起誇飾修辭並嚴守分母／口徑／推論邊界；全文涉及多組統計口徑或調查限制時，將細節集中收斂於文末統一的「註」與官方來源，維持正文流暢度。
+  - **正文數字精度與內嵌配圖邊界（`[004]`）**：依藍圖拍板之「正文數字精度」撰寫散文（學術／法律／稽核報告多採 **精確實數** 保留完整小數與檢定值；大眾深度報告則可選 **直覺約數**）。若章節內嵌 Format D 統計圖且正文已有完整導讀，配圖優先維持 **純淨標準版（`standard_rigorous`）**，避免海報式圖內敘述框與正文重複。
 
 *(註：若本次選定之載體為 **Medium / 網頁純淨原生 Markdown**，請立即切換至獨立專檔 [`02_build_medium.md`](./02_build_medium.md)，免除編譯 PDF。)*
 
@@ -90,9 +91,9 @@ from verify_visual_outputs import (
 
 ---
 
-## 四、 編輯室社論組件（模式 2 Print-CSS Components）
+## 四、 重點標註版（原模式 2 `editorial_narrative`）Print-CSS 編輯室社論組件
 
-當主幹或本分枝開啟 **模式 2 (`editorial_narrative`)**（或模式 3 併同選用編輯室社論排版）時，`scripts/pdf_report_engine.py` 內建以下 4 組經 Chromium A4 實測防斷框之編輯室社論組件可供選用（完整 HTML 範本見 [`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md) 第二節；若章節屬 `empirical_data`，請留意組件標題與文案仍須遵守去誇飾與不重複正文鐵律）：
+當主幹或本分枝開啟 **重點標註版（原模式 2 `editorial_narrative`）**（或主題創意版併同選用編輯室社論排版）時，`scripts/pdf_report_engine.py` 內建以下 4 組經 Chromium A4 實測防斷框之編輯室社論組件可供選用（完整 HTML 範本見 [`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md) 第二節；請留意避免將組件標題與相鄰正文段落重複複誦，若章節屬 `empirical_data`，組件文案仍須遵守去誇飾鐵律）：
 - **`.editorial-masthead`**（`.masthead-kicker`、`<h1>`、`.masthead-deck`）
 - **`.big-stat-callout`**（`.big-stat-number`、`.big-stat-label`）
 - **`.myth-reality-split`**（`.myth-box` 左紅 vs. `.reality-box` 右綠）

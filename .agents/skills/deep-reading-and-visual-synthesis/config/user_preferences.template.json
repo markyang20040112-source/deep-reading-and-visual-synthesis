@@ -1,5 +1,5 @@
 {
-  "schema_version": "14.0",
+  "schema_version": "15.0",
   "bound_git_user": null,
   "bound_local_user": null,
   "bound_git_repo": null,
@@ -32,15 +32,16 @@
       "4_chart_mode_and_story_structure": {
         "mode": "ask_every_time",
         "auto_apply_default": false,
-        "default_chart_mode": "AI_ADAPTIVE",
+        "default_visual_spectrum": "AI_ADAPTIVE",
         "default_interaction_mode": "ask_every_time",
-        "supported_chart_modes": ["editorial_storytelling", "pure_dataviz", "hybrid_custom"],
+        "supported_visual_spectrum": ["standard_rigorous", "editorial_narrative", "bespoke_metaphor"],
         "supported_interaction_modes": ["step_by_step_tutor", "batch_generation"]
       },
       "5_layout_and_delivery_details": {
         "mode": "ask_every_time",
         "auto_apply_default": false,
         "default_pdf_theme": "modern_sans",
+        "default_prose_number_precision": "ask_every_time",
         "default_delivery_cadence": "sequential_confirm",
         "default_delivery_queue": ["D", "A", "B", "C", "E"],
         "default_slide_qa_mode": "option_c_2x2_and_high_risk",
@@ -51,11 +52,14 @@
   "color_sets": {
     "active_chart_palette_id": null,
     "active_document_theme_id": "modern_academic_slate",
+    "palette_entry_required_fields": ["palette_id", "palette_name", "one_line_summary", "generation_impact", "owner_only"],
     "chart_palettes": {},
     "document_themes": {
       "modern_academic_slate": {
         "theme_id": "modern_academic_slate",
         "theme_name": "現代深石板藍與高對比語義主題",
+        "one_line_summary": "現代冷調深石板藍與高對比語義系統，專業俐落",
+        "generation_impact": "控制 Format A 圖譜、Format B PDF 與 Format C 簡報採純白卡片配深石板藍主色與高對比語義標籤，清爽耐看易掃描。",
         "owner_only": false,
         "bg_canvas": "#F8FAFC",
         "bg_card": "#FFFFFF",
@@ -80,6 +84,7 @@
   },
   "writing_styles": {
     "active_style_id": null,
+    "style_entry_required_fields": ["style_id", "style_name", "path", "one_line_summary", "generation_impact", "owner_only"],
     "format_style_overrides": {
       "A": null,
       "B": null,

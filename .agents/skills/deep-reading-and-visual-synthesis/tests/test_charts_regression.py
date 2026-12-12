@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt
 
 import hcl_color_engine as hce
 from color_registry import clear_active_registry, use_session_registry
-from verify_visual_outputs import check_matplotlib_text_collisions
+from verify_visual_outputs import check_diverging_bar_balance, check_matplotlib_text_collisions
 
 
 def _snapshot_palette() -> dict:
@@ -194,12 +194,80 @@ def test_4_family2_and_family5_readonly_registry_lock() -> None:
         _restore_palette(snap)
 
 
+def test_5_diverging_bar_and_balance_qa() -> None:
+    # 1) Auto-balanced diverging bar with long Traditional Chinese Y-axis labels
+    fig, ax = hce.setup_chart_canvas("horizontal")
+    labels = [
+        "智慧製造與自動化產線升級補助",
+        "淨零轉型與碳盤查輔導專案",
+        "數位孿生供應鏈韌性整合計畫",
+        "既有設備例行性汰舊換新預算",
+        "傳統行政庶務與紙本歸檔作業",
+    ]
+    values = [42.5, 28.0, 15.2, -12.8, -36.4]
+    res = hce.plot_diverging_bar(ax, labels, values, value_fmt="{:+.1f}%")
+    assert res["bars"] is not None
+    assert res["computed_left"] is not None
+    coll = check_matplotlib_text_collisions(fig, print_report=False)
+    assert coll["passed"], f"plot_diverging_bar collision: {coll['issues']}"
+    bal = check_diverging_bar_balance(fig, ax=ax, center=0.0, print_report=False)
+    assert bal["passed"], f"plot_diverging_bar balance check failed: {bal}"
+    plt.close(fig)
+
+    # 2) Deliberately skewed chart (excessive left margin + asymmetric x=0 drift) must trigger balance QA
+    fig_bad, ax_bad = hce.setup_chart_canvas("horizontal")
+    fig_bad.subplots_adjust(left=0.45, right=0.96)
+    hce.plot_diverging_bar(
+        ax_bad,
+        ["項目甲", "項目乙", "項目丙"],
+        [80.0, 10.0, -5.0],
+        auto_adjust_left=False,
+        symmetric_xlim=False,
+    )
+    bal_bad = check_diverging_bar_balance(fig_bad, ax=ax_bad, center=0.0, print_report=False)
+    assert not bal_bad["passed"] and len(bal_bad["issues"]) >= 1, (
+        f"Expected balance QA to flag skewed chart, got: {bal_bad}"
+    )
+    plt.close(fig_bad)
+
+
+def test_6_inspect_csv_for_codebook() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        csv_p = Path(tmp) / "sample_budget_bom.csv"
+        csv_content = (
+            "\ufeff機關代碼 ,機關名稱,115年預算數(千元),備註\n"
+            "0012,經濟部工業局,\"1,234,500\",正常\n"
+            "0034,環境部,-,合法缺漏\n"
+            "其他,其他未分類單位,\"45,000\",原表其他\n"
+            "總計,全國合計,\"1,279,500\",彙整列\n"
+        )
+        csv_p.write_bytes(csv_content.encode("utf-8-sig"))
+        info = hce.inspect_csv_for_codebook(str(csv_p))
+        assert info["has_utf8_bom"] is True
+        assert info["recommended_encoding"] == "utf-8-sig"
+        assert info["row_count"] == 4
+        assert info["col_count"] == 4
+        assert info["cleaned_headers"][0] == "機關代碼"
+        assert len(info["header_issues"]) >= 1
+        assert info["header_collisions"] == []
+        prof_by_col = {c["column"]: c for c in info["column_profiles"]}
+        assert prof_by_col["機關代碼"]["leading_zero_code_like"] is True
+        assert prof_by_col["115年預算數(千元)"]["empty_or_na_count"] == 1
+        assert prof_by_col["115年預算數(千元)"]["observed_min"] == 45000.0
+        assert prof_by_col["115年預算數(千元)"]["observed_max"] == 1279500.0
+        assert "總計" in info["candidate_subtotal_labels"]
+        assert "其他" in info["candidate_other_labels"]
+        assert "sample_budget_bom.csv" in info["summary_markdown"]
+
+
 def main() -> int:
     tests = [
         test_1_setup_chart_canvas_variants,
         test_2_existing_charts_and_components_smoke,
         test_3_family2_and_family5_zero_collision,
         test_4_family2_and_family5_readonly_registry_lock,
+        test_5_diverging_bar_and_balance_qa,
+        test_6_inspect_csv_for_codebook,
     ]
     failed = 0
     for fn in tests:

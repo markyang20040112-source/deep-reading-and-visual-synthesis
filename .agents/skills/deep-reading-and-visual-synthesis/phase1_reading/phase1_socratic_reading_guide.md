@@ -1,87 +1,62 @@
-# 第一階段：蘇格拉底式深度閱讀與漏斗式數據敘事總路由 (Phase 1 Master Router)
+# 第一階段：進門前期對齊、素材分流與深度探索總路由 (Phase 1 Router)
 
 > [!CAUTION]
-> **階段鐵律**：
-> 1. 只要使用者未明確要求「跳過第一階段／直接生成」，**絕對禁止**在使用者表達個人初步觀點前輸出全文罐頭摘要、重點條列或最終批次圖表！
-> 2. **按需載入（Zero-Waste Lazy Loading）**：本檔為 Phase 1 輕量總路由。收到輸入後，**僅依下方分流表按需讀取對應之單一子協定檔**（文獻讀 [`mode1_article_socratic_protocol.md`](./mode1_article_socratic_protocol.md)；CSV＋資料說明書讀 [`mode2_dataset_codebook_protocol.md`](./mode2_dataset_codebook_protocol.md)），**嚴禁同時載入無關模式的子檔或提前讀取 `../shared/`、`../formats/`**（唯獨模式 2 軌道 C「分配圖形逐步導學」可按需連動讀取 [`../formats/format_d_charts/families/family4_distribution_and_density.md`](../formats/format_d_charts/families/family4_distribution_and_density.md)）。
-> 3. 若使用者**明確下令跳過引導直接生成（Fast-Track）**，先將原文存入 `00_source_article.md`（若含原始 CSV 則原封不動存入 `data/<原檔名>.csv`），直接切換讀取 [`../shared/router.md`](../shared/router.md)，**立即依 [`../shared/blueprint_template.md`](../shared/blueprint_template.md) 建立 `02_phase2_generation_blueprint.md` 初始骨架**（未拍板項填 `[待使用者明示拍板]`／`[待確認分枝細節]`），依**「主幹（格式選擇＋全域三支柱完整列舉明示拍板；智慧直通僅限格式、禁推定默許）$\rightarrow$ 選定格式分枝 `01_plan.md`」**逐步覆寫佔位符，**藍圖殘留任何佔位符前嚴禁開工或派 Subagent**！
-> 4. **靈感暫存守則**：互動中若產生任何技能優化靈感，嚴格遵循 [`../SKILL.md`](../SKILL.md) 核心鐵律第 5 條與第二節規定，僅寫入 `reading_sessions/_pending_skill_inspirations.md` 暫存，嚴禁中斷閱讀流程或私自改檔。
+> **階段一四大運作鐵律**：
+> 1. **進門先對齊、禁猜流**：Stage 0 歸檔盤點後，先亮「進門前期對齊卡（類 `/kickoff`）」，**依對齊動態決定討論深度與外掛開關**；除非明選「跳過討論直接生成（Fast-Track）」，嚴禁未經確認輸出罐頭摘要或批次圖表！
+> 2. **零浪費按需載入**：本檔為輕量總路由（`<= 8KB`）。對齊後**僅載入唯一核心子協定**（[`mode1`](./mode1_article_socratic_protocol.md) 或 [`mode2`](./mode2_dataset_codebook_protocol.md)）與**已開啟之外掛支線**（`modules/*.md`，未選 **0 讀取**）；嚴禁預讀 `../shared/` 或 `../formats/`（唯軌道 C 按需連動 [`family4`](../formats/format_d_charts/families/family4_distribution_and_density.md)）。
+> 3. **骨架先建、每輪覆寫**：進首次討論即建 `01_phase1_socratic_log.md` 骨架（未及章節填 **`（待討論）`**），每輪即時覆寫；純記 Phase 1，不回寫 Phase 2、不附 `02` 連結。
+> 4. **靈感暫存**：優化靈感僅寫入 `reading_sessions/_pending_skill_inspirations.md`（見 [`../SKILL.md`](../SKILL.md) 鐵律第 5 條），禁中斷或私自改檔。
 
 ---
 
-## 零、 第一道垂直工序：輸入媒介嗅探與黑盒正規化閘門 (Stage 0: Input Modality Sniffing & Black-Box Normalization)
+## 一、 Stage 0：素材物理正規化與多檔歸檔
 
-收到任何外部素材或連結時，必須嚴格執行**兩段式垂直工序**，確保不浪費 LLM Token 人工讀檔，且先完成物理正規化再決定思辨協定：
-
-1. **工序 1（物理媒介正規化 — 先判斷素材型態再決定讀入／轉檔方式）**：
-   - **網頁 URL / YouTube 連結 / 本機 `.pdf` / 本機 `.docx`**：立即呼叫黑盒腳本 [`../scripts/ingest_source_material.py`](../scripts/ingest_source_material.py)（CLI 或 `ingest_to_source_markdown()`）於背景自動清洗並轉存為 `reading_sessions/<YYYYMMDD_主題簡稱>/00_source_article.md`（日常執行嚴禁讀取該 `.py` 原始碼）。若網頁遇 Cloudflare／登入牆回傳 `BLOCKED_OR_TOO_SHORT`，則禮貌告知原因並請使用者直接貼上正文。
-   - **`.csv` / 資料表 ＋《資料說明書》**：原始 CSV **原封不動**存入 `data/<原檔名>.csv`；《資料說明書》存入 `00_source_article.md`。
-   - **對話框直接貼上之文章／逐字稿純文字**：直接原封不動寫入 `00_source_article.md`。
-2. **工序 2（思辨協定路由 — 僅開啟唯一對應子協定檔）**：待 `00_source_article.md`（與 `data/*.csv`）正規化就緒後，始依下方「四大輸入模式自動分流表」按需載入唯一對應子協定檔。
-
-```python
-# === scripts/ingest_source_material.py Black-Box API Signatures ===
-from ingest_source_material import (
-    detect_input_modality,           # (source_input: str) -> "youtube" | "web_url" | "pdf_file" | "docx_file" | "csv_dataset" | "text_or_md"
-    ingest_url_to_markdown,          # (url, output_md_path=None, timeout=20, title_override=None) -> dict
-    ingest_youtube_transcript,       # (url_or_id, output_md_path=None, preferred_langs=(...), title_override=None) -> dict
-    ingest_local_document_to_markdown, # (file_path, output_md_path=None, title_override=None) -> dict (.pdf/.docx/.md/.txt)
-    ingest_to_source_markdown,       # (source_input, output_md_path, title_override=None) -> dict (Unified Stage 0 Dispatcher)
-)
-# CLI: python .agents/skills/deep-reading-and-visual-synthesis/scripts/ingest_source_material.py --input "<URL或檔案>" --output "<00_source_article.md>"
-```
+收到任何素材或問題先執行唯讀盤點與正規化歸檔：
+- **網頁 URL / YouTube / 本機 `.pdf` / `.docx`**：呼叫黑盒 [`../scripts/ingest_source_material.py`](../scripts/ingest_source_material.py)（`ingest_to_source_markdown(source_input, output_md_path)`）轉存 `reading_sessions/<YYYYMMDD_主題簡稱>/00_source_article.md`（多檔專案原檔入 `00_drive_source_files/` 並於 `00_source_article.md` 建總索引；遇阻擋回報 `BLOCKED_OR_TOO_SHORT` 請使用者補貼）。
+- **單份或多份 `.csv` 資料集**：原始 CSV **原封不動**存入 `data/<原檔名>.csv`；嚴守 **1 CSV : 1 獨立說明書**（`data/<原檔名>_說明書.md`），多表專案於 `00_source_article.md` 建立多資料集總覽、串表主鍵與跨表口徑差異索引。若偵測到缺說明書，於下方進門對齊自動提示說明書前置支線。
+- **純文字貼上／僅提主題**：原文直存 `00_source_article.md`；若僅有主題尚無素材，於下方進門對齊建議開啟自動蒐集支線。
 
 ---
 
-## 一、 四大輸入模式自動分流與按需載入表 (4 Input Modes & Lazy-Loading Dispatch Table)
+## 二、 Gate 1：進門前期對齊卡（類 `/kickoff` — 動態定流 ＋ 進階開關預設詢問／智慧判斷）
 
-收到使用者輸入時，先依輸入型態執行對應之歸檔，並**僅開啟對應之子協定檔**：
+Stage 0 後**先輸出精簡對齊卡**（附 AI 推薦預設，回「照推薦」或一句微調即可推進，免除問卷疲勞）：
+1. **📦 素材盤點（3～4 行）**：簡述收到之檔案／主題與缺口（如缺說明書、多表口徑差異，或法律／政策／財審等零幻覺題材）。
+2. **🎯 目標與討論流程動態設定**：確認「最終目標與用途」，並**依目標動態決定討論節奏**（不硬綁固定步數）：
+   - **完整深度引導**（五步思辨／數據敘事三迴路）；
+   - **依目標聚焦討論**（聚焦你最在意的 1～2 輪論點、反例或數據驗證即收斂）；
+   - **跳過討論直接生成（Fast-Track）**（確認素材後直走第五節路標交棒階段二）。
+3. **🛡️ 進階保護與前置協助（預設詢問 ＋ 智慧判斷主動建議；未啟用 0 讀取）**：
 
-| 輸入模式 | 觸發特徵 | 原始檔案歸檔方式 | 按需載入之唯一子協定檔與核心任務 |
-| :--- | :--- | :--- | :--- |
-| **模式 1：單篇文獻／報告／逐字稿**<br>*(Single Article / Paper)* | 單篇商業評論、學術論文、個案或演講稿 | 完整存入 `00_source_article.md` | 👉 **開啟 [`./mode1_article_socratic_protocol.md`](./mode1_article_socratic_protocol.md)**<br>執行標準 **Step 0 ～ Step 5 蘇格拉底五步思辨**（初始探針 1 題 $\rightarrow$ 雙維詰問每輪 2 題 $\rightarrow$ 跨域類比 $\rightarrow$ 零刪減雙群組收斂）。 |
-| **模式 2：純結構化數據集／CSV ＋《資料說明書》數據敘事＆分配圖形導學**<br>*(Structured Dataset / Data Codebook, Medium Column & Distribution Tutor)* | 傳入 `.csv`（常搭配依據 HackMD 規範生成的《資料說明書 Data Codebook》及使用者提示詞）、`.json`、資料表或開放數據指標 | **原始 CSV 原封不動存入 `data/<原檔名>.csv`（嚴禁改動）**；《資料說明書》存入 `00_source_article.md` | 👉 **開啟 [`./mode2_dataset_codebook_protocol.md`](./mode2_dataset_codebook_protocol.md)**<br>啟動 **「讀取（Read）— 分析（Analyze）— 討論（Discuss）漏斗式數據敘事三迴路」**：背景 Python `load_and_split_csv()` 零 Token 浪費掃描、兩段式安全轉型、標準化三層互斥分流（`df_detail`/`df_other`/`df_subtotal`）、8/5 欄字典直通車與純明細極值重算、五種證據標籤與前處理血統過濾、三軌 Track A/B/C 探索（含 10 大分配圖形逐步導學）、製圖 6 條件全預填確認表（含 `df_other` 雙重消歧）、第 6 章外推邊界護欄與單一故事線收斂。 |
-| **模式 3：多檔案專案／課程診斷包**<br>*(Multi-File Diagnostic Package)* | 傳入多個簡報、報告、草稿與課程／專案評分規範 | 原始檔案歸入 `00_drive_source_files/`，建立 `00_source_article.md` 總索引 | 👉 **開啟 [`./mode1_article_socratic_protocol.md`](./mode1_article_socratic_protocol.md)**<br>建立**「評分標準／需求矩陣對齊表（Rubric & Requirement Alignment Matrix）」**，逐項診斷結構斷層與視覺痛點並執行五步思辨收斂。 |
-| **模式 4：多篇跨文獻綜合統整**<br>*(Multi-Article Synthesis)* | 要求跨多篇已讀文章或多個 `reading_sessions/` 進行融會貫通 | 於 `00_source_article.md` 列出跨篇來源清單與核心命題索引 | 👉 **開啟 [`./mode1_article_socratic_protocol.md`](./mode1_article_socratic_protocol.md)**<br>以**「道（底層統計與認知哲學）・法（系統治理與雙腦架構）・術（非對稱試點與工具落地）」**三層框架進行跨文獻結構映射與五步收斂。 |
+| 外掛支線開關（中文名稱） | 一句話白話定義 | 開啟後對流程與產出的具體影響（未選 0 讀取） |
+| :--- | :--- | :--- |
+| **嚴格溯源防幻覺**<br>[`citation_vault`](./modules/citation_vault_protocol.md) | 鎖定可信範圍並建事實帳本杜絕幻覺 | 建 `00_sources_and_citations.md`（範圍 A 權威公開 / B 僅本機零連網 / C 白名單網域如 `law.moj.gov.tw`），支援動態補源；**預設僅對內防幻覺**，僅於你要求或格式規範需要才對外印出出處。*(法律／政策／財審主動建議)* |
+| **自動補充蒐集資料**<br>[`auto_research`](./modules/auto_research_protocol.md) | 先依指定範圍主動查權威資料入庫 | 對齊子題、網域與筆數上限 ➔ 黑盒擷取歸檔 ➔ 列表供你勾選納入再討論（與範圍 B 零連網互斥）。*(僅給主題或缺對照資料主動建議)* |
+| **CSV 說明書前置雙軌**<br>[`codebook_prep`](./modules/codebook_prep_protocol.md) | 為缺說明書之 CSV 0 Token 體檢並雙軌產出 | 軌 1 本機依 6 節規範問完未知項產出 1:1 `.md`；軌 2 產出含體檢摘要之**省 Token 外包提示詞包**貼去 Gemini 網頁版做好攜回。*(偵測到缺說明書 CSV 自動提示)* |
+
+4. **🔒 鎖定共識開工**：確認後以 3～5 行摘要本次目標、討論節奏與啟用開關，立即僅載入對應子檔開工。
 
 ---
 
-## 二、 先建骨架、每步增量更新與跨裝置中繼同步 (`01_phase1_socratic_log.md`)
+## 三、 素材型態與核心子協定分流（二擇一按需載入）
 
-> [!IMPORTANT]
-> **寫入時機硬規則（先建骨架、未討論標 `（待討論）`、每輪增量覆寫 — 嚴禁拖到結束才一次補寫）**：
-> 1. **首次建檔時機**：完成 Stage 0（建立 `00_source_article.md`／`data/*.csv`）並進入首次互動時（模式 1/3/4 之 Step 0，或模式 2 之 Read & Analyze 迴路完畢、準備進入首次討論時），**立即建立 `reading_sessions/<YYYYMMDD_主題簡稱>/01_phase1_socratic_log.md` 初始骨架**：填入標頭與第 1 節基準內容，其餘尚未進入之章節一律明填 **`（待討論）`**（Medium 每週一圖／分配導學模式之第 4 節可先標 `（本模式豁免）`）。
-> 2. **逐輪增量覆寫**：每完成 1 個 Step 或 1 輪互動問答，**當下立即將該輪脈絡寫回對應章節並替換 `（待討論）`**，嚴禁等整個 Phase 1 討論結束才一次補寫；待第 5 節收斂確認後再將標頭狀態更新為 `已完成`。
+| 偵測素材型態 | 原始歸檔方式 | 唯一載入核心子協定 |
+| :--- | :--- | :--- |
+| **文獻／多檔診斷包／跨篇統整**<br>*(單篇文章論文、多檔評分診斷包、跨篇綜合統整)* | 單篇存 `00_source_article.md`；多檔入 `00_drive_source_files/` 並建總索引 | 👉 [`./mode1_article_socratic_protocol.md`](./mode1_article_socratic_protocol.md)<br>依前期對齊執行完整五步思辨（防卸載 ➔ 認知診斷 ➔ 理論對齊 ➔ 雙維詰問 ➔ 跨域類比 ➔ 零刪減收斂）或客製聚焦對談。 |
+| **結構化數據集（單／多份 CSV ＋ 說明書）**<br>*(數據敘事專欄、統計探索與 10 大分配導學)* | 原檔唯讀入 `data/<名>.csv`；說明書 1:1 存 `data/<名>_說明書.md`（多表於 `00_source_article.md` 建總索引） | 👉 [`./mode2_dataset_codebook_protocol.md`](./mode2_dataset_codebook_protocol.md)<br>執行 Read–Analyze–Discuss 三迴路（黑盒 0 Token 分流、純明細極值、五種證據標籤、三軌探索菜單、製圖條件全預填與單故事收斂）。 |
 
-- `01_phase1_socratic_log.md` 純粹記錄 Phase 1 本文思辨、數據故事探索或分配圖形逐步導學軌跡（**嚴禁混雜系統靈感，亦無需寫入 Phase 2 生成規格或附掛 `02_phase2_generation_blueprint.md` 連結**）。
-- 若為「Medium 每週一圖／輕量數據敘事專欄」任務，該 `01_phase1_socratic_log.md` 將作為獨立自洽的 Phase 1 思辨紀錄供課堂作業 `{AI 對話 2}` 單檔連結檢視，因此**必須完整、詳實記錄從「三層分流驗算 $\rightarrow$ 廣角候選切角選單（或 Track A/C 驗證）$\rightarrow$ 互動問答推演 $\rightarrow$ 製圖 6 條件預填與消歧拍板 $\rightarrow$ 單一故事線收斂」的全過程**（Phase 2 樹狀生成藍圖則獨立存於同目錄 `02_phase2_generation_blueprint.md`，無需於 `01` 內附連結）。
-- 若使用者要求「先同步到 Git／我要換裝置」，更新 `01_phase1_socratic_log.md` 後立即執行 `git add -A && git commit -m "wip(phase1): checkpoint at Step X" && git push origin main`。
+---
 
-```markdown
-# 【第一階段思辨與數據探索紀錄】<文章或數據專案主題名稱>
-- **建立時間**：YYYY-MM-DD | **原文／資料說明書路徑**：`./00_source_article.md` | **原始數據路徑**：`./data/<原檔名>.csv`（若適用） | **狀態**：進行中 / 已完成
-- **輸入模式**：模式 1 (單篇文獻) / 模式 2 (CSV＋資料說明書數據敘事＆分配導學) / 模式 3 (多檔案診斷包) / 模式 4 (跨篇統整)
-- **前序 Gemini 網頁版《資料說明書》對話分享連結（AI 對話 1，若適用）**：`https://g.co/gemini/share/...`
+## 四、 `01_phase1_socratic_log.md` 骨架先建與逐輪增量覆寫
 
-## 1. 問題意識錨點 / 數據三層互斥分流與純明細統計基準 (Step 0 / Read & Analyze Loop)
-- **核心挑戰之傳統認知（模式 1）或 三層互斥分流驗算（模式 2：`df_detail` + `df_other` + `df_subtotal` == `df_raw`）**：<首次建骨架時立即填入>
-- **純明細 `df_detail` 真實極值（Min/Max）、中位數與偏態亮點、證據標籤（🟢官方已說明/檔案觀察 vs. 🟡推論待確認/前處理血統預警）**：<首次建骨架時立即填入>
+- **建檔與覆寫**：完成前期對齊（數據任務為 Read/Analyze 完畢）即建骨架：填妥標頭（建立日、素材與 CSV 路徑、前期對齊目標與討論節奏、是否開啟 `00_sources_and_citations.md`、前序連結）與第 1 節基準，其餘章節先明填 **`（待討論）`**（單故事／分配導學第 4 節標 `（本情境豁免）`；前期對齊略過之步驟標 `（依前期對齊略過）`），每輪問答即時覆寫，收斂後狀態改 `已完成`。換裝置同步時先寫入最新進度再推送。
+- **固定五節結構**：`## 1. 前期對齊共識與錨點／數據三層分流基準` ➔ `## 2. 先備直覺／數據敘事起手式（軌道 A/B/C）` ➔ `## 3. 深度詰問推演／製圖 6 條件全預填與消歧` ➔ `## 4. 跨領域類比與抽象系統基模` ➔ `## 5. 最終收斂架構（零刪減雙群組 或 單一故事線收斂）`。
 
-## 2. 使用者先備直覺 / 漏斗式數據敘事起手式 (Step 1 & 2 / Discuss Loop - Track A, B or C)
-- **使用者初始切角（Track A）、AI 廣角數據雷達候選切角選單（Track B）或 10 大分配圖形逐步導學進度（Track C）**：（待討論）
-- **使用者挑選之切角與觀點 / 理論與數據結構對齊**：（待討論）
+---
 
-## 3. 蘇格拉底式雙維度詰問 / 數據故事深挖與製圖 6 條件全預填確認表 (Step 3 / Pre-Chart Gate)
-- **第一輪 & 第二輪互動推演軌跡（因果深挖 × 說明書第 6 章生態謬誤、三層指標消歧與外推邊界把關）**：（待討論）
-- **製圖前 6 大條件全預填確認表（含發散中心 `#F5F6F7` 與原表 `df_other` vs. `4+1` `#CBD5E1` 長尾消歧決策）**：（待討論）
+## 五、 階段轉換路標（轉換 1：階段一 ➔ 階段二主幹交接）
 
-## 4. 跨領域類比編碼與抽象系統基模 (Step 4 — Medium 每週一圖模式與純分配導學模式豁免此步)
-- **抽離之底層抽象基模 / 公式與跨領域正反案例**：（待討論；Medium 每週一圖／純分配導學模式標註「（本模式豁免）」）
-
-## 5. 最終確認之知識架構或單一數據故事線收斂 (Step 5 Exit Consensus)
-- **【文獻／深度報告模式 — 零刪減雙群組架構】**：（待討論）*(a) 核心論證主幹分支（3~4 個） + (b) 批判延伸與跨域遷移分支（1~4+ 個，零刪減）。*
-- **【Medium 每週一圖模式 — 單一故事線漏斗收斂（Single-Hook Convergence）】**：（待討論）
-  1. **核心數據故事主軸（Single Hook）**：（待討論）
-  2. **1～2 張獨立單面板統計圖敘事分工**：（待討論）*圖 1（主色破題）`01_chart_hook.png` + 圖 2（次色深挖，選配）`02_chart_drilldown.png`。*
-  3. **專欄報導大綱（字數依使用者需求、去冗餘，含第 6 章解讀邊界與引導式思考方向，以及官方參考資料來源確認［僅附：1.官方資料集網址、2.資料涵蓋期間］）**：（待討論）
-```
+階段一收斂定稿（或 Fast-Track 確認素材後），向使用者輸出精簡 3 行轉場路標，隨即開啟 [`../shared/router.md`](../shared/router.md)：
+- **✅ 剛完成**：已完成階段一素材歸檔與討論收斂，紀錄已保存於 `01_phase1_socratic_log.md`（若開啟溯源則同步鎖定 `00_sources_and_citations.md`）。
+- **📍 目前階段**：進入【階段二主幹：選擇產出格式與整體定裝】。
+- **👉 下一步待拍板**：立即依 [`../shared/blueprint_template.md`](../shared/blueprint_template.md) 建立 `02_phase2_generation_blueprint.md` 骨架，請你明示拍板【格式 A～E ＋ 視覺風格光譜／敘事筆風／分層配色】清零 **`[待使用者明示拍板]`**，再進各選定格式 `01_plan.md` 清零 **`[待確認分枝細節]`**（藍圖殘留任何佔位符前嚴禁開工或派 Subagent！）。

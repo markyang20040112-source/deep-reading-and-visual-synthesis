@@ -17,7 +17,21 @@ from color_core import (
     GEPHI_QUALITATIVE_HEX,
     GEPHI_SEQUENTIAL_SCALES,
     _resolve_lookup_color,
+    get_diverging_color,
 )
+
+
+def _est_text_pts(text: str, fontsize: float) -> float:
+    """Estimate max line display width in points for mixed CJK/ASCII text."""
+    lines = str(text).splitlines() or [str(text)]
+    max_units = 0.0
+    for line in lines:
+        units = 0.0
+        for ch in line:
+            units += 1.04 if ord(ch) > 127 else 0.58
+        if units > max_units:
+            max_units = units
+    return max_units * float(fontsize)
 
 def plot_cleveland_dot(
     ax: object,
@@ -317,13 +331,6 @@ def _render_directed_momentum_arrows(
     row_colors = [
         pos_col if d > 0 else (neg_col if d < 0 else zero_col) for d in r_delta
     ]
-
-    def _est_text_pts(text: str, fontsize: float) -> float:
-        """Estimate horizontal display width in points for mixed CJK/ASCII text."""
-        width_units = 0.0
-        for ch in str(text):
-            width_units += 1.02 if ord(ch) > 127 else 0.58
-        return width_units * fontsize
 
     fig_obj = ax.figure
     ax_bbox_frac = ax.get_position()
@@ -1011,5 +1018,201 @@ def plot_bullet(
         "target_lines": target_lines,
         "band_bars": band_bars,
         "annotations": anns,
+        "ax": ax,
+    }
+
+
+def plot_diverging_bar(
+    ax: object,
+    labels: Sequence[str],
+    values: Sequence[float],
+    center: float = 0.0,
+    max_span: Optional[float] = None,
+    sort_values: bool = True,
+    ascending: bool = True,
+    value_fmt: str = "{:+.1f}",
+    bar_height: float = 0.62,
+    center_line_color: str = "#334155",
+    center_line_width: float = 1.4,
+    discrete_steps: bool = False,
+    symmetric_xlim: bool = True,
+    auto_adjust_left: bool = True,
+    label_fontsize: float = 10.5,
+    value_fontsize: float = 9.5,
+    value_offset_pts: float = 6.0,
+    right_margin: float = 0.96,
+    **kwargs,
+) -> Dict[str, object]:
+    """
+    Symmetric Diverging Horizontal Bar Chart with dynamic Y-label left-margin auto-centering:
+    - Maps deviations from `center` onto the 9-node diverging scale (`#F5F6F7` neutral center).
+    - Dynamically adjusts `fig.subplots_adjust(left=...)` from the longest Y-axis label width
+      (when `auto_adjust_left=True` on a single-axes canvas) so `x=center` stays visually balanced.
+    - Guarantees symmetric `xlim` around `center` by default (`symmetric_xlim=True`).
+    """
+    _ensure_cjk_font()
+    import matplotlib.patheffects as pe
+    import numpy as np
+
+    pairs = []
+    for lbl, val in zip(labels, values):
+        parsed = _parse_numeric_or_na(val)
+        if parsed is not None:
+            pairs.append((str(lbl), float(parsed)))
+
+    if not pairs:
+        return {
+            "bars": None,
+            "center_line": None,
+            "annotations": [],
+            "labels": [],
+            "values": [],
+            "colors": [],
+            "computed_left": None,
+            "center_fig_x": None,
+            "ax": ax,
+        }
+
+    if sort_values:
+        pairs.sort(key=lambda item: item[1], reverse=not ascending)
+
+    sorted_labels = [p[0] for p in pairs]
+    sorted_vals = [p[1] for p in pairs]
+    deviations = [v - float(center) for v in sorted_vals]
+    n = len(pairs)
+    y_pos = np.arange(n)
+
+    raw_max_dev = max((abs(d) for d in deviations), default=0.0)
+    span = abs(float(max_span)) if (max_span is not None and abs(float(max_span)) > 1e-9) else (
+        raw_max_dev if raw_max_dev > 1e-9 else 1.0
+    )
+
+    colors = [
+        get_diverging_color(v, center=center, max_span=span, discrete_steps=discrete_steps)
+        for v in sorted_vals
+    ]
+    edge_colors = [
+        "#CBD5E1" if abs(d) <= 0.12 * span else "none"
+        for d in deviations
+    ]
+
+    fig = ax.figure
+    computed_left: Optional[float] = None
+    eff_right = float(right_margin)
+    if auto_adjust_left and len(fig.axes) == 1:
+        max_lbl_pts = max((_est_text_pts(lbl, label_fontsize) for lbl in sorted_labels), default=40.0)
+        fig_w_pts = max(180.0, float(fig.get_figwidth()) * 72.0)
+        raw_left = (max_lbl_pts + 26.0) / fig_w_pts
+        computed_left = max(0.11, min(0.36, eff_right - 0.25, raw_left))
+        fig.subplots_adjust(left=computed_left, right=eff_right)
+    else:
+        computed_left = float(ax.get_position().x0)
+
+    ax_bbox = ax.get_position()
+    ax_width_pts = max(180.0, float(fig.get_figwidth()) * float(ax_bbox.width) * 72.0)
+
+    val_texts = [
+        value_fmt(v) if callable(value_fmt) else value_fmt.format(v)
+        for v in sorted_vals
+    ]
+    max_pos_lbl_pts = max(
+        (_est_text_pts(t, value_fontsize) for t, d in zip(val_texts, deviations) if d >= 0),
+        default=18.0,
+    )
+    max_neg_lbl_pts = max(
+        (_est_text_pts(t, value_fontsize) for t, d in zip(val_texts, deviations) if d < 0),
+        default=18.0,
+    )
+
+    min_dev = min(0.0, min(deviations))
+    max_dev = max(0.0, max(deviations))
+    if symmetric_xlim:
+        half_xlim = max(span * 1.18, max_dev * 1.18, abs(min_dev) * 1.18)
+        x_lo, x_hi = float(center) - half_xlim, float(center) + half_xlim
+    else:
+        x_lo = float(center) + min_dev - span * 0.18
+        x_hi = float(center) + max_dev + span * 0.18
+
+    for _ in range(3):
+        pts_to_data = max(1e-9, x_hi - x_lo) / ax_width_pts
+        left_pad = max(span * 0.14, (max_neg_lbl_pts + float(value_offset_pts) + 12.0) * pts_to_data)
+        right_pad = max(span * 0.14, (max_pos_lbl_pts + float(value_offset_pts) + 12.0) * pts_to_data)
+        if symmetric_xlim:
+            need_half = max(max_dev + right_pad, abs(min_dev) + left_pad, span * 1.14)
+            x_lo, x_hi = float(center) - need_half, float(center) + need_half
+        else:
+            x_lo = float(center) + min_dev - left_pad
+            x_hi = float(center) + max_dev + right_pad
+
+    bars = ax.barh(
+        y_pos,
+        deviations,
+        left=float(center),
+        height=bar_height,
+        color=colors,
+        edgecolor=edge_colors,
+        linewidth=0.6,
+        zorder=3,
+        **kwargs,
+    )
+    center_line = ax.axvline(
+        float(center),
+        color=center_line_color,
+        linewidth=center_line_width,
+        zorder=4,
+    )
+
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(sorted_labels, fontsize=label_fontsize, fontweight="bold", color="#1E293B")
+    ax.tick_params(axis="y", length=0, pad=6)
+    ax.set_xlim(x_lo, x_hi)
+    total_span_x = max(1e-9, x_hi - x_lo)
+    edge_pad_x = total_span_x * 0.025
+    raw_ticks = list(ax.get_xticks())
+    valid_ticks = [
+        t for t in raw_ticks if (x_lo + edge_pad_x) <= t <= (x_hi - edge_pad_x)
+    ]
+    if len(valid_ticks) >= 2:
+        ax.set_xticks(valid_ticks)
+    ax.set_xlim(x_lo, x_hi)
+    ax.set_ylim(-0.65, n - 0.30)
+
+    stroke_halo = [pe.withStroke(linewidth=2.8, foreground="#FFFFFF")]
+    anns = []
+    for y_i, v, d_val, txt in zip(y_pos, sorted_vals, deviations, val_texts):
+        is_pos = d_val >= 0
+        offset_x = float(value_offset_pts) if is_pos else -float(value_offset_pts)
+        ha_align = "left" if is_pos else "right"
+        t_color = "#0F172A" if abs(d_val) > 0.20 * span else "#334155"
+        ann = ax.annotate(
+            txt,
+            xy=(float(v), float(y_i)),
+            xytext=(offset_x, 0.0),
+            textcoords="offset points",
+            va="center",
+            ha=ha_align,
+            fontsize=value_fontsize,
+            fontweight="bold",
+            color=t_color,
+            path_effects=stroke_halo,
+            zorder=6,
+        )
+        anns.append(ann)
+
+    despine_axes(ax, grid_axis="x", grid_alpha=0.40)
+
+    pos_final = ax.get_position()
+    center_fig_x = float(pos_final.x0) + float(pos_final.width) * (
+        (float(center) - x_lo) / max(1e-9, x_hi - x_lo)
+    )
+    return {
+        "bars": bars,
+        "center_line": center_line,
+        "annotations": anns,
+        "labels": sorted_labels,
+        "values": sorted_vals,
+        "colors": colors,
+        "computed_left": round(float(computed_left), 4) if computed_left is not None else None,
+        "center_fig_x": round(center_fig_x, 4),
         "ax": ax,
     }

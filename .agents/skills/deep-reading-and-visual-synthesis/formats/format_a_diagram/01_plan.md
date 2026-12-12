@@ -30,15 +30,18 @@
 
 ---
 
-## 三、 第三步：本分枝混合式局部覆寫與提案確認
+## 三、 第三步：本分枝混合式局部覆寫與提案確認（中文三元組菜單）
 
 向使用者提出 **Format A 分枝骨架提案**，並同時確認是否針對本格式覆寫主幹預設（見 [`../../shared/style_and_color_core.md`](../../shared/style_and_color_core.md)）：
-- **設計模式覆寫（可選）**：承襲主幹，或單獨為知識圖譜開啟 **模式 2 編輯室 80/20 聚光燈＋瓶頸膠囊**（[`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)），或 **模式 3 冰山／階梯漏斗／雙向天平空間隱喻**（[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)）。
-- **筆風與主題色票覆寫（可選）**：承襲主幹，或為 Format A 單獨指定筆風檔（`Slot 1, 4, 5, 8`）與 `generate_mindmap.THEMES` 佈景主題（如 `swiss_editorial` / `modern_academic_slate` / `warm_editorial_ivory`）。
+- **視覺風格光譜覆寫（可選，固定呈現定義＋影響）**：
+  - **純淨標準版（`standard_rigorous`）**：標準瑞士網格＋乾淨卡片 ➔ 無額外高彩焦點框，全圖結構均衡對齊。
+  - **重點標註版（`editorial_narrative`）**：像海報一樣在圖譜內嵌入 80/20 聚光燈高亮與瓶頸膠囊地標（最適合無長文輔助之獨立海報圖譜；見 [`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)）。
+  - **主題創意版（`bespoke_metaphor`）**：依主題改採冰山分層／階梯漏斗／雙向天平空間隱喻（[`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)）。
+- **筆風與主題色票覆寫（可選）**：承襲主幹，或從 `format_user_preference_menus()` 單獨指定筆風（`Slot 1, 4, 5, 8`）與 `generate_mindmap.THEMES` 佈景主題（`現代深石板藍` / `瑞士編輯純白` / `人文暖白栗橘`）。
 
 > **📌 Format A 分枝提案標準輸出結構**：
 > - **圖 1（`01_...png`）**：承載分支 `[...]` $\rightarrow$ **首選推薦拓撲 `[T?]`**（理由：...）／**備選：`[T?]`**
 > - **圖 2+（`02_...png`）**：承載分支 `[...]` $\rightarrow$ **首選推薦拓撲 `[T?]`**（理由：...）／**備選：`[T?]`**
-> - **分枝覆寫建議**：`承襲主幹` 或 `<具體模式／筆風／主題覆寫建議>`
+> - **分枝覆寫建議**：`承襲主幹` 或 `<具體視覺光譜／筆風／主題覆寫建議>`
 
-**⏸️ 暫停關卡與動工硬閘門**：等待使用者**明示確認** Format A 分枝規劃與局部覆寫（嚴禁將「僅改部分內容／無異議」推定為默許三支柱或預設設定），確認後立即以具體決策覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format A 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format A 執行時始得依 [`02_build.md`](./02_build.md) 生成並依 [`03_qa.md`](./03_qa.md) 驗收。
+**⏸️ 暫停關卡、轉場路標與動工硬閘門**：等待使用者**明示確認** Format A 分枝規劃與局部覆寫（嚴禁將「僅改部分內容／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format A 分枝藍圖`** 內的 `[待確認分枝細節]`。**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，依 [`02_build.md`](./02_build.md) 生成並依 [`03_qa.md`](./03_qa.md) 驗收；交付確認後輸出轉換 3 路標切換下一選定格式。

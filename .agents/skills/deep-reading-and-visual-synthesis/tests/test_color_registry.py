@@ -274,6 +274,90 @@ def test_8_plot_smoke_tests() -> None:
         _restore_palette(snap)
 
 
+def test_9_preference_menus_and_legacy_chart_mode() -> None:
+    # 1) Legacy chart_mode & Chinese spectrum aliases resolve cleanly
+    assert hce.resolve_visual_spectrum_mode("pure_dataviz") == "standard_rigorous"
+    assert hce.resolve_visual_spectrum_mode("editorial_storytelling") == "editorial_narrative"
+    assert hce.resolve_visual_spectrum_mode("hybrid_custom") == "AI_ADAPTIVE"
+    assert hce.resolve_visual_spectrum_mode("重點標註版") == "editorial_narrative"
+    assert hce.resolve_visual_spectrum_mode("純淨標準版") == "standard_rigorous"
+    assert hce.resolve_visual_spectrum_mode("主題創意版") == "bespoke_metaphor"
+
+    # 2) New-schema JSON with explicit Chinese summaries & impacts
+    rich_prefs = {
+        "is_owner": False,
+        "confirmation_gate": {
+            "dimensions": {
+                "4_chart_mode_and_story_structure": {
+                    "default_chart_mode": "editorial_storytelling",
+                }
+            }
+        },
+        "color_sets": {
+            "active_chart_palette_id": "custom_ocean",
+            "active_document_theme_id": "modern_academic_slate",
+            "chart_palettes": {
+                "owner_secret": {
+                    "palette_name": "不應外洩的私人色票",
+                    "owner_only": True,
+                },
+                "custom_ocean": {
+                    "palette_name": "海洋藍橘對比組",
+                    "owner_only": False,
+                    "one_line_summary": "深海藍配暖橘的理性對比色票",
+                    "generation_impact": "圖表主色採深海藍、次色暖橘，具高對比度。",
+                },
+            },
+            "document_themes": {
+                "modern_academic_slate": {
+                    "theme_name": "現代深石板藍與高對比語義主題",
+                    "owner_only": False,
+                }
+            },
+        },
+        "writing_styles": {
+            "active_style_id": "user_brief",
+            "available_owner_styles": [
+                {"style_id": "secret_owner", "style_name": "私人筆風", "owner_only": True}
+            ],
+            "available_user_styles": [
+                {
+                    "style_id": "user_brief",
+                    "style_name": "精煉商業簡報風",
+                    "path": "config/user_styles/user_brief.md",
+                    "one_line_summary": "結論先行、數據精煉的決策備忘口吻",
+                    "generation_impact": "每段先講結論與量化影響，禁用情緒感嘆號。",
+                }
+            ],
+        },
+    }
+    menus = hce.format_user_preference_menus(rich_prefs)
+    assert menus["resolved_default_spectrum"] == "editorial_narrative"
+    assert len(menus["writing_styles"]) == 1
+    assert menus["writing_styles"][0]["name"] == "精煉商業簡報風"
+    assert "結論先行" in menus["writing_styles_md"]
+    assert len(menus["chart_palettes"]) == 1
+    assert menus["chart_palettes"][0]["id"] == "custom_ocean"
+    assert "重點標註版" in menus["visual_spectrum_md"]
+    assert "沒有文字輔助" in menus["visual_spectrum_md"]
+
+    # 3) Legacy JSON missing one_line_summary / generation_impact falls back gracefully
+    legacy_prefs = {
+        "is_owner": False,
+        "color_sets": {"chart_palettes": {}, "document_themes": {}},
+        "writing_styles": {
+            "active_style_id": "legacy_style",
+            "available_user_styles": [
+                {"style_id": "legacy_style", "style_name": "舊版外部筆風", "path": ""}
+            ],
+        },
+    }
+    legacy_menus = hce.format_user_preference_menus(legacy_prefs)
+    assert len(legacy_menus["writing_styles"]) == 1
+    assert legacy_menus["writing_styles"][0]["one_line_summary"]
+    assert legacy_menus["writing_styles"][0]["generation_impact"]
+
+
 def main() -> int:
     tests = [
         test_1_order_independence,
@@ -284,6 +368,7 @@ def main() -> int:
         test_6_bind_qualitative_colors_integration_and_fallback,
         test_7_export_js_and_verify_color_registry,
         test_8_plot_smoke_tests,
+        test_9_preference_menus_and_legacy_chart_mode,
     ]
     failed = 0
     for fn in tests:

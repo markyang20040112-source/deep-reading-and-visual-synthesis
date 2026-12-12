@@ -13,14 +13,17 @@ Provides:
 - build_pptx_contact_sheet(png_paths, out_path, cols=4, rows=4, ...) -> str
 - build_pptx_qa_grids(png_paths, out_dir, ...) -> List[str]
 - cleanup_preview_artifacts(target_dir) -> List[str]
-- verify_medium_article_words(md_path_or_text, min_body_words=None, max_body_words=None, min_charts=None, max_charts=None, require_hr_footer=False) -> dict
+- verify_medium_article_words(md_path_or_text, min_body_words=None, max_body_words=None, min_charts=None, max_charts=None, require_hr_footer=False, exact_numbers=False) -> dict
 - verify_pptx_structure(pptx_path, min_font_pt=None, profile="reading", spec_lock_path=None, ...) -> dict
 - verify_dashboard_bundle(dashboard_dir) -> dict
 - verify_color_registry(session_dir) -> dict
+- verify_source_citations(md_path_or_text, sources_ledger_path) -> dict
 - check_matplotlib_text_collisions(fig, shrink_pt=1.5, print_report=True) -> dict
+- check_diverging_bar_balance(fig, ax=None, center=0.0, max_left_margin=0.38, max_center_offset=0.16, print_report=True) -> dict
 - CLI:
   python verify_visual_outputs.py --input <file.pdf|file.pptx> [--out-dir <dir>] [--slides 1,4] [--qa-grids]
-  python verify_visual_outputs.py --verify-medium <02_medium_article.md> [--min-words N] [--max-words M] [--require-footer]
+  python verify_visual_outputs.py --verify-medium <02_medium_article.md> [--min-words N] [--max-words M] [--require-footer] [--exact-numbers]
+  python verify_visual_outputs.py --verify-citations <doc.md> --sources-ledger <00_sources_and_citations.md>
   python verify_visual_outputs.py --verify-pptx <deck.pptx> [--min-font-pt 16.0] [--spec-lock <02c_slide_spec_lock.json>]
   python verify_visual_outputs.py --verify-dashboard <dashboard_dir>
   python verify_visual_outputs.py --cleanup <02_outputs_dir>
@@ -268,6 +271,34 @@ def _count_cjk_and_words(markdown_segment: str) -> int:
     return len(cjk_chars) + len(ascii_words)
 
 
+def _detect_medium_precision_hits(body_md: str) -> list[str]:
+    """Find decimal percentages/amounts or unrounded comma-separated amounts in Medium prose."""
+    prose = re.sub(r"```.*?```", "", body_md, flags=re.DOTALL)
+    prose = re.sub(r"`[^`\n]+`", "", prose)
+    prose = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", prose)
+    prose = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", prose)
+    prose = re.sub(r"https?://\S+", "", prose)
+
+    hits: list[str] = []
+    seen: set[str] = set()
+
+    def _push(tok: str) -> None:
+        clean = re.sub(r"\s+", "", tok)
+        if clean and clean not in seen:
+            seen.add(clean)
+            hits.append(tok.strip())
+
+    for m in re.finditer(r"\b\d{1,3}(?:,\d{3})*\.\d{2,}\s*%", prose):
+        _push(m.group(0))
+    for m in re.finditer(r"\b\d+(?:,\d{3})*\.\d{2,}\s*(?:元|萬元|億元|兆元)", prose):
+        _push(m.group(0))
+    for m in re.finditer(r"\b\d{1,3}(?:,\d{3})+\s*(?:元|萬元|億元)", prose):
+        digits_only = re.sub(r"\D", "", m.group(0))
+        if len(digits_only) >= 4 and not digits_only.endswith("00"):
+            _push(m.group(0))
+    return hits[:8]
+
+
 def verify_medium_article_words(
     md_path_or_text: str,
     min_body_words: int | None = None,
@@ -275,6 +306,7 @@ def verify_medium_article_words(
     min_charts: int | None = None,
     max_charts: int | None = None,
     require_hr_footer: bool = False,
+    exact_numbers: bool = False,
 ) -> dict:
     """
     Verify a Format B Medium / web native Markdown article (`02_medium_article.md`):
@@ -284,9 +316,11 @@ def verify_medium_article_words(
     4. Verifies 100% Medium-native syntax (zero `<div`, `.card-grid-2`, `<table`, `<figure`, or Markdown tables).
     5. Optionally checks chart count (`![...](...)`) against `min_charts` / `max_charts` when specified.
     6. Verifies the source declaration does NOT falsely cite `資料說明書` as the official data source.
-    Returns a dict with `passed`, `body_words`, `footer_words`, `total_words`, `chart_count`, `issues`, `warnings`, and `stats_line`.
+    7. When `exact_numbers=False` (default intuitive rounding mode), emits non-blocking precision warnings
+       if prose still contains two-decimal percentages/amounts or unrounded multi-thousand exact amounts.
+    Returns a dict with `passed`, `body_words`, `footer_words`, `total_words`, `chart_count`,
+    `precision_warnings`, `issues`, `warnings`, and `stats_line`.
     """
-    import re
     p = Path(md_path_or_text)
     if p.exists() and p.is_file():
         raw_text = p.read_text(encoding="utf-8")
@@ -313,6 +347,16 @@ def verify_medium_article_words(
 
     issues: list[str] = []
     warnings: list[str] = []
+    precision_hits: list[str] = []
+
+    if not exact_numbers:
+        precision_hits = _detect_medium_precision_hits(body_md)
+        if precision_hits:
+            warnings.append(
+                f"正文數字精度提醒（直覺約數模式）：正文出現未約數數字（{', '.join(precision_hits[:5])}），"
+                "建議改寫為直覺概數並將精確小數留給圖表；若刻意選擇「精確實數」模式，可加 --exact-numbers 關閉提醒。"
+            )
+
     if not has_hr_footer:
         msg = "未偵測到文末 `---` 水平分隔線與「註／參考資料來源」附註區塊（若本文有引用資料或須說明統計口徑，請補上）。"
         if require_hr_footer:
@@ -366,6 +410,7 @@ def verify_medium_article_words(
         "footer_words": footer_words,
         "total_words": total_words,
         "chart_count": chart_count,
+        "precision_warnings": precision_hits,
         "issues": issues,
         "warnings": warnings,
         "stats_line": stats_line,
@@ -578,6 +623,128 @@ def check_matplotlib_text_collisions(
     }
 
 
+def check_diverging_bar_balance(
+    fig,
+    ax=None,
+    center: float = 0.0,
+    max_left_margin: float = 0.38,
+    max_center_offset: float = 0.16,
+    print_report: bool = True,
+) -> dict:
+    """
+    Zero-visual-token QA check for diverging bar charts (`plot_diverging_bar`):
+    - Measures `left_margin = ax.get_position().x0` (detecting excessive left whitespace).
+    - Measures `center_fig_x` (where `x = center` lands across the figure width) and flags
+      noticeable rightward drift (`abs(center_fig_x - 0.50) > max_center_offset`).
+    """
+    target_ax = ax
+    if target_ax is None:
+        for cand in fig.axes:
+            if cand.get_visible() and cand.axison:
+                target_ax = cand
+                break
+        if target_ax is None and fig.axes:
+            target_ax = fig.axes[0]
+
+    if target_ax is None:
+        return {
+            "passed": True,
+            "left_margin": None,
+            "center_fig_x": None,
+            "center_offset": None,
+            "issues": [],
+            "stats_line": "⚖️ 發散長條圖置中檢核：畫布無可量測座標軸。",
+        }
+
+    fig.canvas.draw()
+    pos = target_ax.get_position()
+    left_margin = float(pos.x0)
+    x_lo, x_hi = target_ax.get_xlim()
+    center_frac = (float(center) - float(x_lo)) / max(1e-9, float(x_hi) - float(x_lo))
+    center_fig_x = left_margin + float(pos.width) * center_frac
+    center_offset = abs(center_fig_x - 0.50)
+
+    issues: list[str] = []
+    if left_margin > float(max_left_margin):
+        issues.append(
+            f"左側 Y 軸邊距過寬（left={left_margin:.2f} > {float(max_left_margin):.2f}），"
+            "容易造成過寬左白邊並擠壓長條區，建議精簡標籤或斷為兩行。"
+        )
+    if center_offset > float(max_center_offset):
+        issues.append(
+            f"發散基準線 x={center} 水平偏移畫布中心（center_fig_x={center_fig_x:.2f}，"
+            f"偏離 0.50 達 {center_offset:.2f} > {float(max_center_offset):.2f}），"
+            "建議改用 `plot_diverging_bar(..., auto_adjust_left=True, symmetric_xlim=True)`。"
+        )
+
+    passed = len(issues) == 0
+    stats_line = (
+        f"⚖️ 發散長條圖平衡檢核：left={left_margin:.3f}, center_fig_x={center_fig_x:.3f} "
+        f"（{'通過' if passed else '警示'}）。"
+    )
+    if print_report and issues:
+        print(stats_line)
+        for iss in issues:
+            print(f"[DIVERGING_WARN] {iss}")
+
+    return {
+        "passed": passed,
+        "left_margin": round(left_margin, 4),
+        "center_fig_x": round(center_fig_x, 4),
+        "center_offset": round(center_offset, 4),
+        "issues": issues,
+        "stats_line": stats_line,
+    }
+
+
+def verify_source_citations(md_path_or_text: str, sources_ledger_path: str) -> dict:
+    """
+    Optional citation integrity check (used only when strict citation ledger `[S#]`
+    output is explicitly requested by the user or target format):
+    - Parses all defined `[S#]` entries from `00_sources_and_citations.md`.
+    - Scans `md_path_or_text` (excluding fenced/inline code) for `[S#]` references
+      and flags any orphan `[S#]` IDs missing from the ledger.
+    """
+    ledger_p = Path(sources_ledger_path).resolve()
+    if not ledger_p.is_file():
+        raise FileNotFoundError(f"Citation ledger file not found: {ledger_p}")
+    ledger_text = ledger_p.read_text(encoding="utf-8")
+
+    defined_raw = {f"S{m}" for m in re.findall(r"\[S(\d+)\]", ledger_text)}
+    defined_ids = sorted(defined_raw, key=lambda x: int(x[1:]))
+
+    doc_p = Path(md_path_or_text)
+    doc_text = doc_p.read_text(encoding="utf-8") if (doc_p.exists() and doc_p.is_file()) else str(md_path_or_text)
+    prose = re.sub(r"```.*?```", "", doc_text, flags=re.DOTALL)
+    prose = re.sub(r"`[^`\n]+`", "", prose)
+
+    used_raw = {f"S{m}" for m in re.findall(r"\[S(\d+)\]", prose)}
+    used_ids = sorted(used_raw, key=lambda x: int(x[1:]))
+
+    orphan_ids = [cid for cid in used_ids if cid not in defined_raw]
+    unused_ids = [cid for cid in defined_ids if cid not in used_raw]
+    issues: list[str] = []
+    if orphan_ids:
+        issues.append(
+            f"偵測到未定義於來源帳本 ({ledger_p.name}) 之孤兒引用編號：{', '.join(f'[{c}]' for c in orphan_ids)}"
+        )
+
+    passed = len(issues) == 0
+    stats_line = (
+        f"📚 引用帳本檢核（{ledger_p.name}）：帳本共 {len(defined_ids)} 筆，正文引用 {len(used_ids)} 筆，"
+        f"孤兒編號 {len(orphan_ids)} 筆（{'通過' if passed else '失敗'}）。"
+    )
+    return {
+        "passed": passed,
+        "defined_ids": defined_ids,
+        "used_ids": used_ids,
+        "orphan_ids": orphan_ids,
+        "unused_ids": unused_ids,
+        "issues": issues,
+        "stats_line": stats_line,
+    }
+
+
 def verify_color_registry(session_dir: str) -> dict:
     """
     Verify session-level category color consistency across `<session_dir>/02_color_registry.json`
@@ -679,6 +846,9 @@ if __name__ == "__main__":
     parser.add_argument("--min-words", type=int, default=None, help="Optional user-specified minimum body word count floor for Medium verification.")
     parser.add_argument("--max-words", type=int, default=None, help="Optional user-specified maximum body word count ceiling for Medium verification.")
     parser.add_argument("--require-footer", action="store_true", help="Fail Medium verification if trailing `---` endnote/source section is missing.")
+    parser.add_argument("--exact-numbers", action="store_true", help="Disable Medium prose rounding/approximation warnings when user selected exact numbers mode.")
+    parser.add_argument("--verify-citations", type=str, default=None, help="Optional path to generated .md file to verify `[S#]` citation IDs against `--sources-ledger`.")
+    parser.add_argument("--sources-ledger", type=str, default=None, help="Path to `00_sources_and_citations.md` used with `--verify-citations`.")
     parser.add_argument("--verify-pptx", "-p", type=str, default=None, help="Path to .pptx file to verify two-track physical/typography/collision/fidelity rules & Speaker Notes.")
     parser.add_argument("--pptx-profile", type=str, default="reading", choices=["reading", "live"], help="PPTX verification profile (default: reading >=12.0pt; live >=16.0pt).")
     parser.add_argument("--min-font-pt", type=float, default=None, help="Optional override for minimum content font size floor in pt.")
@@ -699,10 +869,23 @@ if __name__ == "__main__":
             min_body_words=args.min_words,
             max_body_words=args.max_words,
             require_hr_footer=args.require_footer,
+            exact_numbers=args.exact_numbers,
         )
         print(report["stats_line"])
         for w_msg in report.get("warnings", []):
             print(f"[WARN] {w_msg}")
+        if not report["passed"]:
+            for iss in report["issues"]:
+                print(f"[ISSUE] {iss}")
+            sys.exit(1)
+        sys.exit(0)
+
+    if args.verify_citations:
+        if not args.sources_ledger:
+            print("[ISSUE] --verify-citations requires --sources-ledger <00_sources_and_citations.md>")
+            sys.exit(1)
+        report = verify_source_citations(args.verify_citations, args.sources_ledger)
+        print(report["stats_line"])
         if not report["passed"]:
             for iss in report["issues"]:
                 print(f"[ISSUE] {iss}")
@@ -759,6 +942,7 @@ if __name__ == "__main__":
                 min_body_words=args.min_words,
                 max_body_words=args.max_words,
                 require_hr_footer=args.require_footer,
+                exact_numbers=args.exact_numbers,
             )
             print(report["stats_line"])
             for w_msg in report.get("warnings", []):

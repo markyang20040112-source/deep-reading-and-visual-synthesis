@@ -1,11 +1,12 @@
-# 模式 2：編輯室權威敘事設計終端實作規範（Mode 2: Editorial Narrative Spec）
+# 重點標註版（原模式 2）：海報型自說圖表與獨立視覺標註終端規範 (Poster-Style Annotation Spec)
 
-> **單一職責定位（Single Responsibility）**：本檔為 Phase 2 **模式 2（`editorial_narrative`，資料八／經濟學人／臺灣數據百閱編輯室敘事）專屬終端規格檔**，**僅當主幹（[`style_and_color_core.md`](./style_and_color_core.md)）或該格式分枝 `01_plan.md` 明確開啟模式 2 時才按需載入**（模式 1 完全不讀；純模式 3 具象／幾何隱喻可獨立執行而不強制載入本檔，除非使用者同時疊加編輯室標註或 PDF 社論組件）。
-> - 若需開啟 **模式 3（`bespoke_metaphor` 開放式具象材質與幾何空間隱喻武器庫）**，請改讀 **[`creative_armory/INDEX.md`](./creative_armory/INDEX.md)**。
+> **單一職責與核心定位（Single Responsibility）**：本檔為 Phase 2 **重點標註版（`editorial_narrative`，原模式 2）專屬終端規格檔**——像海報圖表一樣，**直接在圖表中插入敘述、文字說明、聚光燈高亮、基準線膠囊與角落排行卡**，**專為「沒有文字輔助圖表說明的場合」設計**（例如獨立海報、單圖社群分享、無長文輔助之單頁視覺呈現）。
+> - **與長文內嵌之明確界線**：若圖表將嵌於已有完整正文解說的 Medium 專欄或深度報告中，應優先選用 **純淨標準版（`standard_rigorous`）** 避免圖內文字與正文重複；唯有圖表須脫離長文獨立流傳、或簡報／海報頁無正文旁白時才按需載入本檔。
+> - 若需開啟 **主題創意版（`bespoke_metaphor`，原模式 3）**，請改讀 **[`creative_armory/INDEX.md`](./creative_armory/INDEX.md)**。
 
 ---
 
-## 一、 Format D ⇄ E 編輯室敘事圖表 5 大標竿技法與黑盒 API 契約
+## 一、 Format D ⇄ E 海報型重點標註圖表 5 大技法與黑盒 API 契約
 
 > **黑盒呼叫鐵律**：所有編輯室高階圖表元素皆已封裝於 [`../scripts/hcl_color_engine.py`](../scripts/hcl_color_engine.py)，直接 `import` 呼叫並可於回傳之原生 Matplotlib 物件上自由微調（Zero Side-Effects）。
 
@@ -85,7 +86,7 @@ from hcl_color_engine import (
 
 ---
 
-## 三、 Format A / C / E 編輯室敘事延伸規範
+## 三、 Format A / C / E 海報式重點標註延伸規範（無長文輔助場景）
 
 1. **Format A（知識圖譜 `.png`）**：在既有 T1～T5 網格下，維持全圖 **80/20 聚光燈階層**（僅將核心破局卡與關鍵痛點容器設為高彩度強調框，其餘鋪墊背景卡退為淡結構灰）；並在因果斷裂或瓶頸箭頭上加掛醒目紅色／橘色「瓶頸流失地標膠囊」。
 2. **Format C（高階簡報 `.pptx` — 融合模式 2 編輯室精髓）**：

@@ -1429,3 +1429,260 @@ def derive_slide_theme_from_topic(
         "bookend_accent": bookend_accent,
         "pill_fg": pill_fg,
     }
+
+
+VISUAL_SPECTRUM_MENU: List[Dict[str, object]] = [
+    {
+        "id": "standard_rigorous",
+        "zh_name": "純淨標準版",
+        "legacy_aliases": ["pure_dataviz", "mode1", "標準嚴謹模式"],
+        "one_line_summary": "不加多餘裝飾與引導框，讓數據與正文結構直接說話",
+        "generation_impact": "圖表僅保留乾淨座標軸與數據（零浮動框、零新聞膠囊、零創意造型）；報告／簡報／圖譜採乾淨網格、細線與三線表。",
+        "best_for": "已有正文輔助說明的長文／Medium 報導、學術報告、10 大統計分配導學、高密度數據。",
+    },
+    {
+        "id": "editorial_narrative",
+        "zh_name": "重點標註版",
+        "legacy_aliases": ["editorial_storytelling", "mode2", "編輯室權威敘事設計"],
+        "one_line_summary": "像海報圖表一樣，直接在圖表中插入敘述、文字說明與視覺重點",
+        "generation_impact": "圖表會直接嵌入聚光燈高亮與配角退灰、基準線膠囊、時期色帶與事件說明方框、角落排行卡及四層來源底註；簡報／圖譜加入焦點數字卡與瓶頸標籤。",
+        "best_for": "沒有文字輔助圖表說明的場合（例如獨立海報、單圖社群分享、無長文輔助之單頁視覺呈現）。",
+    },
+    {
+        "id": "bespoke_metaphor",
+        "zh_name": "主題創意版",
+        "legacy_aliases": ["mode3", "開放式創意隱喻武器庫"],
+        "one_line_summary": "跳脫制式模板，依主題量身打造具象空間／幾何比喻與專屬色系",
+        "generation_impact": "圖表依主題衍生專屬語義色與具象造型編碼（仍守數學比例誠實）；簡報支援動態主題色與純向量／AI 無字封面概念圖／核心機制精繪底圖（最多 20% 創意頁）；圖譜啟用冰山／階梯／天平空間版型。",
+        "best_for": "大眾專題破題、需要強烈視覺記憶點與設計感的發表場合。",
+    },
+]
+
+_SPECTRUM_ALIAS_MAP: Dict[str, str] = {
+    "standard_rigorous": "standard_rigorous",
+    "pure_dataviz": "standard_rigorous",
+    "mode1": "standard_rigorous",
+    "mode_1": "standard_rigorous",
+    "v1": "standard_rigorous",
+    "1": "standard_rigorous",
+    "純淨標準版": "standard_rigorous",
+    "標準嚴謹模式": "standard_rigorous",
+    "學術嚴謹風": "standard_rigorous",
+    "editorial_narrative": "editorial_narrative",
+    "editorial_storytelling": "editorial_narrative",
+    "mode2": "editorial_narrative",
+    "mode_2": "editorial_narrative",
+    "v2": "editorial_narrative",
+    "2": "editorial_narrative",
+    "重點標註版": "editorial_narrative",
+    "編輯室權威敘事設計": "editorial_narrative",
+    "編輯室敘事風": "editorial_narrative",
+    "bespoke_metaphor": "bespoke_metaphor",
+    "mode3": "bespoke_metaphor",
+    "mode_3": "bespoke_metaphor",
+    "v3": "bespoke_metaphor",
+    "3": "bespoke_metaphor",
+    "主題創意版": "bespoke_metaphor",
+    "開放式創意隱喻武器庫": "bespoke_metaphor",
+    "創意隱喻風": "bespoke_metaphor",
+    "hybrid_custom": "AI_ADAPTIVE",
+    "ai_adaptive": "AI_ADAPTIVE",
+    "none": "AI_ADAPTIVE",
+    "": "AI_ADAPTIVE",
+}
+
+
+def resolve_visual_spectrum_mode(raw_mode: Optional[str]) -> str:
+    """
+    Map legacy `chart_mode` (`pure_dataviz`, `editorial_storytelling`, `hybrid_custom`)
+    or Chinese/English spectrum labels to canonical visual spectrum keys:
+    `standard_rigorous`, `editorial_narrative`, `bespoke_metaphor`, or `AI_ADAPTIVE`.
+    """
+    if raw_mode is None:
+        return "AI_ADAPTIVE"
+    cleaned = str(raw_mode).strip()
+    norm = cleaned.lower().replace("-", "_").replace(" ", "_")
+    if norm in _SPECTRUM_ALIAS_MAP:
+        return _SPECTRUM_ALIAS_MAP[norm]
+    if cleaned in _SPECTRUM_ALIAS_MAP:
+        return _SPECTRUM_ALIAS_MAP[cleaned]
+    if "純淨" in cleaned or "標準" in cleaned:
+        return "standard_rigorous"
+    if "重點" in cleaned or "標註" in cleaned or "海報" in cleaned or "編輯室" in cleaned:
+        return "editorial_narrative"
+    if "創意" in cleaned or "隱喻" in cleaned:
+        return "bespoke_metaphor"
+    return cleaned
+
+
+def _extract_style_meta_fallback(md_path: object, style_id: str) -> Tuple[str, str]:
+    """Read only the first 25 lines of a style .md file to extract summary fallback."""
+    import re
+    from pathlib import Path
+
+    p = Path(str(md_path))
+    if not p.is_file():
+        return (
+            f"個人化寫作風格設定（{style_id}）",
+            "套用該筆風檔之語氣、段落節奏、圖表標題與禁用詞規範至全格式。",
+        )
+    try:
+        head_lines = p.read_text(encoding="utf-8", errors="replace").splitlines()[:25]
+    except Exception:
+        return (
+            f"個人化寫作風格設定（{style_id}）",
+            "套用該筆風檔之語氣、段落節奏、圖表標題與禁用詞規範至全格式。",
+        )
+
+    head_text = "\n".join(head_lines)
+    summary = ""
+    for line in head_lines:
+        m = re.search(r">\s*\*\*(?:核心定位|核心哲學[^*]*)\*\*\s*[：:]\s*(.+)$", line)
+        if m:
+            summary = m.group(1).strip()
+            break
+    if not summary:
+        m_desc = re.search(r"適用於[^\n。]+", head_text)
+        summary = m_desc.group(0).strip() if m_desc else f"套用「{style_id}」寫作人設與八大場景文字控制規則"
+    impact = "直接控制全格式人稱與語氣、圖表主副標句型、數字約數／精確度與禁用詞紅綠燈。"
+    return summary, impact
+
+
+def _format_triplet_md_table(items: List[Dict[str, str]], col_name: str = "中文名稱") -> str:
+    if not items:
+        return "_（目前尚無可用項目）_"
+    lines = [
+        f"| {col_name} | 一句話白話定義 | 對產出的具體影響 |",
+        "| :--- | :--- | :--- |",
+    ]
+    for it in items:
+        name = str(it.get("name", "")).replace("|", "｜").strip()
+        summary = str(it.get("one_line_summary", "")).replace("|", "｜").strip()
+        impact = str(it.get("generation_impact", "")).replace("|", "｜").strip()
+        marker = " ⭐(目前預設)" if it.get("is_active") else ""
+        lines.append(f"| **{name}**{marker} | {summary} | {impact} |")
+    return "\n".join(lines)
+
+
+def format_user_preference_menus(
+    prefs: Optional[Dict[str, object]] = None,
+    skill_root: Optional[str] = None,
+) -> Dict[str, object]:
+    """
+    Build standardized Chinese user-facing triplet menus
+    (中文名稱 | 一句話白話定義 | 對產出的具體影響) directly from `user_preferences.json`
+    so the AI does NOT need to read all style profile files or invent definitions ad-hoc.
+    Automatically falls back cleanly for legacy JSON entries missing summary fields.
+    """
+    from pathlib import Path
+
+    if prefs is None:
+        from owner_sync import check_user_identity_and_load_prefs
+
+        prefs = check_user_identity_and_load_prefs()
+
+    root_path = Path(skill_root).resolve() if skill_root else Path(__file__).resolve().parents[1]
+    is_owner = bool(prefs.get("is_owner", False))
+
+    ws_cfg = dict(prefs.get("writing_styles") or {})
+    active_style_id = ws_cfg.get("active_style_id")
+    raw_styles: List[Dict[str, object]] = []
+    if is_owner:
+        raw_styles.extend(list(ws_cfg.get("available_owner_styles") or []))
+    raw_styles.extend(list(ws_cfg.get("available_user_styles") or []))
+
+    style_items: List[Dict[str, str]] = []
+    for entry in raw_styles:
+        if not isinstance(entry, dict):
+            continue
+        if not is_owner and bool(entry.get("owner_only", False)):
+            continue
+        sid = str(entry.get("style_id") or "").strip()
+        sname = str(entry.get("style_name") or sid).strip()
+        s_path = str(entry.get("path") or "").strip()
+        summary = str(entry.get("one_line_summary") or "").strip()
+        impact = str(entry.get("generation_impact") or "").strip()
+        if not summary or not impact:
+            fb_summary, fb_impact = _extract_style_meta_fallback(root_path / s_path if s_path else "", sid)
+            summary = summary or fb_summary
+            impact = impact or fb_impact
+        style_items.append({
+            "id": sid,
+            "name": sname,
+            "path": s_path,
+            "one_line_summary": summary,
+            "generation_impact": impact,
+            "is_active": "1" if (active_style_id and sid == active_style_id) else "",
+        })
+
+    cs_cfg = dict(prefs.get("color_sets") or {})
+    active_pal_id = cs_cfg.get("active_chart_palette_id")
+    palettes_raw = dict(cs_cfg.get("chart_palettes") or {})
+    palette_items: List[Dict[str, str]] = []
+    for pid, p_val in palettes_raw.items():
+        if not isinstance(p_val, dict):
+            continue
+        if not is_owner and bool(p_val.get("owner_only", False)):
+            continue
+        pname = str(p_val.get("palette_name") or pid).strip()
+        summary = str(p_val.get("one_line_summary") or "").strip() or "CIELAB 感知均勻之個人鎖定圖表色票組"
+        impact = str(p_val.get("generation_impact") or "").strip() or "統一控制 Format D 統計圖與 Format E 儀表板之 4 類主色、循序深淺階與 9 階發散色階。"
+        palette_items.append({
+            "id": str(pid),
+            "name": pname,
+            "one_line_summary": summary,
+            "generation_impact": impact,
+            "is_active": "1" if (active_pal_id and pid == active_pal_id) else "",
+        })
+
+    active_theme_id = cs_cfg.get("active_document_theme_id")
+    themes_raw = dict(cs_cfg.get("document_themes") or {})
+    theme_items: List[Dict[str, str]] = []
+    for tid, t_val in themes_raw.items():
+        if not isinstance(t_val, dict):
+            continue
+        if not is_owner and bool(t_val.get("owner_only", False)):
+            continue
+        tname = str(t_val.get("theme_name") or tid).strip()
+        summary = str(t_val.get("one_line_summary") or "").strip() or "文件、知識圖譜與簡報之靜態背景與語義強調主題"
+        impact = str(t_val.get("generation_impact") or "").strip() or "控制 Format A 圖譜、Format B PDF 與 Format C 簡報之畫布底色、字色階層與強調色。"
+        theme_items.append({
+            "id": str(tid),
+            "name": tname,
+            "one_line_summary": summary,
+            "generation_impact": impact,
+            "is_active": "1" if (active_theme_id and tid == active_theme_id) else "",
+        })
+
+    spectrum_items = [
+        {
+            "id": str(sp["id"]),
+            "name": str(sp["zh_name"]),
+            "one_line_summary": str(sp["one_line_summary"]),
+            "generation_impact": f"{sp['generation_impact']}（最適合：{sp['best_for']}）",
+            "is_active": "",
+        }
+        for sp in VISUAL_SPECTRUM_MENU
+    ]
+
+    gate_dims = dict((prefs.get("confirmation_gate") or {}).get("dimensions") or {})
+    legacy_chart_mode = (
+        (gate_dims.get("4_chart_mode_and_story_structure") or {}).get("default_visual_spectrum")
+        or (gate_dims.get("4_chart_mode_and_story_structure") or {}).get("default_chart_mode")
+    )
+
+    return {
+        "is_owner": is_owner,
+        "active_style_id": active_style_id,
+        "active_chart_palette_id": active_pal_id,
+        "active_document_theme_id": active_theme_id,
+        "resolved_default_spectrum": resolve_visual_spectrum_mode(legacy_chart_mode),
+        "writing_styles": style_items,
+        "chart_palettes": palette_items,
+        "document_themes": theme_items,
+        "visual_spectrum": spectrum_items,
+        "writing_styles_md": _format_triplet_md_table(style_items, "敘事筆風（中文名稱）"),
+        "palettes_md": _format_triplet_md_table(palette_items, "圖表配色（中文名稱）"),
+        "themes_md": _format_triplet_md_table(theme_items, "文件佈景（中文名稱）"),
+        "visual_spectrum_md": _format_triplet_md_table(spectrum_items, "視覺風格光譜"),
+    }

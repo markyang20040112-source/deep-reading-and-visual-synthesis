@@ -1,11 +1,13 @@
 ---
 style_id: "<your_custom_style_id>"
 style_name: "<筆風顯示名稱>"
+one_line_summary: "<一句話白話定義：供使用者於菜單一眼區分此筆風>"
+generation_impact: "<對產出的具體影響：說明選用後如何改變文章、簡報、圖表與禁用詞>"
 owner_bound: null                       # 外部使用者自建筆風設為本機 Git 帳號或 null；嚴禁冒用原作者私人筆風
 applicable_formats: ["A", "B", "C", "D", "E"]
 linked_defaults:
   pdf_theme: "AI_ADAPTIVE"              # modern_sans | clreq_kaiti | AI_ADAPTIVE
-  preferred_chart_mode: "AI_ADAPTIVE"   # editorial_storytelling | pure_dataviz | AI_ADAPTIVE
+  preferred_visual_spectrum: "AI_ADAPTIVE" # standard_rigorous（純淨標準版） | editorial_narrative（重點標註版） | bespoke_metaphor（主題創意版） | AI_ADAPTIVE
   allow_exclamation_mark: "AI_ADAPTIVE" # true | false | AI_ADAPTIVE
   terminology_format: "AI_ADAPTIVE"     # plain_first_bracket_term | term_first_bracket_en | direct_academic | AI_ADAPTIVE
 ---
@@ -56,7 +58,7 @@ linked_defaults:
 - **演講者備忘稿 (`Speaker_Notes`) 口語化口條**：`[USER_LOCKED | SCENARIO_PRESET | AI_ADAPTIVE]` <定義上台講稿的開場、轉場與口語說服節奏>
 
 ## Slot 8: `Notation_Terminology_And_Guardrails` (數值、單位、術語格式與禁用詞紅綠燈)
-- **數值與單位換算規則**：`[USER_LOCKED | SCENARIO_PRESET | AI_ADAPTIVE]` <定義大額數值換算（如千元轉億元）、千分位逗號與小數點保留位數>
+- **數值與單位換算規則**：`[USER_LOCKED | SCENARIO_PRESET | AI_ADAPTIVE]` <定義大額數值換算（如千元轉億元）、千分位逗號與小數點保留位數>（若用於 Format B，可配合藍圖「正文數字精度」選項區分「直覺約數」與「精確實數」）
 - **專有名詞與中英夾雜規則**：`[USER_LOCKED | SCENARIO_PRESET | AI_ADAPTIVE]` <定義首次出現專有名詞時的呈現格式>
 - **🟢 偏好慣用詞白名單 (`Whitelist`)**：<列出鼓勵使用的精準動詞或過渡詞>
 - **🔴 絕對禁用詞黑名單 (`Banned_Cliches`)**：<列出嚴禁出現的空洞套話、AI 罐頭詞或誇大超譯詞彙>

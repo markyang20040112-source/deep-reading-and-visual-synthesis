@@ -50,6 +50,8 @@
    - 若使用者對配色沒概念，請告知主要場景（如：① 科技與商務決策、② 社會科學與公共政策、③ 自然科學與醫療實證、④ 溫暖人文專欄），由 AI 當場挑選 4 個互補均衡色相並呼叫 `build_palette_from_primary_hexes()` 生成專屬色票。
 3. **方式 C（同時確認第二層 `document_theme` 文件與簡報佈景主題）**：
    - 詢問文件／簡報（Format A/B/C）偏好「現代深石板藍（`modern_academic_slate`）」或「人文暖白（`warm_editorial_ivory`）」，或依其主色自訂。
+4. **補齊中文菜單摘要欄位**：
+   - 寫入 `config/user_preferences.json` 時，每組新增之 `chart_palette` 或 `document_theme` 皆須同步填入簡明繁中 **`one_line_summary`** 與 **`generation_impact`**，確保進入 Phase 2 執行 `format_user_preference_menus()` 時能穩定輸出固定中文三元組菜單。
 
 ---
 
@@ -63,15 +65,17 @@
    - 詢問使用者對以下關鍵維度有無特別偏好（沒想法可直接說「交給 AI 預設」）：
      - ① 整體語氣與展開順序（`Slot 1`：如結論先行、白話直覺先行、或嚴謹實證推進）
      - ② 卡片與表格條目開頭格式（`Slot 4`：如 `● 【四字錨點】`、動詞短語或直接敘述）
-     - ③ 圖表模式偏好（`Slot 6`：`editorial_storytelling` 敘事圖解 vs. `pure_dataviz` 純資料視覺化 vs. `AI_ADAPTIVE`）
+     - ③ 預設視覺風格光譜偏好（`preferred_visual_spectrum`：純淨標準版 `standard_rigorous`［有長文輔助之報告／Medium／分配導學首選］ vs. 重點標註版 `editorial_narrative`［像海報圖表一樣圖內插敘述，適合無文字輔助說明場合］ vs. 主題創意版 `bespoke_metaphor`［依主題打造具象空間／幾何比喻］ vs. `AI_ADAPTIVE` 依任務動態適配）
      - ④ 排版與禁用詞（`Slot 8`：PDF 偏好現代黑體 `modern_sans` 或標楷體首行縮排 `clreq_kaiti`、是否禁用驚嘆號、有無特定禁用詞）
 3. **方式 C（完全無想法 —— 由 AI 現場生成全套 `[SCENARIO_PRESET]` + `[AI_ADAPTIVE]` 基礎筆風檔）**：
    - AI 依使用者的領域現場生成一份完整的 8 插槽筆風檔存入 `config/user_styles/default_user_style.md`，並提醒使用者：**「日後在任何對話中，您隨時可以用一句話（例如：『以後圖表標題不要用冒號』）局部熱修改這份筆風檔！」**
+4. **寫入中文菜單摘要欄位**：
+   - 無論採方式 A、B 或 C 建立筆風，皆須將繁中 **`one_line_summary`**（一句話白話定義）與 **`generation_impact`**（對產出的具體影響）同時寫入該筆風 `.md` 檔頭與 `config/user_preferences.json` 之 `writing_styles.available_user_styles` 條目中。
 
 ---
 
 ### Step 3：設定「Phase 2 樹狀主幹與分枝確認關卡」之詢問偏好（`confirmation_gate`）
-詢問使用者在每次進入 Phase 2 生成成果前，針對 **確認關卡各設定維度（1. 產出格式範圍、2. 筆風檔、3. 顏色集、4. 圖表設計光譜／Format D 內部批次或逐步導學節奏、5. 版面與交付細節：PDF 字體、跨格式 `D ➔ A ➔ B ➔ C ➔ E` 逐項接力確認 `sequential_confirm`、Format C 方案 C 品管 `option_c_2x2_and_high_risk` 與 Git 同步）**：
+詢問使用者在每次進入 Phase 2 生成成果前，針對 **確認關卡各設定維度（1. 產出格式範圍、2. 筆風檔、3. 顏色集、4. 視覺風格光譜／Format D 內部「一次批次產出」或「逐張導學互動」節奏、5. 版面與交付細節：PDF 字體、正文數字精度、跨格式 `D ➔ A ➔ B ➔ C ➔ E` 逐項接力確認 `sequential_confirm`、Format C 方案 C 品管 `option_c_2x2_and_high_risk` 與 Git 同步）**：
 - **預設推薦（`"ask_every_time"`）**：每次進入 Phase 2 生成前由 AI 立即建立 `02_phase2_generation_blueprint.md` 骨架，完整列出所有可用選項並標註推薦，待您明示拍板覆寫 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 佔位符後才動工（嚴禁推定默許，最靈活、零誤判）。
 - **鎖定預設免問（`"auto_apply_default": true`）**：若某幾個維度（例如顏色集或筆風檔）固定不變，可僅對該單一維度設為自動套用免問以加快速度（其餘未開啟之維度仍須完整列出選項並維持 `[待使用者明示拍板]` 待明示拍板）。
 
@@ -92,5 +96,5 @@
 ## ✅ 二、 完成寫入與無縫接回主任務
 
 完成上述設定後：
-1. 基於 [`../config/user_preferences.template.json`](../config/user_preferences.template.json)（Schema `14.0`），將新使用者的專屬色票、筆風路徑、Phase 2 決策確認偏好（含 `5_layout_and_delivery_details` 之 `default_delivery_cadence`、`default_delivery_queue` 與 `default_slide_qa_mode`）、`web_deploy` 部署偏好、本機識別（有 Git 者寫入 `"bound_git_user"`；無 Git 者寫入 `"bound_local_user"` 與 `"bound_git_user": null`）與 **`"onboarding_completed": true`** 完整寫入本機 `config/user_preferences.json`（並確保移除任何 `owner_only: true` 條目）。
+1. 基於 [`../config/user_preferences.template.json`](../config/user_preferences.template.json)（Schema `15.0`），將新使用者的專屬色票、筆風路徑（含中文 `one_line_summary` 與 `generation_impact`）、`default_visual_spectrum`／`supported_visual_spectrum`、Phase 2 決策確認偏好（含 `5_layout_and_delivery_details` 之 `default_prose_number_precision`、`default_delivery_cadence`、`default_delivery_queue` 與 `default_slide_qa_mode`）、`web_deploy` 部署偏好、本機識別（有 Git 者寫入 `"bound_git_user"`；無 Git 者寫入 `"bound_local_user"` 與 `"bound_git_user": null`）與 **`"onboarding_completed": true`** 完整寫入本機 `config/user_preferences.json`（並確保移除任何 `owner_only: true` 條目）。
 2. 立即關閉本精靈，無縫接回使用者原本上傳的文章或資料集任務（依 [`../SKILL.md`](../SKILL.md) 進入 Phase 1 或 Phase 2）！

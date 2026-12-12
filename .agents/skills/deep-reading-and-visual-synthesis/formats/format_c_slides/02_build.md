@@ -1,7 +1,7 @@
 # Format C 終端建構規格（16:9 視距自適應簡報設計與規格驅動渲染規範 — 路 B 升級版）
 
 > **單一職責定位（Single Responsibility）**：本檔為 **Format C（16:9 視距自適應簡報 `.pptx` — 路 B 升級版單一自適應架構）** 的唯一終端建構規範。涵蓋 DISCAS 視距反推字級底線與封頂收斂階梯、五步內容優先流程（含 `Step 3` 文案凍結至 `02c_slide_spec_lock.json` 與 `Step 4A` 純文字配置對齊表）、**五大簡報版型家族（13 精煉版型：1 首尾定錨 ＋ 12 內容與衝擊版型）**、模組 1～3（`TOP` 自然流式堆疊、去方塊語彙、圖表 1:1 純粹性）、淨新增 Anti-AI-Slop 底線與黑盒引擎 API 契約。
-> - **跨檔分工與零重複邊界**：Step 1 定位、單一議題章節與模式 3 `Tier 1/2/3` / Topic Art Direction DNA 卡見 [`01_plan.md`](./01_plan.md)；Step 5 方案 C 三階內部品管見 [`03_qa.md`](./03_qa.md)；跨格式共通底層定律（表達三支柱、零元語言、事實因果保真、正黑體與 75-20-5 雙層色票）見 [`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)。若開啟模式 2 加讀 [`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)；開啟模式 3 加讀 [`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)（按需單開 [`diagram_spatial_metaphors.md`](../../shared/creative_armory/cases/03_spatial_and_thematic/diagram_spatial_metaphors.md) 或 [`thematic_palette_frame.md`](../../shared/creative_armory/cases/03_spatial_and_thematic/thematic_palette_frame.md)）。
+> - **跨檔分工與零重複邊界**：Step 1 定位、單一議題章節與**主題創意版（原模式 3）`L1/L2/L3`（`Tier 1/2/3`）** / Topic Art Direction DNA 卡見 [`01_plan.md`](./01_plan.md)；Step 5 方案 C 三階內部品管見 [`03_qa.md`](./03_qa.md)；跨格式共通底層定律（表達三支柱、零元語言、事實因果保真、正黑體與 75-20-5 雙層色票）見 [`../../shared/visual_cognition_core.md`](../../shared/visual_cognition_core.md)。若開啟**重點標註版（原模式 2：簡報屬無長文輔助之單頁視覺場景，適用海報式圖內焦點與聚光燈語彙）**加讀 [`../../shared/editorial_narrative_spec.md`](../../shared/editorial_narrative_spec.md)；開啟**主題創意版（原模式 3）**加讀 [`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md)（按需單開 [`diagram_spatial_metaphors.md`](../../shared/creative_armory/cases/03_spatial_and_thematic/diagram_spatial_metaphors.md) 或 [`thematic_palette_frame.md`](../../shared/creative_armory/cases/03_spatial_and_thematic/thematic_palette_frame.md)）。
 > - **筆風語氣自然穿透（解除機械套路綁定）**：簡報文字自然遵循選定筆風檔之人設語氣、標題力度、講稿口條與禁用詞護欄（`Slot 1 / 7 / 8`），**全面廢除對 `Slot 1`「`淺→中→深` 三格機械展開」與 `Slot 4`「每條強制掛 `● 【粗體直覺白話錨點】`」的硬性綁定**。
 > - **動工前藍圖硬閘門**：啟動 Step 3 文案或 Step 4 渲染前必檢 `02_phase2_generation_blueprint.md`，只要仍殘留任何 `[待使用者明示拍板]` 或 `[待確認分枝細節]`，**嚴禁開工**！
 
@@ -14,7 +14,7 @@
 
 $$\text{min\_font\_pt} = \max\left(12.0,\ \text{round}\left(3.18 \times \frac{D}{H}\right)\right)$$
 
-| 觀看情境（或自訂 $D/H$） | $D/H$ | 硬底線 `min_font_pt` | 建議全檔目標基準 `target_body_pt` | 結構與寫作自適應連動（融合模式 2 精髓） |
+| 觀看情境（或自訂 $D/H$） | $D/H$ | 硬底線 `min_font_pt` | 建議全檔目標基準 `target_body_pt` | 結構與寫作自適應連動（融合重點標註版精髓） |
 | :--- | :---: | :---: | :---: | :--- |
 | **① 筆電近看／留存預讀** | $\le 3.5$ | **`12.0pt`** | `13.0–13.5pt` | 閱讀自足：精煉完整短句，無框細線為主、單層輕卡點綴 |
 | **② 小型會議室**（`4–6m`） | `~4.0–5.0` | **`14.0pt`** | `15.0–16.0pt` | 報告閱讀兩棲：微縮句長、輕量化框線，遠近皆清晰 |
@@ -34,14 +34,14 @@ $$\text{min\_font\_pt} = \max\left(12.0,\ \text{round}\left(3.18 \times \frac{D}
 | 階段 | 階段名稱 | 核心動作與產出 | 強制停頓關卡與工程護欄 |
 | :---: | :--- | :--- | :--- |
 | **Step 1** | **定位與視距地板**（[`01_plan.md`](./01_plan.md)） | 確立北極星 AST、使用情境、DISCAS `min_font_pt` 與單一議題章節清單 | **不提前鎖版型**，亦不用死板總字數限縮議題 |
-| **Step 2** | **筆風、模式與配色**（[`../../shared/style_and_color_core.md`](../../shared/style_and_color_core.md) ＋ [`01_plan.md`](./01_plan.md)） | 鎖定筆風檔、模式 1/2/3 與靜態／動態主題色票 | 模式 3 須由使用者拍板 `Tier 1/2/3` 並寫出 **Topic Art Direction DNA** |
+| **Step 2** | **筆風、視覺光譜與配色**（[`../../shared/style_and_color_core.md`](../../shared/style_and_color_core.md) ＋ [`01_plan.md`](./01_plan.md)） | 鎖定筆風檔、視覺風格光譜（純淨標準版／重點標註版／主題創意版）與靜態／動態主題色票 | 主題創意版（原模式 3）須由使用者拍板 `L1/L2/L3`（`Tier 1/2/3`）並寫出 **Topic Art Direction DNA** |
 | **Step 3** | **文案先行 ➔ 凍結鎖定** | 撰寫每頁標題、副標、Lead/Body 要點、資料來源與 `Speaker_Notes`，**以人眼好讀之 Markdown 逐頁呈現文案草案供使用者審核**（不讓使用者讀原始 JSON），拍板後凍結寫入工作階段根目錄之 **`02c_slide_spec_lock.json`（`copy` 區）** | **⏸️ 文案審核關卡**：使用者拍板後立即生效 **拍板文案保真鐵律**（Step 4 嚴禁未經同意壓縮／刪改文字致失真；極端微調須列前後對照徵求同意） |
 | **Step 4A** | **渲染前純文字配置對齊** | 依兩段式語義自動配框架產出配置，調用 `export_step4a_alignment_preview()` 呈現**人眼好讀之純文字逐頁配置＋配圖對齊表**（頁次、家族與版型、定稿標題、文案骨架與 `★聚光燈`、掛載圖檔名與 `*_slide.png`/模式 3 標記、是否省略 Zone 3；**不讓使用者讀原始 JSON**） | **⏸️ 版面與配圖對齊關卡**：確認後鎖入 `02c_slide_spec_lock.json`（`layout` 區） |
 | **Step 4B** | **確定性渲染與保真比對** | 呼叫 `render_deck_from_spec()` 嚴格唯讀讀取 `02c_slide_spec_lock.json` 產出 `.pptx`，並自動執行 `validate_layout_sequence()` 與 `check_copy_fidelity()` | 程式碼級鎖死唯讀 `copy` 區，核驗文字與百分比／金額／年份等關鍵數值 100% 原樣保真 |
 | **Step 5** | **方案 C 三階內部品管與單頁重繪**（[`03_qa.md`](./03_qa.md)） | 執行 AI 內部三階品管；發現單頁瑕疵時以 `slide_indices=[k]` 局部重繪覆檢，全數通過後 `--cleanup` 清理暫存再交付 | 遇孤兒字或溢出**先調幾何、絕不先縮字**；唯幾何無解須微調文案時始問使用者 |
 
 - **`02c_slide_spec_lock.json` 標準四區 Schema 契約**（存於 `reading_sessions/<專案>/02c_slide_spec_lock.json`）：
-  1. `deck_meta`：專案標題、觀看情境、DISCAS `distance_m`/`screen_height_m`/`min_font_pt`、模式 1/2/3（及模式 3 `tier`＋DNA）、筆風檔 ID；
+  1. `deck_meta`：專案標題、觀看情境、DISCAS `distance_m`/`screen_height_m`/`min_font_pt`、視覺風格光譜（`standard_rigorous`／`editorial_narrative`／`bespoke_metaphor`，及主題創意版 `L1/L2/L3`＋DNA）、筆風檔 ID；
   2. `design_tokens`：全檔統一之 `target_body_pt`、`doc_theme_id` / `theme_overrides` 與 `resolve_typography_scale()` 計算結果；
   3. `slides[i].copy`（**Step 3 凍結唯讀區**）：`chapter_pill`、`headline`、`subtitle`、`items`（Lead/Body 結構化段落）、`zone3_takeaway`（選配）、`speaker_notes`、`key_numbers`（供保真校驗）；
   4. `slides[i].layout`（**Step 4A 鎖定幾何區**）：`family_id`（`F1-A`～`F5-C`）、`variant`（如 `minimal_column` / `staggered_timeline` / `header_only` / `quote_manifesto`）、`spotlight_idx`、`include_zone3`、`visual_asset`（含 `*_slide.png` 或模式 3 `Tier 2/3` 路徑）。
@@ -115,7 +115,7 @@ $$\text{min\_font\_pt} = \max\left(12.0,\ \text{round}\left(3.18 \times \frac{D}
 3. **嚴禁跨區重複文案與殘留草稿字元**：同一句結論不可同時出現在 Zone 1 大標、圖表內標題與 Zone 3 橫幅；完稿畫面絕不可殘留未替換之 `TBD` / `TODO` 或未轉譯之 Markdown 星號 `**`。
 
 - *(註：簡報主色系與視覺引導預設屬設計與排版層，不與 `02_color_registry.json` 綁定；僅當簡報元素明確代表與統計圖表共用之特定資料實體（如「台北」KPI 摘要卡或圖例色標），且該版型支援強調色覆寫時，始透過 `get_active_registry().hex_for(name)` 精準對齊。)*
-- *(註：若開啟 **模式 3 `bespoke_metaphor`**，請依 [`01_plan.md`](./01_plan.md) 拍板之 `Tier 1 / 2 / 3` 與 Topic Art Direction DNA 卡，按需參閱 [`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md) 執行主題幾何原語、無字概念主視覺或 1～2 頁 HTML+SVG `300 DPI` 透明底層，嚴守 `1` 核心母題與 `20/80` 克制比。)*
+- *(註：若開啟 **主題創意版（原模式 3 `bespoke_metaphor`）**，請依 [`01_plan.md`](./01_plan.md) 拍板之 `L1 / L2 / L3`（`Tier 1 / 2 / 3`）與 Topic Art Direction DNA 卡，按需參閱 [`../../shared/creative_armory/INDEX.md`](../../shared/creative_armory/INDEX.md) 執行主題幾何原語、無字概念主視覺或 1～2 頁 HTML+SVG `300 DPI` 透明底層，嚴守 `1` 核心母題與 `20/80` 克制比。)*
 
 ---
 

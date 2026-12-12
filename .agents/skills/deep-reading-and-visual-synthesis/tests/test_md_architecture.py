@@ -17,6 +17,7 @@ Verifies:
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -63,6 +64,7 @@ STALE_TOKENS = [
 
 SIZE_REDLINES = {
     "SKILL.md": 8 * 1024,
+    "phase1_reading/phase1_socratic_reading_guide.md": 8 * 1024,
     "shared/router.md": 8 * 1024,
     "shared/blueprint_template.md": 6 * 1024,
     "shared/style_and_color_core.md": 8 * 1024,
@@ -98,6 +100,13 @@ def test_1_structural_completeness() -> None:
     required_paths = [
         "SKILL.md",
         "THEORY_ARCHIVE.md",
+        # Phase 1 + optional 0-read modules
+        "phase1_reading/phase1_socratic_reading_guide.md",
+        "phase1_reading/mode1_article_socratic_protocol.md",
+        "phase1_reading/mode2_dataset_codebook_protocol.md",
+        "phase1_reading/modules/citation_vault_protocol.md",
+        "phase1_reading/modules/auto_research_protocol.md",
+        "phase1_reading/modules/codebook_prep_protocol.md",
         # Thin trunk shared/
         "shared/router.md",
         "shared/blueprint_template.md",
@@ -386,6 +395,76 @@ def test_6_skeleton_and_anti_skip_gate_consistency() -> None:
         assert token in readme_text, f"README.md missing consistent rule token: {token}"
 
 
+def test_7_menu_schema_and_visual_spectrum_consistency() -> None:
+    """Verify Schema 15.0 menu fields, Chinese visual spectrum boundaries, [003]/[004] wiring, and legacy cleanup."""
+    tpl_path = SKILL_ROOT / "config" / "user_preferences.template.json"
+    tpl = json.loads(tpl_path.read_text(encoding="utf-8"))
+    assert tpl["schema_version"] == "15.0", f"Expected schema_version 15.0, got {tpl.get('schema_version')}"
+
+    dim4 = tpl["confirmation_gate"]["dimensions"]["4_chart_mode_and_story_structure"]
+    assert "default_visual_spectrum" in dim4, "template missing default_visual_spectrum"
+    assert dim4.get("supported_visual_spectrum") == [
+        "standard_rigorous",
+        "editorial_narrative",
+        "bespoke_metaphor",
+    ], f"Unexpected supported_visual_spectrum: {dim4.get('supported_visual_spectrum')}"
+    assert "supported_chart_modes" not in dim4, "template must remove legacy supported_chart_modes"
+
+    slate_theme = tpl["color_sets"]["document_themes"]["modern_academic_slate"]
+    assert str(slate_theme.get("one_line_summary") or "").strip(), "modern_academic_slate missing one_line_summary"
+    assert str(slate_theme.get("generation_impact") or "").strip(), "modern_academic_slate missing generation_impact"
+
+    for req_key in ("one_line_summary", "generation_impact"):
+        assert req_key in tpl["color_sets"]["palette_entry_required_fields"], (
+            f"palette_entry_required_fields missing {req_key}"
+        )
+        assert req_key in tpl["writing_styles"]["style_entry_required_fields"], (
+            f"style_entry_required_fields missing {req_key}"
+        )
+
+    style_core = (SKILL_ROOT / "shared" / "style_and_color_core.md").read_text(encoding="utf-8")
+    ed_spec = (SKILL_ROOT / "shared" / "editorial_narrative_spec.md").read_text(encoding="utf-8")
+    for doc_name, txt in (("shared/style_and_color_core.md", style_core), ("shared/editorial_narrative_spec.md", ed_spec)):
+        for label in ("純淨標準版", "重點標註版", "主題創意版"):
+            assert label in txt, f"{doc_name} missing unified Chinese visual spectrum label: {label}"
+    assert "沒有文字輔助" in ed_spec and "海報" in ed_spec, (
+        "shared/editorial_narrative_spec.md must reposition 重點標註版 for poster-style no-prose contexts"
+    )
+
+    fmt_b_plan = (SKILL_ROOT / "formats" / "format_b_document" / "01_plan.md").read_text(encoding="utf-8")
+    for tok in ("正文數字精度", "直覺約數", "精確實數"):
+        assert tok in fmt_b_plan, f"formats/format_b_document/01_plan.md missing precision option: {tok}"
+
+    fam1 = (SKILL_ROOT / "formats" / "format_d_charts" / "families" / "family1_ranking_and_deviation.md").read_text(encoding="utf-8")
+    assert "plot_diverging_bar" in fam1, "family1_ranking_and_deviation.md must document plot_diverging_bar"
+    fmt_d_qa = (SKILL_ROOT / "formats" / "format_d_charts" / "03_qa.md").read_text(encoding="utf-8")
+    assert "check_diverging_bar_balance" in fmt_d_qa, "formats/format_d_charts/03_qa.md must wire check_diverging_bar_balance"
+
+    legacy_tokens = (
+        "editorial_storytelling",
+        "pure_dataviz",
+        "hybrid_custom",
+        "supported_chart_modes",
+        "preferred_chart_mode",
+    )
+    check_targets = [
+        tpl_path,
+        SKILL_ROOT / "config" / "styles" / "_style_schema_template.md",
+        SKILL_ROOT / "THEORY_ARCHIVE.md",
+    ]
+    for folder in ("setup", "phase1_reading", "formats"):
+        check_targets.extend(sorted((SKILL_ROOT / folder).rglob("*.md")))
+
+    legacy_hits: list[str] = []
+    for path in check_targets:
+        text = path.read_text(encoding="utf-8")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            for tok in legacy_tokens:
+                if tok in line:
+                    legacy_hits.append(f"{path.relative_to(REPO_ROOT)}:L{line_no} contains legacy token '{tok}'")
+    assert not legacy_hits, "Leftover legacy chart-mode tokens found:\n  " + "\n  ".join(legacy_hits)
+
+
 def main() -> int:
     tests = [
         test_1_structural_completeness,
@@ -394,6 +473,7 @@ def main() -> int:
         test_4_trunk_size_redlines,
         test_5_architectural_invariants,
         test_6_skeleton_and_anti_skip_gate_consistency,
+        test_7_menu_schema_and_visual_spectrum_consistency,
     ]
     passed = 0
     for fn in tests:

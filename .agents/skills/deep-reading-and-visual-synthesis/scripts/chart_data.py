@@ -438,3 +438,207 @@ def load_and_split_csv(
         "numeric_stats": col_stats,
     }
     return df_raw, df_detail, df_other, df_subtotal, stats_report
+
+
+def inspect_csv_for_codebook(
+    csv_path: str,
+    sample_rows: int = 3,
+    max_unique_preview: int = 8,
+) -> Dict[str, object]:
+    """
+    Zero-Token CSV technical inspection helper for Data Codebook authoring and
+    low-token external prompt packages (strictly read-only on `csv_path`):
+    - Probes UTF-8 BOM (`\\xef\\xbb\\xbf`) and strict decoding across utf-8-sig/utf-8/cp950/big5.
+    - Reports exact CSV row/column counts (via csv.reader, NOT naive line counts), irregular rows,
+      and multiline cells.
+    - Inspects raw vs. cleaned column headers (BOM/whitespace/zero-width chars) and name collisions.
+    - Preserves string values to detect leading-zero codes, legal NA tokens, observed numeric Min/Max,
+      inferred read types, and candidate subtotal / other row labels.
+    """
+    import csv as _csv
+    from pathlib import Path
+
+    p = Path(csv_path).resolve()
+    if not p.is_file():
+        raise FileNotFoundError(f"CSV file not found: {p}")
+
+    raw_bytes = p.read_bytes()
+    has_utf8_bom = raw_bytes.startswith(b"\xef\xbb\xbf")
+
+    encodings = ("utf-8-sig", "utf-8", "cp950", "big5")
+    candidate_encodings: List[str] = []
+    decoded_by_enc: Dict[str, List[List[str]]] = {}
+    for enc in encodings:
+        try:
+            text = raw_bytes.decode(enc)
+            candidate_encodings.append(enc)
+            if enc not in decoded_by_enc:
+                decoded_by_enc[enc] = list(_csv.reader(text.splitlines(keepends=True)))
+        except UnicodeDecodeError:
+            continue
+
+    if not candidate_encodings:
+        raise ValueError(f"Failed to decode CSV '{p.name}' with candidate encodings {encodings}.")
+
+    if has_utf8_bom and "utf-8-sig" in candidate_encodings:
+        recommended_encoding = "utf-8-sig"
+    else:
+        recommended_encoding = candidate_encodings[0]
+
+    rows_all = decoded_by_enc[recommended_encoding]
+    if not rows_all:
+        raise ValueError(f"CSV file '{p.name}' is empty.")
+
+    raw_headers = [str(c) for c in rows_all[0]]
+    data_rows = rows_all[1:]
+    col_count = len(raw_headers)
+    row_count = len(data_rows)
+
+    cleaned_headers: List[str] = []
+    header_issues: List[str] = []
+    for idx, h in enumerate(raw_headers):
+        cleaned = h.replace("\ufeff", "").replace("\u200b", "").strip()
+        cleaned_headers.append(cleaned)
+        if "\ufeff" in h:
+            header_issues.append(f"欄 {idx + 1} ({cleaned or '<空>'}) 含 UTF-8 BOM (\\ufeff)")
+        if "\u200b" in h:
+            header_issues.append(f"欄 {idx + 1} ({cleaned or '<空>'}) 含零寬字元 (\\u200b)")
+        if h.replace("\ufeff", "").replace("\u200b", "") != cleaned:
+            header_issues.append(f"欄 {idx + 1} ({cleaned or '<空>'}) 含首尾空白")
+
+    seen_counts: Dict[str, int] = {}
+    for ch in cleaned_headers:
+        seen_counts[ch] = seen_counts.get(ch, 0) + 1
+    header_collisions = [k for k, cnt in seen_counts.items() if cnt > 1]
+
+    irregular_rows: List[int] = []
+    has_multiline_cells = False
+    for r_idx, r in enumerate(data_rows, start=2):
+        if len(r) != col_count:
+            irregular_rows.append(r_idx)
+        if any(("\n" in cell or "\r" in cell) for cell in r):
+            has_multiline_cells = True
+
+    na_vocab = set(KNOWN_NA_STRINGS)
+    sub_exact = {k.lower() for k in DEFAULT_SUBTOTAL_KEYWORDS}
+    sub_suffixes = ("總計", "合計", "小計", "總合", "subtotal", "total")
+    oth_exact = {"其他", "其它", "未分類", "其他項", "其他類", "其他項目", "other", "others", "unclassified"}
+
+    col_profiles: List[Dict[str, object]] = []
+    subtotal_hits: Dict[str, int] = {}
+    other_hits: Dict[str, int] = {}
+
+    for col_idx, col_name in enumerate(cleaned_headers):
+        non_empty = 0
+        na_count = 0
+        observed_na: List[str] = []
+        leading_zero_samples: List[str] = []
+        numeric_vals: List[float] = []
+        non_numeric_non_na = 0
+        freq: Dict[str, int] = {}
+
+        for r in data_rows:
+            raw_cell = r[col_idx] if col_idx < len(r) else ""
+            s = str(raw_cell).replace("\ufeff", "").replace("\u200b", "").strip()
+            if s == "" or s.lower() in na_vocab or s in na_vocab:
+                na_count += 1
+                tok_disp = "<空字串>" if s == "" else s
+                if tok_disp not in observed_na and len(observed_na) < 6:
+                    observed_na.append(tok_disp)
+                continue
+
+            non_empty += 1
+            freq[s] = freq.get(s, 0) + 1
+
+            if len(s) >= 2 and s.startswith("0") and s.isdigit():
+                if s not in leading_zero_samples and len(leading_zero_samples) < 4:
+                    leading_zero_samples.append(s)
+
+            parsed = _parse_numeric_or_na(s)
+            if parsed is not None:
+                numeric_vals.append(parsed)
+            else:
+                non_numeric_non_na += 1
+                sl = s.lower()
+                if sl in sub_exact or s in sub_exact or any(s.endswith(sfx) or sl.endswith(sfx) for sfx in sub_suffixes):
+                    subtotal_hits[s] = subtotal_hits.get(s, 0) + 1
+                elif sl in oth_exact or s in oth_exact:
+                    other_hits[s] = other_hits.get(s, 0) + 1
+
+        if numeric_vals and non_numeric_non_na == 0 and not leading_zero_samples:
+            inferred_type = "numeric"
+        elif numeric_vals and non_numeric_non_na > 0:
+            inferred_type = "mixed_numeric_text"
+        elif leading_zero_samples:
+            inferred_type = "code_string_leading_zero"
+        else:
+            inferred_type = "string"
+
+        sorted_top = sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))[: max(1, int(max_unique_preview))]
+        col_profiles.append({
+            "column": col_name,
+            "raw_header": raw_headers[col_idx],
+            "non_empty_count": non_empty,
+            "empty_or_na_count": na_count,
+            "observed_na_tokens": observed_na,
+            "leading_zero_code_like": bool(leading_zero_samples),
+            "leading_zero_samples": leading_zero_samples,
+            "numeric_parseable_count": len(numeric_vals),
+            "non_numeric_non_na_count": non_numeric_non_na,
+            "inferred_read_type": inferred_type,
+            "observed_min": min(numeric_vals) if numeric_vals else None,
+            "observed_max": max(numeric_vals) if numeric_vals else None,
+            "unique_count": len(freq),
+            "top_values_preview": [k for k, _ in sorted_top],
+        })
+
+    sample_records: List[Dict[str, str]] = []
+    for r in data_rows[: max(0, int(sample_rows))]:
+        rec = {
+            cleaned_headers[i]: str(r[i] if i < len(r) else "").replace("\ufeff", "").replace("\u200b", "").strip()
+            for i in range(col_count)
+        }
+        sample_records.append(rec)
+
+    bom_note = "有 UTF-8 BOM（建議 `utf-8-sig` 讀取並清理欄名）" if has_utf8_bom else "未偵測到 UTF-8 BOM"
+    col_brief = "、".join(
+        f"{cp['column']}({cp['inferred_read_type']}, NA={cp['empty_or_na_count']})"
+        for cp in col_profiles[:8]
+    )
+    if len(col_profiles) > 8:
+        col_brief += f"…共 {len(col_profiles)} 欄"
+
+    sub_str = ", ".join(f"{k}({v})" for k, v in sorted(subtotal_hits.items())) or "未偵測到常見合計關鍵字"
+    oth_str = ", ".join(f"{k}({v})" for k, v in sorted(other_hits.items())) or "未偵測到常見其他列"
+
+    summary_lines = [
+        f"- **檔案**：`{p.name}`（{row_count} 列 × {col_count} 欄）｜**編碼**：推薦 `{recommended_encoding}`（候選：{', '.join(candidate_encodings)}）；{bom_note}",
+        f"- **欄位掃描**：{col_brief}" + (f"｜⚠️ 欄名異常：{'; '.join(header_issues)}" if header_issues else ""),
+        f"- **候選彙整/其他列**：合計關鍵字 `{sub_str}`｜其他列 `{oth_str}`",
+    ]
+    if header_collisions:
+        summary_lines.append(f"- **⚠️ 欄名撞名警告**：{header_collisions}")
+    if irregular_rows:
+        summary_lines.append(f"- **⚠️ 不等長列號**：{irregular_rows[:10]}")
+
+    return {
+        "file_name": p.name,
+        "file_path": str(p),
+        "file_size_bytes": len(raw_bytes),
+        "has_utf8_bom": has_utf8_bom,
+        "candidate_encodings": candidate_encodings,
+        "recommended_encoding": recommended_encoding,
+        "row_count": row_count,
+        "col_count": col_count,
+        "raw_headers": raw_headers,
+        "cleaned_headers": cleaned_headers,
+        "header_issues": header_issues,
+        "header_collisions": header_collisions,
+        "irregular_rows": irregular_rows,
+        "has_multiline_cells": has_multiline_cells,
+        "column_profiles": col_profiles,
+        "candidate_subtotal_labels": subtotal_hits,
+        "candidate_other_labels": other_hits,
+        "sample_rows": sample_records,
+        "summary_markdown": "\n".join(summary_lines),
+    }
