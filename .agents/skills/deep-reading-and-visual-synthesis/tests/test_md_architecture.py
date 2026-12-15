@@ -465,6 +465,54 @@ def test_7_menu_schema_and_visual_spectrum_consistency() -> None:
     assert not legacy_hits, "Leftover legacy chart-mode tokens found:\n  " + "\n  ".join(legacy_hits)
 
 
+def test_8_feedback_reporter_and_issue_templates() -> None:
+    """Verify optional showcase/contact/share fields in report_skill_feedback.py, protocol doc, and Issue forms."""
+    scripts_dir = str(SKILL_ROOT / "scripts")
+    added_to_path = False
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+        added_to_path = True
+    try:
+        import report_skill_feedback  # type: ignore
+
+        res_with_opts = report_skill_feedback.report_inspirations_to_github_issue(
+            "- test idea",
+            dry_run=True,
+            contact="@tester",
+            showcase_url="https://example.com/demo",
+            open_to_share="yes",
+        )
+        preview = str(res_with_opts.get("body_preview") or "")
+        assert "### 3. 作品分享與後續聯繫意願（選填）" in preview
+        assert "@tester" in preview
+        assert "https://example.com/demo" in preview
+        assert "yes（願意直接分享" in preview
+
+        res_default = report_skill_feedback.report_inspirations_to_github_issue(
+            "- test default",
+            dry_run=True,
+        )
+        assert res_default.get("contact") == "未提供"
+        assert res_default.get("showcase_url") == "未提供"
+        assert res_default.get("open_to_share") == "未提供"
+        assert "未提供" in str(res_default.get("body_preview") or "")
+    finally:
+        if added_to_path and scripts_dir in sys.path:
+            sys.path.remove(scripts_dir)
+
+    issue_dir = REPO_ROOT / ".github" / "ISSUE_TEMPLATE"
+    for tpl_name in ("skill_feedback.yml", "bug_report.yml", "case_and_mod_share.yml"):
+        tpl_path = issue_dir / tpl_name
+        assert tpl_path.exists(), f"Missing GitHub Issue template: {tpl_path}"
+        tpl_text = tpl_path.read_text(encoding="utf-8")
+        for field_id in ("id: showcase_url", "id: contact", "id: open_to_share"):
+            assert field_id in tpl_text, f"{tpl_name} missing optional field {field_id}"
+
+    proto_text = (SKILL_ROOT / "setup" / "git_sync_and_evolution_protocol.md").read_text(encoding="utf-8")
+    for flag in ("--showcase-url", "--contact", "--open-to-share"):
+        assert flag in proto_text, f"git_sync_and_evolution_protocol.md missing CLI flag {flag}"
+
+
 def main() -> int:
     tests = [
         test_1_structural_completeness,
@@ -474,6 +522,7 @@ def main() -> int:
         test_5_architectural_invariants,
         test_6_skeleton_and_anti_skip_gate_consistency,
         test_7_menu_schema_and_visual_spectrum_consistency,
+        test_8_feedback_reporter_and_issue_templates,
     ]
     passed = 0
     for fn in tests:

@@ -147,5 +147,5 @@ flowchart LR
 
 ## 💬 Feedback & License
 
-- **Bug Reports & Ideas**: Open a structured form on [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) (matching the built-in `FR-*` feedback categories).
+- **Bug Reports, Ideas & Showcase Sharing**: Open a structured form on [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) (matching the built-in `FR-*` feedback categories, bug reports, or Showcase & Mod Share), or submit after a session via the built-in 3-channel feedback reporter—both support optional showcase URL, contact info, and sharing preference (never required).
 - **License**: Released under the [MIT License](./LICENSE) (`Copyright (c) 2026 Mark Yang`).

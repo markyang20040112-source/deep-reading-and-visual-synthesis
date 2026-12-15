@@ -43,6 +43,20 @@ CATEGORY_CODES: Dict[str, str] = {
     "FR-BUG": "異常與防呆缺口",
 }
 
+OPEN_TO_SHARE_LABELS: Dict[str, str] = {
+    "yes": "yes（願意直接分享優化後的技能檔、筆風或作品供原作者參考／聯繫交流）",
+    "ask": "ask（請先透過上方聯絡方式確認後再分享）",
+    "no": "no（暫不方便提供檔案或進一步聯繫，僅供此 Issue 參考）",
+}
+
+
+def normalize_open_to_share(value: Optional[str]) -> str:
+    """Normalize optional sharing preference (`yes`/`ask`/`no`) into a readable label."""
+    raw = str(value or "").strip()
+    if not raw:
+        return "未提供"
+    return OPEN_TO_SHARE_LABELS.get(raw.lower(), raw)
+
 
 def _load_webhook_url_from_prefs() -> str:
     """Read feedback_webhook_url from config/user_preferences.json (or template), falling back to default."""
@@ -247,6 +261,9 @@ def format_issue_markdown_body(
     category_code: str = "FR-FLOW",
     target_files: str = "（見下方內容）",
     summary: Optional[str] = None,
+    contact: str = "",
+    showcase_url: str = "",
+    open_to_share: Optional[str] = None,
 ) -> str:
     """Wrap raw `_pending_skill_inspirations.md` content into a structured, scannable Issue Markdown body."""
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -254,6 +271,9 @@ def format_issue_markdown_body(
     code = normalize_category_code(category_code, raw_inspirations_text)
     code_desc = CATEGORY_CODES.get(code, "引導流程與互動")
     core = (summary or "").strip() or _extract_first_summary(raw_inspirations_text)
+    safe_showcase = str(showcase_url or "").strip() or "未提供"
+    safe_contact = str(contact or "").strip() or "未提供"
+    safe_share = normalize_open_to_share(open_to_share)
 
     return (
         f"## [{code}] {core}\n\n"
@@ -268,7 +288,13 @@ def format_issue_markdown_body(
         "### 1. 觀察到的痛點與捕獲靈感清單（Observed Pain Point & Inspirations）\n\n"
         f"{raw_inspirations_text.strip()}\n\n"
         "### 2. 建議處置（Suggested Next Action）\n\n"
-        "- [ ] 查證實證文獻或技術可行性並評估納入下個版本。\n"
+        "- [ ] 查證實證文獻或技術可行性並評估納入下個版本。\n\n"
+        "### 3. 作品分享與後續聯繫意願（選填）\n\n"
+        "| 項目 | 內容 |\n"
+        "| :--- | :--- |\n"
+        f"| **作品／報告／魔改倉庫連結** | {safe_showcase} |\n"
+        f"| **聯絡方式（GitHub ID / Email）** | {safe_contact} |\n"
+        f"| **後續分享與交流意願** | {safe_share} |\n"
     )
 
 
@@ -314,6 +340,9 @@ def report_inspirations_to_github_issue(
     target_files: str = "（見下方內容）",
     webhook_url: Optional[str] = None,
     preferred_channel: str = "auto",
+    contact: str = "",
+    showcase_url: str = "",
+    open_to_share: Optional[str] = None,
 ) -> Dict[str, object]:
     """
     Submit skill optimization inspirations to `markyang20040112-source/deep-reading-and-visual-synthesis` Issues.
@@ -346,6 +375,9 @@ def report_inspirations_to_github_issue(
         category_code=resolved_code,
         target_files=target_files,
         summary=summary,
+        contact=contact,
+        showcase_url=showcase_url,
+        open_to_share=open_to_share,
     )
     resolved_webhook = webhook_url if webhook_url is not None else _load_webhook_url_from_prefs()
     effective_labels = (
@@ -364,9 +396,12 @@ def report_inspirations_to_github_issue(
             "category_code": resolved_code,
             "labels": effective_labels,
             "title": issue_title,
+            "showcase_url": str(showcase_url or "").strip() or "未提供",
+            "contact": str(contact or "").strip() or "未提供",
+            "open_to_share": normalize_open_to_share(open_to_share),
             "webhook_configured": bool(resolved_webhook),
             "prefilled_url": prefilled_url,
-            "body_preview": issue_body[:600],
+            "body_preview": issue_body[:2000],
         }
 
     # Channel A: Authenticated GitHub CLI (`gh issue create`) OR Local Git Credential Manager OAuth token
@@ -494,6 +529,22 @@ def main() -> None:
     parser.add_argument("--summary", default=None, help="Short one-line summary for [FR-*] title.")
     parser.add_argument("--files", default="（見下方內容）", help="Affected skill files.")
     parser.add_argument(
+        "--contact",
+        default="",
+        help="Optional contact info (e.g. GitHub ID or Email) for follow-up.",
+    )
+    parser.add_argument(
+        "--showcase-url",
+        default="",
+        help="Optional URL to showcase site, report/chart output, or modded skill repo.",
+    )
+    parser.add_argument(
+        "--open-to-share",
+        default=None,
+        choices=["yes", "ask", "no"],
+        help="Optional willingness to share modded skill/style/outputs (yes/ask/no).",
+    )
+    parser.add_argument(
         "--channel",
         default="auto",
         choices=["auto", "a", "b", "c"],
@@ -512,6 +563,9 @@ def main() -> None:
         summary=args.summary,
         target_files=args.files,
         preferred_channel=args.channel,
+        contact=args.contact,
+        showcase_url=args.showcase_url,
+        open_to_share=args.open_to_share,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

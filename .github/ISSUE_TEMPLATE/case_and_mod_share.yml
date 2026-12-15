@@ -1,0 +1,55 @@
+name: "🌱 實戰閱讀案例與魔改分享 (Showcase & Mod Share)"
+description: 分享你用這套技能產出的閱讀報告、圖表、簡報、互動儀表板，或自訂筆風與技能魔改經驗
+title: "[SHOWCASE] "
+labels: ["showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        歡迎展示你使用 `deep-reading-and-visual-synthesis` 製作的實戰作品、自訂筆風／色票，或是工作流魔改經驗！
+        你可以直接在下方文字框貼上截圖與心得，也可自由選填展示連結與聯絡方式，方便社群與原作者交流請教。
+  - type: dropdown
+    id: share_type
+    attributes:
+      label: 分享類型
+      options:
+        - "格式 A：知識圖譜 / 架構圖作品"
+        - "格式 B：A4 PDF 報告 / Medium 每週一圖專欄"
+        - "格式 C：16:9 簡報 (.pptx)"
+        - "格式 D：量化統計與分布圖表"
+        - "格式 E：零後端互動數據儀表板"
+        - "自訂筆風 / 色票引擎調整"
+        - "技能流程 / 腳本魔改與擴充"
+        - "綜合實戰案例"
+    validations:
+      required: true
+  - type: textarea
+    id: highlights
+    attributes:
+      label: 實戰案例亮點、心得或魔改說明（可直接貼上截圖）
+      description: 請分享這個案例的閱讀主題、設計巧思、使用的設計光譜／筆風，或你調整了哪些規則與腳本。
+      placeholder: "例如：我用主題創意版搭配格式 E 製作了《...》數據儀表板，並新增了自訂筆風與雙欄比較卡..."
+    validations:
+      required: true
+  - type: input
+    id: showcase_url
+    attributes:
+      label: 作品展示或魔改連結（選填）
+      description: 歡迎貼上部署網址（Netlify / Cloudflare / GitHub Pages）、Medium 文章、公開報告或你的魔改倉庫連結。
+      placeholder: "https://..."
+  - type: input
+    id: contact
+    attributes:
+      label: 聯絡方式（選填）
+      description: 若願意讓原作者回頭聯繫或向你請教實作細節，歡迎留下 GitHub ID 或 Email（不填寫也可直接送出）。
+      placeholder: "例如：@your-github-id 或 name@example.com"
+  - type: dropdown
+    id: open_to_share
+    attributes:
+      label: 後續分享與交流意願（選填）
+      description: 是否願意提供優化後的技能檔、筆風或作品成果供原作者參考？
+      options:
+        - "未提供"
+        - "yes — 願意直接分享優化後的技能檔、筆風或作品供原作者參考／聯繫交流"
+        - "ask — 請先透過上方聯絡方式確認後再分享"
+        - "no — 暫不方便提供檔案或進一步聯繫，僅供此 Issue 參考"

@@ -32,3 +32,25 @@ body:
     attributes:
       label: 具體建議做法（選填）
       placeholder: "如果有期望的版型、互動方式或參考範例，歡迎貼在這裡。"
+  - type: input
+    id: showcase_url
+    attributes:
+      label: 作品展示或魔改連結（選填）
+      description: 歡迎附上使用本技能產出的網站、報告／圖表成果連結，或你的魔改技能倉庫網址。
+      placeholder: "https://..."
+  - type: input
+    id: contact
+    attributes:
+      label: 聯絡方式（選填）
+      description: 若願意讓原作者回頭向你請教細節或交流，歡迎留下 GitHub ID 或 Email（不填寫也可直接送出）。
+      placeholder: "例如：@your-github-id 或 name@example.com"
+  - type: dropdown
+    id: open_to_share
+    attributes:
+      label: 後續分享與交流意願（選填）
+      description: 是否願意提供優化後的技能檔、筆風或作品成果供原作者參考？
+      options:
+        - "未提供"
+        - "yes — 願意直接分享優化後的技能檔、筆風或作品供原作者參考／聯繫交流"
+        - "ask — 請先透過上方聯絡方式確認後再分享"
+        - "no — 暫不方便提供檔案或進一步聯繫，僅供此 Issue 參考"

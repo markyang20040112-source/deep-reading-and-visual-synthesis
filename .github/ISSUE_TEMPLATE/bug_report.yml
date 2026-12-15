@@ -40,3 +40,25 @@ body:
     attributes:
       label: 執行環境（選填）
       placeholder: "例如：Windows 11 / Python 3.11 / Antigravity"
+  - type: input
+    id: showcase_url
+    attributes:
+      label: 作品展示或魔改連結（選填）
+      description: 若方便提供觸發異常的公開頁面、報告成果或魔改分支連結，可協助快速定位問題。
+      placeholder: "https://..."
+  - type: input
+    id: contact
+    attributes:
+      label: 聯絡方式（選填）
+      description: 若願意讓原作者聯繫確認復現細節或測試修正版，歡迎留下 GitHub ID 或 Email。
+      placeholder: "例如：@your-github-id 或 name@example.com"
+  - type: dropdown
+    id: open_to_share
+    attributes:
+      label: 後續分享與交流意願（選填）
+      description: 若問題涉及自訂筆風、腳本修改或測試樣本，是否願意提供給原作者協助除錯參考？
+      options:
+        - "未提供"
+        - "yes — 願意直接分享優化後的技能檔、筆風或作品供原作者參考／聯繫交流"
+        - "ask — 請先透過上方聯絡方式確認後再分享"
+        - "no — 暫不方便提供檔案或進一步聯繫，僅供此 Issue 參考"

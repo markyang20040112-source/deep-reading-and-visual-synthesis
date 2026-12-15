@@ -86,7 +86,7 @@
    - 若新使用者**沒有 Git / GitHub 帳號**，或不需要將閱讀紀錄推送到遠端，直接設為 **`"none"`**（僅保存在本機 `reading_sessions/`），並以本機系統帳號（`bound_local_user`）或自訂暱稱作為個人設定識別碼，確保下次開啟免重複初始化。
    - 若新使用者有自己的個人 Git 倉庫，可設為 `"auto_push_main"` 並協助將 `git remote set-url origin` 指向其個人倉庫。
 2. **跨使用者靈感自動回報（`upstream_feedback_repo` & `feedback_webhook_url`）**：
-   - 保持指向原作者公開倉庫 `"markyang20040112-source/deep-reading-and-visual-synthesis"` 與匿名 Apps Script Webhook，當使用者在日常使用中累積技能優化靈感時，**即使沒有 GitHub 帳號**，亦可於 Step E1 透過 `scripts/report_skill_feedback.py` 一鍵背景自動回報（自動加上 `[FR-*]` 固定分類代號）協助技能演進。
+   - 保持指向原作者公開倉庫 `"markyang20040112-source/deep-reading-and-visual-synthesis"` 與匿名 Apps Script Webhook，當使用者在日常使用中累積技能優化靈感時，**即使沒有 GitHub 帳號**，亦可於 Step E1 透過 `scripts/report_skill_feedback.py` 一鍵背景自動回報（自動加上 `[FR-*]` 固定分類代號，並可在零壓力下選填作品／魔改連結、聯絡方式與後續分享意願以便原作者交流請教）協助技能演進。
 3. **Format E 部署平台（`web_deploy`）**：
    - 詢問使用者未來若生成 Format E 互動式網頁儀表板，偏好哪種線上發布方式（`netlify`／`cloudflare_pages`／`ask_every_time` 每次再問／`none` 不部署），並寫入 `web_deploy.provider`。
    - 若使用者的 AI 代理環境支援 Marketplace 外掛（如 Antigravity），詢問是否加裝對應平台外掛（Netlify `antigravity-plugins-partners/plugin/netlify`／Cloudflare `antigravity-plugins-partners/plugin/cloudflare`），由使用者自行從外掛卡片安裝，AI 不代裝；若環境不支援外掛則直接略過此題，`use_marketplace_plugin` 維持 `"auto"`，一律走官方 CLI。

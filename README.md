@@ -156,7 +156,7 @@ deep-reading-and-visual-synthesis/
 ├── README.md                                                 # [繁中主門面] 產品介紹、成果畫廊、快速上手與架構導覽
 ├── README.en.md                                              # [英文門面] 英文精簡導覽版
 ├── LICENSE                                                   # MIT 授權條款（Copyright (c) 2026 Mark Yang）
-├── .github/ISSUE_TEMPLATE/                                   # 問題回報與 6 大類別技能回饋表單
+├── .github/ISSUE_TEMPLATE/                                   # 問題回報、6 大類別技能回饋與實戰案例／魔改分享表單
 ├── assets/                                                   # 統一視覺資產（雙模式橫幅、順序徽章條、成果展示圖、封面縮圖）
 ├── 技能說明與架構圖/                                           # [白話介紹與架構圖]
 │   ├── skill_architecture_overview.png                       # 核心架構總覽圖
@@ -221,5 +221,5 @@ deep-reading-and-visual-synthesis/
 
 ## 💬 問題回饋與授權
 
-- **問題回報與建議**：歡迎直接前往 [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) 選擇對應分類表單提交，或於日常使用結束後透過技能內建的三通道回饋工具自動送出。
+- **問題回報、建議與成果分享**：歡迎直接前往 [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) 選擇對應表單（含 `💡 技能優化建議`、`🐛 異常回報` 與 `🌱 實戰閱讀案例與魔改分享`）提交，或於日常使用結束後透過技能內建的三通道回饋工具自動送出（皆支援選填作品／魔改連結、聯絡方式與後續分享意願，不強迫填寫）。
 - **授權條款**：本專案採 [MIT License](./LICENSE) 釋出（`Copyright (c) 2026 Mark Yang`）。

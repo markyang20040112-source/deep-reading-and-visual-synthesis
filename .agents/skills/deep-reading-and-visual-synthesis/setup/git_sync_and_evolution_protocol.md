@@ -58,6 +58,14 @@
 2. **最終成果驗收後之三步進化閉環（Step E1 ～ Step E3）**：
    - **Step E1（提議本機升級 ＋ 一鍵回報原作者 GitHub Issues）**：
      列出暫存靈感，詢問使用者：(1) 是否同意檢索文獻評估升級本機技能庫？(2) 是否呼叫 [`../scripts/report_skill_feedback.py`](../scripts/report_skill_feedback.py) 以固定代號格式（`[FR-FLOW]` / `[FR-VIS]` / `[FR-STYLE]` / `[FR-CODE]` / `[FR-DOC]` / `[FR-BUG]`）回報至原作者公開倉庫（**`https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues`**）？（支援通道 A `gh issue create`、通道 B Google Apps Script Webhook、通道 C 預填網址）。
+     - **【呼叫前友善詢問三項選填資訊（不強迫填寫）】**：在正式執行 `report_skill_feedback.py` 前，AI 必須先以友善、零壓力的方式詢問使用者是否願意一併提供以下 **3 項選填資訊**（若使用者選擇略過，直接不帶對應參數送出，內文將自動標示為 `未提供`）：
+       1. **作品展示或魔改連結（`--showcase-url`）**：成果網站、報告／圖表連結或自訂魔改技能倉庫網址。
+       2. **聯絡方式（`--contact`）**：如 GitHub ID（`@username`）或 Email，方便原作者日後回頭聯繫或請教細節。
+       3. **後續分享與交流意願（`--open-to-share`）**：`yes`（願意分享優化後技能檔、筆風或作品）／`ask`（請先聯繫確認後再分享）／`no`（暫不方便提供檔案或聯繫）。
+     - **標準 CLI 呼叫範例**（選填參數可依使用者回覆自由省略）：
+       ```bash
+       python .agents/skills/deep-reading-and-visual-synthesis/scripts/report_skill_feedback.py reading_sessions/_pending_skill_inspirations.md --category FR-VIS --summary "精煉一句話摘要" --files "formats/format_d_charts/02_build_core.md" --showcase-url "https://example.com/showcase" --contact "@github-id" --open-to-share yes
+       ```
    - **Step E2（查證文獻與修改方案確認）**：檢索實證研究或工程標準，回報「(1) 實證依據、(2) 預計修改檔案與具體條文」待使用者拍板。
    - **Step E3（無損寫入 ＋ 跨檔連動同步 ＋ 模式 3 成功創意案例回饋入庫閉環）**：將理論補入 [`../THEORY_ARCHIVE.md`](../THEORY_ARCHIVE.md)，將精煉規則寫入對應單一職責檔。
      - **【格式 D ⇄ 格式 E ⇄ 分配圖形 ⇄ 規劃大腦強制連動條款】**：若更新涉及圖表配色、編碼鐵律或選型邏輯，必須同步更新 `formats/format_d_charts/02_build_core.md`、`formats/format_e_dashboard/02_build.md`、`formats/format_d_charts/01_plan.md`、對應之 `formats/format_d_charts/families/family*.md`、`scripts/hcl_color_engine.py` 與 `scripts/gephi_palette.js`；若涉及個人設定或筆風檔異動，須同步維持 `.agents/skills/deep-reading-and-visual-synthesis/config/` 與 `reading_sessions/_owner_private_config/` 位元組一致，並確保 `tests/run_all.py` 全數通過！
