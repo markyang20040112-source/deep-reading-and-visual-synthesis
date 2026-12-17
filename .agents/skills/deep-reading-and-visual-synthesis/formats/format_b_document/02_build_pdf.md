@@ -36,22 +36,44 @@
     2. **所有高密度論證與對比細節留在原生 HTML 散文與三線表**。
     3. **量化實證圖表（Format D 單面板 `12.0"×6.4"` / `12.8"×6.7"`）可原生直向嵌入**：以 `<figure>` 搭配完整圖說（`figcaption`）並於前後正文互文導讀（嚴禁「只貼圖不解說」，亦嚴禁寫「從這張氣泡圖／蝴蝶圖可見…」這類無意義的圖表報幕語）。
 
+### 3. A4 原生事件時間軸組件與情境選配守則（Format B Native Timelines）
+當 A4 PDF 報告需要呈現跨期歷史脈絡、制度演進或作業流程時，一律調用 [`../../scripts/timeline_renderer.py`](../../scripts/timeline_renderer.py) 生成原生 HTML+SVG 組件（Print-CSS 已自動由 `pdf_report_engine.build_report_css()` 載入並含 `print-color-adjust: exact` 與 `clreq_kaiti` 首行免縮排保護），嚴禁硬塞橫向跨頁圖譜或圖片時間軸：
+1. **主力版型 `B+`｜極性／雙陣營中心軸（`render_center_spine_timeline()`）**：
+   - **結構底線**：中心時間軸向左右長出卡片（推薦依「有利 vs. 施壓」或「主方 vs. 對手／外部」極性分邊）；當單張卡片涵蓋多位行為者或多個時間節點時，**必須使用 `segments` 換行類列點**維持徽章左側對齊。
+   - **三大情境選配層（按需開啟，不強制全開）**：
+     - **選配 ① 雙側天平面積帶（`temp: {leftPct, rightPct, label}`）**：主題具明顯順逆風或勢力消長時開啟，直接將張力溫度計融入底層漸層面積帶，**不獨立另立硬性溫度計版型**。
+     - **選配 ② 枝條語意分級（`weight="core"|"context"`）**：區分「核心轉折（粗實線＋核心徽章）」與「背景脈絡（虛線＋背景徽章）」。
+     - **選配 ③ 中軸定向因果虛線（`causal: {dir: "left"|"right"|"both", label, color}`）**：於左右並存列（clash）中軸以 `←`／`→`／`↔` 虛線與短標籤直接指明因果推進方向。
+2. **特化版型 `G`｜一頁蛇形 S 彎時間軸（`render_serpentine_timeline()`）**：
+   - **嚴格適用邊界**：僅限**單一視角／單一主體之線性演進總覽**（如單一產品／技術世代迭代、標準作業流程 SOP、人物生平、單一法規沿革，$\le 12$ 步收斂於單頁 A4）；凡涉及多方角力或對立陣營之議題，**禁止選用 `G`**，改用 `B+`。
+3. **導覽組件｜精簡橫向階段條（`render_horizontal_ribbon()`）**：
+   - 用於章節開頭呈現 3～5 步宏觀階段概覽，精煉摘要即可，勿堆砌長文。
+
 ---
 
 ## 三、 黑盒引擎 API 簽名、Playwright/Chromium A4 印刷規格與自適應分頁守則
 
 > [!IMPORTANT]
-> **【底層引擎黑盒呼叫鐵律（Black-Box API Rule）】**：[`../../scripts/pdf_report_engine.py`](../../scripts/pdf_report_engine.py)、[`../../scripts/generate_mindmap.py`](../../scripts/generate_mindmap.py)（A4 簡圖 API）與 [`../../scripts/verify_visual_outputs.py`](../../scripts/verify_visual_outputs.py) 已封裝 A4 直向印刷 CSS、現代黑體與標楷體雙模主題、**通用 `<h2>` 殘餘空間自適應分頁**、**短／長表自動分流與輕量尾端保護**及自動轉圖驗收。撰寫生成腳本時，**請直接依下方 API 簽名 `import` 呼叫，日常執行嚴禁呼叫 `view_file` / `read_file` 讀取 `scripts/*.py` 原始碼**（除非發生執行報錯需除錯）！
+> **【底層引擎黑盒呼叫鐵律（Black-Box API Rule）】**：[`../../scripts/pdf_report_engine.py`](../../scripts/pdf_report_engine.py)、[`../../scripts/timeline_renderer.py`](../../scripts/timeline_renderer.py)、[`../../scripts/generate_mindmap.py`](../../scripts/generate_mindmap.py)（A4 簡圖 API）與 [`../../scripts/verify_visual_outputs.py`](../../scripts/verify_visual_outputs.py) 已封裝 A4 直向印刷 CSS、現代黑體與標楷體雙模主題、**通用 `<h2>` 殘餘空間自適應分頁**、**短／長表自動分流與輕量尾端保護**、**`B+`/`G`/階段條原生時間軸**及自動轉圖驗收。撰寫生成腳本時，**請直接依下方 API 簽名 `import` 呼叫，日常執行嚴禁呼叫 `view_file` / `read_file` 讀取 `scripts/*.py` 原始碼**（除非發生執行報錯需除錯）！
 
 ```python
-# === scripts/pdf_report_engine.py, generate_mindmap (A4) & verify_visual_outputs.py Black-Box API ===
+# === scripts/pdf_report_engine.py, timeline_renderer.py, generate_mindmap (A4) & verify_visual_outputs.py Black-Box API ===
 from pdf_report_engine import (
     load_document_theme,         # (doc_theme_id=None) -> Dict[str, str]
-    build_report_css,            # (theme="modern_sans" | "clreq_kaiti", body_pt=10.9, doc_theme_id=None) -> str
+    build_report_css,            # (theme="modern_sans" | "clreq_kaiti", body_pt=10.9, doc_theme_id=None) -> str (auto-includes build_timeline_css)
     apply_content_adaptive_rules,# (body_html, short_table_max_rows=5) -> str (Tags table-short/table-long & light-tail callout)
     wrap_report_html,            # (title, body_html, theme="modern_sans", body_pt=10.9, extra_css="", doc_theme_id=None, adaptive_layout=True) -> str
     compile_html_to_pdf,         # (html_content_or_path, output_pdf_path, cleanup_temp_html=True, wait_ms=400) -> str
     compile_adaptive_report_pdf, # (title, body_html, output_pdf_path, theme="modern_sans", body_pt=10.9, extra_css="", doc_theme_id=None, genre=None, min_remaining_ratio=None, skip_first_h2=True, return_diagnostics=False) -> str | dict
+)
+from timeline_renderer import (
+    DEFAULT_ACTORS,              # Topic-agnostic actor palette tokens: primary/secondary/positive/negative/teal/amber/neutral
+    resolve_actor_tokens,        # (actor_key, actors_map=None) -> Dict[str, str]
+    render_actor_badge,          # (actor_key, label=None, actors_map=None) -> str
+    render_center_spine_timeline,# (items, legend_note=None, lane_headers=None, show_temp_legend=True, actors_map=None, spine_color="#1B365D", spine_dark="#0F2342") -> str [B+]
+    render_serpentine_timeline,  # (items, title="單頁 S 型演進總覽", subtitle=None, row_size=4, actors_map=None, accent_color="#1B365D") -> str [G]
+    render_horizontal_ribbon,    # (stages, actors_map=None) -> str (3-5 step stage ribbon)
+    build_timeline_css,          # (theme_tokens=None) -> str (A4 Print-CSS with print-color-adjust: exact)
 )
 from generate_mindmap import (
     setup_a4_portrait_canvas,    # (height_in=2.30, dpi=300, theme="swiss_editorial") -> (fig, ax, theme_dict) [7.44" / 189mm]

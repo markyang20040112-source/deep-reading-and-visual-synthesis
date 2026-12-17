@@ -291,6 +291,27 @@ def test_5_architectural_invariants() -> None:
             f"Format B 01_plan.md missing orthogonal genre module: {g_name}"
         )
 
+    assert (SKILL_ROOT / "scripts" / "timeline_renderer.py").is_file(), (
+        "Missing scripts/timeline_renderer.py"
+    )
+    for tok in ("B+", "一頁蛇形", "render_horizontal_ribbon"):
+        assert tok in format_b_plan, f"Format B 01_plan.md missing timeline spec token: {tok}"
+
+    format_b_pdf = (SKILL_ROOT / "formats" / "format_b_document" / "02_build_pdf.md").read_text(encoding="utf-8")
+    for tok in (
+        "render_center_spine_timeline",
+        "render_serpentine_timeline",
+        "render_horizontal_ribbon",
+        "雙側天平面積帶",
+        "禁止選用",
+    ):
+        assert tok in format_b_pdf, f"Format B 02_build_pdf.md missing timeline contract token: {tok}"
+
+    theory_text = (SKILL_ROOT / "THEORY_ARCHIVE.md").read_text(encoding="utf-8")
+    assert "**T27**" in theory_text and "timeline_renderer.py" in theory_text, (
+        "THEORY_ARCHIVE.md missing T27 Format B timeline entry"
+    )
+
 
 def test_6_skeleton_and_anti_skip_gate_consistency() -> None:
     """Verify skeleton-first incremental writing & placeholder anti-skip gates across all workflow MDs."""

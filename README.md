@@ -165,7 +165,7 @@ deep-reading-and-visual-synthesis/
 │   └── architecture_diagram_spec.md                          # 架構圖規格與重繪提示詞
 └── .agents/skills/deep-reading-and-visual-synthesis/         # 【核心技能定義區 — 採樹狀分枝與 O(1) 按需載入】
     ├── SKILL.md                                              # [總控台 <=8KB] Gate 0 身分驗證門神、五大運作鐵律、樹狀地圖與歸檔規範
-    ├── THEORY_ARCHIVE.md                                     # [文獻庫] 實證認知心理與視覺排版文獻庫 (T01~T26)
+    ├── THEORY_ARCHIVE.md                                     # [文獻庫] 實證認知心理與視覺排版文獻庫 (T01~T27)
     ├── config/                                               # [設定範本] 公開範本與 8 插槽筆風契約（私人資產受 .gitignore 隔離）
     │   ├── user_preferences.template.json
     │   ├── styles/_style_schema_template.md
@@ -211,7 +211,7 @@ deep-reading-and-visual-synthesis/
 | **2. 第二階段主幹 (Trunk)**<br>*(格式選擇＋全域三支柱)* | `shared/router.md`<br>+ `shared/style_and_color_core.md`<br>+ `shared/blueprint_template.md` | **一進 Phase 2 立即建 `02_phase2_generation_blueprint.md` 骨架**（未拍板項填 `[待使用者明示拍板]`／`[待確認分枝細節]`），呼叫 `format_user_preference_menus()` 以固定「中文名稱｜一句話定義｜具體影響」三元組菜單列出「純淨標準版／重點標註版（無文字輔助海報）／主題創意版」三段光譜、可用筆風與配色待明示拍板後覆寫 `## 0. 主幹全域錨點`，並於進入分枝時輸出轉換 2 路標。 | **「智慧直通」僅限格式選擇，絕不跳過三支柱**；嚴禁將「無異議／僅改大綱」視為默許預設；`01` 與 `02` 紀錄檔互不跨鏈附掛。 |
 | **3. 分枝規劃 (Branch Plan)**<br>*(各格式內容細節決定)* | 僅開選定格式之<br>`formats/format_*/01_plan.md` | 確認 `## 0` 無 `[待使用者明示拍板]` 後，依選定分枝規劃拓撲（A）、文體×PDF 字體×**正文數字精度（直覺約數 vs. 精確實數）**（B）、DISCAS 視距×主題創意版 `L1/L2/L3`（C）、30+ 圖表選型與內部節奏（D）、儀表板版型（E）及局部覆寫，獲明示確認後覆寫藍圖 `[待確認分枝細節]`。 | **未選中之格式分枝 100% 零讀取**；Format C 此階段嚴禁提前鎖死版型代號；**藍圖殘留任何佔位符前嚴禁開工或派 Subagent**。 |
 | **4. 隔離建構與驗收**<br>*(Build & QA — Subagent 優先)* | 僅開當前格式之<br>`02_build*.md` + `03_qa.md`<br>+ `shared/visual_cognition_core.md`<br>+ 單一筆風檔（＋按需專檔） | **優先採分格式 Subagent 隔離**（最小必要檔案＋按需加附 `00_sources_and_citations.md`）或 **單執行緒 `D➔A➔B➔C➔E` 接力備援**；黑盒呼叫 `scripts/` 引擎生成並執行對應 `03_qa.md`（含文字防撞、發散圖平衡 `check_diverging_bar_balance()`、`--verify-medium` 精度／可選引用與鎖色驗證）及 `read_file` 實地檢查，交付時輸出轉換 3 路標。 | **日常執行嚴禁讀取 `scripts/*.py` 原始碼**；驗收後立即 `--cleanup` 清除暫存檔；格式 D/E 配色或編碼規則變動須同步更新對應 SSOT。 |
-| **5. 結案進化閉環**<br>*(Step E1～E3 & Sync)* | `git_sync_and_evolution_protocol.md`<br>+ `THEORY_ARCHIVE.md` | 全格式交付時輸出轉換 4 結案路標；查證實證文獻（T01~T26）、透過 `report_skill_feedback.py` 回報 GitHub Issues、沉澱主題創意版勝出案例入 `shared/creative_armory/cases/`（單行寫入 `INDEX.md`）、保持公私雙設定同步並清理已結案靈感。 | **日常閱讀與製圖階段不開啟**，僅於 Git 同步、開站或 Step E1~E3 結案進化時按需載入。 |
+| **5. 結案進化閉環**<br>*(Step E1～E3 & Sync)* | `git_sync_and_evolution_protocol.md`<br>+ `THEORY_ARCHIVE.md` | 全格式交付時輸出轉換 4 結案路標；查證實證文獻（T01~T27）、透過 `report_skill_feedback.py` 回報 GitHub Issues、沉澱主題創意版勝出案例入 `shared/creative_armory/cases/`（單行寫入 `INDEX.md`）、保持公私雙設定同步並清理已結案靈感。 | **日常閱讀與製圖階段不開啟**，僅於 Git 同步、開站或 Step E1~E3 結案進化時按需載入。 |
 
 </details>
 

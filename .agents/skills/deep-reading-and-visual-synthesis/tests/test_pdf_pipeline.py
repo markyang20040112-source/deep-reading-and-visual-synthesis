@@ -8,6 +8,7 @@ Run with: python tests/test_pdf_pipeline.py
 
 from __future__ import annotations
 
+import re
 import sys
 import tempfile
 import time
@@ -20,6 +21,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import pdf_report_engine as pre
+import timeline_renderer as tr
 import verify_visual_outputs as vvo
 
 
@@ -153,12 +155,116 @@ def test_4_medium_precision_and_citation_checks() -> None:
         assert not res_orphan["passed"] and res_orphan["orphan_ids"] == ["S9"]
 
 
+def test_5_timeline_renderer_and_pdf_integration() -> None:
+    b_items = [
+        {"type": "era", "title": "第一階段｜制度形成與外部拉鋸"},
+        {
+            "kind": "single",
+            "year": "2020",
+            "side": "left",
+            "weight": "context",
+            "temp": {"leftPct": 72, "rightPct": 22, "label": "順風鋪陳"},
+            "actor": "positive",
+            "title": "制度啟動條件",
+            "segments": [
+                {"actor": "primary", "tag": "主軸", "text": "完成 <strong>基礎架構</strong> 整備。"},
+                {"actor": "teal", "tag": "產業", "text": "供應鏈同步調整。"},
+            ],
+        },
+        {
+            "kind": "clash",
+            "year": "2022",
+            "weight": "core",
+            "temp": {"leftPct": 48, "rightPct": 58, "label": "攻防升溫"},
+            "causal": {"dir": "both", "label": "雙向牽制", "color": "#1B365D"},
+            "chapter": "Ch.2",
+            "left": {
+                "actor": "primary",
+                "title": "主動推進防線",
+                "segments": [{"actor": "primary", "tag": "主軸", "text": "推出核心方案。"}],
+            },
+            "right": {
+                "actor": "negative",
+                "title": "外部反制壓力",
+                "segments": [{"actor": "negative", "tag": "對手", "text": "祭出對等限制。"}],
+            },
+        },
+        {
+            "kind": "clash",
+            "year": "2025",
+            "weight": "core",
+            "temp": {"leftPct": 64, "rightPct": 34, "label": "補救轉折"},
+            "causal": {"dir": "left", "label": "反制見效", "color": "#15803D"},
+            "left": {
+                "actor": "positive",
+                "title": "護欄立法落地",
+                "segments": [{"actor": "positive", "tag": "規範", "text": "補齊長期保護條款。"}],
+            },
+            "right": {
+                "actor": "amber",
+                "title": "短期摩擦延續",
+                "segments": [{"actor": "amber", "tag": "摩擦", "text": "仍存執行爭議。"}],
+            },
+        },
+    ]
+
+    html_b1 = tr.render_center_spine_timeline(b_items, lane_headers=("左有利", "右施壓"))
+    html_b2 = tr.render_center_spine_timeline(b_items)
+    marker_ids = re.findall(r'id="(tlArr[LR]_\d+)"', html_b1 + html_b2)
+    assert len(marker_ids) == 8 and len(set(marker_ids)) == 8, f"Expected 8 unique B+ markers, got {marker_ids}"
+    for token in ("temp-wash-left", "temp-wash-right", "causal-pill-box", "核心轉折", "背景脈絡", "<strong>基礎架構</strong>"):
+        assert token in html_b1, f"Missing expected B+ token: {token}"
+
+    g_items = [
+        {"year": f"Step {i}", "actor": "primary" if i % 2 else "teal", "title": f"單一演進節點 {i}", "desc": "線性推進說明。"}
+        for i in range(1, 9)
+    ]
+    html_g = tr.render_serpentine_timeline(g_items, title="SOP 單一視角演進測試", row_size=4)
+    serp_markers = re.findall(r'id="(serpArr_\d+)"', html_g)
+    assert len(serp_markers) == 1 and html_g.count("serp-grid-row") == 2
+
+    ribbon_html = tr.render_horizontal_ribbon(
+        [
+            {"period": "階段一", "title": "起點", "desc": "初始條件", "actor": "primary"},
+            {"period": "階段二", "title": "轉折", "desc": "核心推進", "actor": "teal"},
+            {"period": "階段三", "title": "收斂", "desc": "定案落地", "actor": "positive"},
+        ]
+    )
+    assert ribbon_html.count("h-step") == 3 and ribbon_html.count("h-arrow") == 2
+
+    body_html = f"""
+    <h1>Format B 時間軸引擎整合測試</h1>
+    <h2>一、章節階段導覽與 B+ 極性中心軸</h2>
+    {ribbon_html}
+    {html_b1}
+    <h2>二、G 一頁蛇形線性演進軸</h2>
+    {html_g}
+    """
+
+    with tempfile.TemporaryDirectory() as tmp:
+        out_dir = Path(tmp)
+        out_pdf = out_dir / "timeline_integration.pdf"
+        diag = pre.compile_adaptive_report_pdf(
+            title="Format B 時間軸整合測試",
+            body_html=body_html,
+            output_pdf_path=str(out_pdf),
+            theme="clreq_kaiti",
+            genre="synthesis",
+            return_diagnostics=True,
+        )
+        assert out_pdf.is_file() and out_pdf.stat().st_size > 2048
+        assert diag["total_pages"] >= 1
+        assert not list(out_dir.glob("_tmp_report_*.html"))
+        print(f"  [INFO] Timeline PDF compiled | pages={diag['total_pages']} | size={out_pdf.stat().st_size} B")
+
+
 def main() -> int:
     tests = [
         test_1_short_and_long_table_rules,
         test_2_adaptive_pagination_and_single_browser_reuse,
         test_3_medium_verifier_flexible_bounds,
         test_4_medium_precision_and_citation_checks,
+        test_5_timeline_renderer_and_pdf_integration,
     ]
     failed = 0
     for fn in tests:

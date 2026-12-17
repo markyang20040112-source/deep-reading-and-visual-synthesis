@@ -142,7 +142,7 @@ def build_report_css(
 
     pt_val = max(10.0, min(11.6, float(body_pt)))
 
-    return f"""
+    base_css = f"""
 @page {{
   size: A4 portrait;
   margin: 11mm 10.5mm 12mm 10.5mm;
@@ -223,6 +223,7 @@ p {{
 /* Unindented paragraphs inside structured containers */
 td p, th p, .card p, .card-body p, .callout p, .equation-box p,
 .editorial-masthead p, .big-stat-callout p, .myth-reality-split p, .methodology-traffic-light p,
+.center-timeline p, .serp-wrap p, .h-ribbon p, .tl-card p,
 figcaption, .no-indent {{
   text-indent: 0 !important;
 }}
@@ -563,6 +564,13 @@ figcaption {{
   text-align: left;
 }}
 """.strip()
+
+    try:
+        from timeline_renderer import build_timeline_css
+    except ImportError:
+        from .timeline_renderer import build_timeline_css  # type: ignore
+
+    return f"{base_css}\n\n{build_timeline_css(dt)}"
 
 
 # ==============================================================================
