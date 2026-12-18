@@ -26,7 +26,7 @@ Dropping long articles, videos, or raw data tables into a generic AI prompt ofte
 
 > [!TIP]
 > **Key Highlights**
-> 1. **Pre-Alignment & Guided Understanding First (with Fast-Track Support)**: Automatically archives web pages, YouTube transcripts, PDFs, Word docs, or single/multi-CSV datasets; runs a quick Gate 1 alignment to dynamically tailor reading depth plus optional 0-read helpers (strict anti-hallucination citation ledger, scoped web research, dual-track CSV codebook prep with a token-saver prompt pack), or skips straight to synthesis on command.
+> 1. **Pre-Alignment & Guided Understanding First (with Fast-Track Support)**: Automatically archives web pages, YouTube transcripts, PDFs, Word docs, or single/multi-CSV datasets; runs a quick Gate 1 alignment to dynamically tailor reading depth plus optional 0-read helpers (strict anti-hallucination citation ledger, scoped web research, dual-track CSV codebook prep with a token-saver prompt pack, and an opt-in massive-corpus graph index not recommended for general reading), or skips straight to synthesis on command.
 > 2. **Clear Triplet Menus & One-Time Style Setup**: All user choices use standardized Chinese triplet menus ("Name | One-line Definition | Impact on Output"). First-time users build their own perceptually balanced color palette and 8-slot writing style profile, safely isolated via `.gitignore`.
 > 3. **Automated Visual, Balance & Precision QA Before Delivery**: Deterministic Python/Playwright renderers handle layout spacing, diverging-bar horizontal centering, configurable prose numeric precision, cross-chart color locking, and collision checks, cleaning up temporary files before final handoff.
 
@@ -109,14 +109,15 @@ All examples below were generated from public research articles and open governm
    Provide an article URL, YouTube link, PDF/Word file, or dataset to your AI agent. On first run, an interactive onboarding wizard guides you through a 1-minute setup for your personal palette and writing style.
 
 <details>
-<summary>🔧 Optional Dependencies & 7-Suite Regression Test Command</summary>
+<summary>🔧 Optional Dependencies & 8-Suite Regression Test Command</summary>
 
 - **Optional packages for PDF, PPTX, and automatic web/document ingestion**:
   ```bash
   pip install Pillow python-pptx playwright pymupdf pymupdf4llm python-docx requests youtube-transcript-api
   playwright install chromium
   ```
-- **Run all 7 automated safety-net test suites**:
+- **Optional package for massive corpora / full codebases (not recommended for general reading)**: install `graphifyy` from PyPI only when indexing ≥15 documents, >100k words, or an entire codebase.
+- **Run all 8 automated safety-net test suites**:
   ```bash
   py .agents/skills/deep-reading-and-visual-synthesis/tests/run_all.py
   ```
@@ -149,3 +150,4 @@ flowchart LR
 
 - **Bug Reports, Ideas & Showcase Sharing**: Open a structured form on [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) (matching the built-in `FR-*` feedback categories, bug reports, or Showcase & Mod Share), or submit after a session via the built-in 3-channel feedback reporter—both support optional showcase URL, contact info, and sharing preference (never required).
 - **License**: Released under the [MIT License](./LICENSE) (`Copyright (c) 2026 Mark Yang`).
+- **Third-Party Optional Integration**: The high-threshold optional Phase 1 helper `corpus_graph` (not required or recommended for normal reading) bridges the open-source [Graphify](https://github.com/Graphify-Labs/graphify) CLI (Apache-2.0 License, by Graphify Labs) via subprocess. This repository includes and modifies zero upstream Graphify source code; this is an independent community integration not affiliated with or endorsed by Graphify Labs.

@@ -107,6 +107,8 @@ def test_1_structural_completeness() -> None:
         "phase1_reading/modules/citation_vault_protocol.md",
         "phase1_reading/modules/auto_research_protocol.md",
         "phase1_reading/modules/codebook_prep_protocol.md",
+        "phase1_reading/modules/corpus_graph_protocol.md",
+        "scripts/corpus_graph_bridge.py",
         # Thin trunk shared/
         "shared/router.md",
         "shared/blueprint_template.md",

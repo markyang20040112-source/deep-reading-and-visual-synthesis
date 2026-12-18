@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > **階段一四大運作鐵律**：
-> 1. **進門先對齊、禁猜流**：Stage 0 歸檔盤點後，先亮「進門前期對齊卡（類 `/kickoff`）」，**依對齊動態決定討論深度與外掛開關**；除非明選「跳過討論直接生成（Fast-Track）」，嚴禁未經確認輸出罐頭摘要或批次圖表！
+> 1. **進門先對齊、禁猜流**：Stage 0 盤點後先亮「進門前期對齊卡」，**依目標動態決定深度與外掛開關**；除明選 Fast-Track，禁未確認即輸出罐頭摘要或圖表！
 > 2. **零浪費按需載入**：本檔為輕量總路由（`<= 8KB`）。對齊後**僅載入唯一核心子協定**（[`mode1`](./mode1_article_socratic_protocol.md) 或 [`mode2`](./mode2_dataset_codebook_protocol.md)）與**已開啟之外掛支線**（`modules/*.md`，未選 **0 讀取**）；嚴禁預讀 `../shared/` 或 `../formats/`（唯軌道 C 按需連動 [`family4`](../formats/format_d_charts/families/family4_distribution_and_density.md)）。
 > 3. **骨架先建、每輪覆寫**：進首次討論即建 `01_phase1_socratic_log.md` 骨架（未及章節填 **`（待討論）`**），每輪即時覆寫；純記 Phase 1，不回寫 Phase 2、不附 `02` 連結。
 > 4. **靈感暫存**：優化靈感僅寫入 `reading_sessions/_pending_skill_inspirations.md`（見 [`../SKILL.md`](../SKILL.md) 鐵律第 5 條），禁中斷或私自改檔。
@@ -14,25 +14,26 @@
 收到任何素材或問題先執行唯讀盤點與正規化歸檔：
 - **網頁 URL / YouTube / 本機 `.pdf` / `.docx`**：呼叫黑盒 [`../scripts/ingest_source_material.py`](../scripts/ingest_source_material.py)（`ingest_to_source_markdown(source_input, output_md_path)`）轉存 `reading_sessions/<YYYYMMDD_主題簡稱>/00_source_article.md`（多檔專案原檔入 `00_drive_source_files/` 並於 `00_source_article.md` 建總索引；遇阻擋回報 `BLOCKED_OR_TOO_SHORT` 請使用者補貼）。
 - **單份或多份 `.csv` 資料集**：原始 CSV **原封不動**存入 `data/<原檔名>.csv`；嚴守 **1 CSV : 1 獨立說明書**（`data/<原檔名>_說明書.md`），多表專案於 `00_source_article.md` 建立多資料集總覽、串表主鍵與跨表口徑差異索引。若偵測到缺說明書，於下方進門對齊自動提示說明書前置支線。
-- **純文字貼上／僅提主題**：原文直存 `00_source_article.md`；若僅有主題尚無素材，於下方進門對齊建議開啟自動蒐集支線。
+- **純文字／僅主題**：直存 `00_source_article.md`（無素材可建議自動蒐集）。遇 **$\ge 15$ 份文獻／$> 10$ 萬字／整座 Codebase**，呼叫 `corpus_graph_bridge.py assess` 提示選開語料圖譜支線。
 
 ---
 
-## 二、 Gate 1：進門前期對齊卡（類 `/kickoff` — 動態定流 ＋ 進階開關預設詢問／智慧判斷）
+## 二、 Gate 1：進門前期對齊卡（動態定流 ＋ 進階開關預設詢問／智慧判斷）
 
-Stage 0 後**先輸出精簡對齊卡**（附 AI 推薦預設，回「照推薦」或一句微調即可推進，免除問卷疲勞）：
-1. **📦 素材盤點（3～4 行）**：簡述收到之檔案／主題與缺口（如缺說明書、多表口徑差異，或法律／政策／財審等零幻覺題材）。
-2. **🎯 目標與討論流程動態設定**：確認「最終目標與用途」，並**依目標動態決定討論節奏**（不硬綁固定步數）：
-   - **完整深度引導**（五步思辨／數據敘事三迴路）；
-   - **依目標聚焦討論**（聚焦你最在意的 1～2 輪論點、反例或數據驗證即收斂）；
-   - **跳過討論直接生成（Fast-Track）**（確認素材後直走第五節路標交棒階段二）。
-3. **🛡️ 進階保護與前置協助（預設詢問 ＋ 智慧判斷主動建議；未啟用 0 讀取）**：
+Stage 0 後**先輸出精簡對齊卡**（附推薦預設，回「照推薦」或微調即可推進）：
+1. **📦 素材盤點（3～4 行）**：簡述檔案／主題與缺口（缺說明書、口徑差異或需零幻覺題材）。
+2. **🎯 目標與討論節奏**：確認目標並**動態定流**：
+   - **完整深度引導**（五步思辨／三迴路）；
+   - **依目標聚焦討論**（聚焦 1～2 輪關鍵論點或數據驗證即收斂）；
+   - **跳過討論直接生成（Fast-Track）**（直走第五節路標交棒階段二）。
+3. **🛡️ 進階保護與前置協助（未選 0 讀取；依情境智慧建議）**：
 
 | 外掛支線開關（中文名稱） | 一句話白話定義 | 開啟後對流程與產出的具體影響（未選 0 讀取） |
 | :--- | :--- | :--- |
-| **嚴格溯源防幻覺**<br>[`citation_vault`](./modules/citation_vault_protocol.md) | 鎖定可信範圍並建事實帳本杜絕幻覺 | 建 `00_sources_and_citations.md`（範圍 A 權威公開 / B 僅本機零連網 / C 白名單網域如 `law.moj.gov.tw`），支援動態補源；**預設僅對內防幻覺**，僅於你要求或格式規範需要才對外印出出處。*(法律／政策／財審主動建議)* |
-| **自動補充蒐集資料**<br>[`auto_research`](./modules/auto_research_protocol.md) | 先依指定範圍主動查權威資料入庫 | 對齊子題、網域與筆數上限 ➔ 黑盒擷取歸檔 ➔ 列表供你勾選納入再討論（與範圍 B 零連網互斥）。*(僅給主題或缺對照資料主動建議)* |
-| **CSV 說明書前置雙軌**<br>[`codebook_prep`](./modules/codebook_prep_protocol.md) | 為缺說明書之 CSV 0 Token 體檢並雙軌產出 | 軌 1 本機依 6 節規範問完未知項產出 1:1 `.md`；軌 2 產出含體檢摘要之**省 Token 外包提示詞包**貼去 Gemini 網頁版做好攜回。*(偵測到缺說明書 CSV 自動提示)* |
+| **嚴格溯源防幻覺**<br>[`citation_vault`](./modules/citation_vault_protocol.md) | 鎖可信範圍建帳本防幻覺 | 建 `00_sources_and_citations.md`（A 權威公開 / B 僅本機 / C 白名單網域）；**預設僅對內核實**，按需對外標 `[S#]`。*(法律／政策／財審建議)* |
+| **自動補充蒐集資料**<br>[`auto_research`](./modules/auto_research_protocol.md) | 依指定範圍主動查權威資料 | 對齊子題、網域與筆數上限 ➔ 擷取歸檔 ➔ 勾選納入討論（與範圍 B 互斥）。*(僅給主題／缺對照建議)* |
+| **CSV 說明書雙軌**<br>[`codebook_prep`](./modules/codebook_prep_protocol.md) | 為缺說明書 CSV 體檢並建檔 | 軌 1 本機建 1:1 `.md`；軌 2 產**省 Token 外包提示詞包**貼 Gemini 網頁版攜回。*(缺說明書 CSV 自動提示)* |
+| **超大量語料圖譜**<br>[`corpus_graph`](./modules/corpus_graph_protocol.md) | 跨篇／Codebase 圖譜索引 | **預設建議不安裝**；僅 $\ge 15$ 檔／$> 10$ 萬字／Codebase 選開（優先外部 API/Ollama，防燒 IDE 流量），結果隔離於 `00_graphify_index/`。 |
 
 4. **🔒 鎖定共識開工**：確認後以 3～5 行摘要本次目標、討論節奏與啟用開關，立即僅載入對應子檔開工。
 

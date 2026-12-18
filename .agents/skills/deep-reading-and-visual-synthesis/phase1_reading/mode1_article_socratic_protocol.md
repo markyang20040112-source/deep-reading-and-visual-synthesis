@@ -2,7 +2,7 @@
 
 > **單一職責定位（Single Responsibility）**：本檔由 [`phase1_socratic_reading_guide.md`](./phase1_socratic_reading_guide.md) 按需路由載入，專責處理 **單篇文獻／報告／逐字稿**、**多檔案專案／課程診斷包** 與 **多篇跨文獻綜合統整** 之深度思辨或依前期對齊客製化之聚焦討論。
 > - **筆風 `Slot 2` 連動**：第一階段對話時的提問與回饋口吻，受當前啟用筆風設定檔之 `Slot 2 (Interactive_Guidance_Tone)` 控制。
-> - **動態討論與嚴格溯源連動**：依進門前期對齊結果決定走「完整 Step 0～Step 5 五步思辨」或「聚焦討論（針對使用者指定之 1～2 輪核心議題深化後直接進入 Step 5 收斂，略過章節於 `01_phase1_socratic_log.md` 標註 `（依前期對齊略過）`）」；若開啟 [`./modules/citation_vault_protocol.md`](./modules/citation_vault_protocol.md)，對談與引用須內部核對 `00_sources_and_citations.md`（無來源標 `【未查得】`）。
+> - **動態討論與嚴格溯源連動**：依進門前期對齊結果決定走「完整 Step 0～Step 5 五步思辨」或「聚焦討論（針對使用者指定之 1～2 輪核心議題深化後直接進入 Step 5 收斂，略過章節於 `01_phase1_socratic_log.md` 標註 `（依前期對齊略過）`）」；若開啟 [`./modules/citation_vault_protocol.md`](./modules/citation_vault_protocol.md)，對談與引用須內部核對 `00_sources_and_citations.md`（無來源標 `【未查得】`）；若開啟 [`./modules/corpus_graph_protocol.md`](./modules/corpus_graph_protocol.md)，優先以 `corpus_graph_bridge.py` 查詢跨篇關聯並核對 `EXTRACTED / INFERRED / AMBIGUOUS` 可信度標籤（與溯源帳本並用時後兩者須回原文核實）。
 
 ---
 
