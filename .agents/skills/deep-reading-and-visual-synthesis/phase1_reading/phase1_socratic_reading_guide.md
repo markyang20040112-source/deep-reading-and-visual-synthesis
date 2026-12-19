@@ -14,7 +14,7 @@
 收到任何素材或問題先執行唯讀盤點與正規化歸檔：
 - **網頁 URL / YouTube / 本機 `.pdf` / `.docx`**：呼叫黑盒 [`../scripts/ingest_source_material.py`](../scripts/ingest_source_material.py)（`ingest_to_source_markdown(source_input, output_md_path)`）轉存 `reading_sessions/<YYYYMMDD_主題簡稱>/00_source_article.md`（多檔專案原檔入 `00_drive_source_files/` 並於 `00_source_article.md` 建總索引；遇阻擋回報 `BLOCKED_OR_TOO_SHORT` 請使用者補貼）。
 - **單份或多份 `.csv` 資料集**：原始 CSV **原封不動**存入 `data/<原檔名>.csv`；嚴守 **1 CSV : 1 獨立說明書**（`data/<原檔名>_說明書.md`），多表專案於 `00_source_article.md` 建立多資料集總覽、串表主鍵與跨表口徑差異索引。若偵測到缺說明書，於下方進門對齊自動提示說明書前置支線。
-- **純文字／僅主題**：直存 `00_source_article.md`（無素材可建議自動蒐集）。遇 **$\ge 15$ 份文獻／$> 10$ 萬字／整座 Codebase**，呼叫 `corpus_graph_bridge.py assess` 提示選開語料圖譜支線。
+- **純文字／僅主題**：直存 `00_source_article.md`（無素材可建議自動蒐集）。遇 **$\ge 15$ 份文獻／$> 10$ 萬字／整座 Codebase**，呼叫 `corpus_graph_bridge.py assess` 提示語料圖譜支線；遇 **B 站／V2EX／跨社群連結或無字幕轉錄**，先問再依 `auto_research` 代裝 Agent-Reach（禁偷裝）。
 
 ---
 

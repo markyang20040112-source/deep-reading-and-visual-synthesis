@@ -37,6 +37,7 @@
 | **2. 格式與擷取選配** | • `Pillow`（`PIL`：Format C 精準繁中字寬／斷行計算、方案 C `4×4` 接觸表與 `2×2` 高清網格預覽，以及 `300 DPI` PNG 輸出寫入）<br>• `python-pptx`（Format C 簡報 `.pptx` 生成與結構驗證）<br>• `playwright` ＋ Chromium（安裝套件後須再執行 `playwright install chromium`；兼用於 Format B `.pdf` 編譯／預覽轉圖，以及 Format C 模式 3 `Tier 3` `300 DPI` 透明底層渲染；未安裝時 Format C `Tier 3` 可自動退回本機 Chrome / Edge CLI 保底）<br>• `PyMuPDF`（`fitz`：PDF 頁面轉圖預覽與 PDF 文本擷取底層）、`requests`、`youtube-transcript-api`、`pymupdf4llm`、`python-docx`（Phase 1 網址／YouTube 字幕／PDF／Word 自動擷取） | **僅於輸出 `.pptx`/`.pdf`（含 Format C 精準字寬／網格品管／模式 3 `Tier 3`）或自動擷取外部連結／文件時需要**（`find_spec('playwright')` 為 `True` 時若需使用，請一併確認 Chromium 瀏覽器已下載；未裝 `playwright` 時 `Tier 3` 可退回本機 Chrome/Edge CLI；未裝擷取套件時網頁擷取可退回內建 `urllib + lxml` 保底） | 告知用途與缺少項目，由使用者決定**「現在一併安裝」**或**「先跳過，有需要該格式時再裝」** |
 | **3. 雲端協作（選用）** | `git`、`gh`、`Node.js 18+`（`npx netlify-cli` / `npx wrangler`） | 跨電腦同步或 Format E 發布線上網站 | **明確告知「完全沒有 Git、GitHub 或雲端部署帳號也能 100% 正常使用本技能（本機存檔＋匿名 Webhook 自動回報靈感）」**，不強迫安裝 |
 | **4. 超大量語料／Codebase 專項（預設建議不安裝）** | `graphifyy`（官方 PyPI，可選配 `[pdf,chinese]`，社群獨立整合外部 CLI） | **僅於**一次投入 $\ge 15$ 份文獻／$> 10$ 萬字或完整程式碼庫架構深讀時需要 | **明確建議一般使用者不要安裝**；日後真有超大量語料需求時再按需安裝，且處理大量文件時優先建議設定外部 API Key／本機 Ollama 以免消耗目前 AI 工具額度 |
+| **4. 跨社群／影音擷取選配（預設建議不安裝）** | `Agent-Reach`（僅限官方 GitHub Release zip，**禁裝 PyPI 同名假包**；保守免登入模式） | **僅於**需抓 B 站／V2EX／YouTube 搜尋或無字幕轉錄／跨社群資料時需要 | **明確建議一般使用者不要事先安裝**；日後遇對應連結或搜尋需求時，AI 會先詢問同意再自動代裝並接續抓取（不碰帳號密碼與瀏覽器 Cookie） |
 
 ---
 

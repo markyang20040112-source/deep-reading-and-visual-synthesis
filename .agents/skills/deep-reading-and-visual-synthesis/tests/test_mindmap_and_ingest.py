@@ -97,11 +97,61 @@ def test_3_ingest_modality_and_local_markdown() -> None:
         assert "自訂標題" in content and "第一段研究摘要" in content
 
 
+def test_4_jina_fallback_safety_boundaries() -> None:
+    from unittest import mock
+
+    blank_shell = "<html><head><title>SPA Post</title></head><body><div id='root'></div></body></html>"
+    jina_md = "# SPA Article\n\n" + ("這是一段由動態網頁渲染並轉換成功的公開研究文章內容。" * 8)
+
+    with mock.patch.object(ism, "_http_get_text", return_value=(200, blank_shell)), mock.patch.object(
+        ism, "_fetch_via_jina_reader", return_value=(200, jina_md)
+    ) as mock_jina:
+        ok_res = ism.ingest_url_to_markdown("https://example.com/spa-article")
+        assert ok_res["ok"] is True
+        assert ok_res.get("fallback_used") == "jina_reader"
+        assert mock_jina.call_count == 1
+
+    with mock.patch.object(ism, "_http_get_text", return_value=(200, blank_shell)), mock.patch.object(
+        ism, "_fetch_via_jina_reader", return_value=(200, jina_md)
+    ) as mock_jina:
+        disabled_res = ism.ingest_url_to_markdown("https://example.com/spa-article", allow_jina_fallback=False)
+        assert disabled_res["ok"] is False and disabled_res["status"] == "BLOCKED_OR_TOO_SHORT"
+        assert mock_jina.call_count == 0
+
+    with mock.patch.object(ism, "_http_get_text", return_value=(403, "Forbidden")), mock.patch.object(
+        ism, "_fetch_via_jina_reader", return_value=(200, jina_md)
+    ) as mock_jina:
+        blocked_res = ism.ingest_url_to_markdown("https://example.com/forbidden")
+        assert blocked_res["ok"] is False and blocked_res["status"] == "BLOCKED_OR_TOO_SHORT"
+        assert mock_jina.call_count == 0
+
+    captcha_html = "<html><body>Please verify you are human to continue</body></html>"
+    with mock.patch.object(ism, "_http_get_text", return_value=(200, captcha_html)), mock.patch.object(
+        ism, "_fetch_via_jina_reader", return_value=(200, jina_md)
+    ) as mock_jina:
+        cap_res = ism.ingest_url_to_markdown("https://example.com/captcha")
+        assert cap_res["ok"] is False and cap_res["status"] == "BLOCKED_OR_TOO_SHORT"
+        assert mock_jina.call_count == 0
+
+    for unsafe_url in (
+        "http://localhost:8080/private",
+        "http://192.168.1.10/doc",
+        "https://example.com/page?token=secret123",
+    ):
+        with mock.patch.object(ism, "_http_get_text", return_value=(200, blank_shell)), mock.patch.object(
+            ism, "_fetch_via_jina_reader", return_value=(200, jina_md)
+        ) as mock_jina:
+            unsafe_res = ism.ingest_url_to_markdown(unsafe_url)
+            assert unsafe_res["ok"] is False
+            assert mock_jina.call_count == 0
+
+
 def main() -> int:
     tests = [
         test_1_generate_mindmap_lazy_import,
         test_2_mindmap_landscape_and_a4_render,
         test_3_ingest_modality_and_local_markdown,
+        test_4_jina_fallback_safety_boundaries,
     ]
     failed = 0
     for fn in tests:

@@ -117,6 +117,7 @@ All examples below were generated from public research articles and open governm
   playwright install chromium
   ```
 - **Optional package for massive corpora / full codebases (not recommended for general reading)**: install `graphifyy` from PyPI only when indexing ≥15 documents, >100k words, or an entire codebase.
+- **Optional cross-platform reader (not recommended by default)**: for Bilibili/V2EX/social sources or captionless transcription, the agent asks before installing [Agent-Reach](https://github.com/Panniantong/Agent-Reach) from its official GitHub Release zip (never install the unrelated `agent-reach` package on PyPI).
 - **Run all 8 automated safety-net test suites**:
   ```bash
   py .agents/skills/deep-reading-and-visual-synthesis/tests/run_all.py
@@ -150,4 +151,6 @@ flowchart LR
 
 - **Bug Reports, Ideas & Showcase Sharing**: Open a structured form on [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) (matching the built-in `FR-*` feedback categories, bug reports, or Showcase & Mod Share), or submit after a session via the built-in 3-channel feedback reporter—both support optional showcase URL, contact info, and sharing preference (never required).
 - **License**: Released under the [MIT License](./LICENSE) (`Copyright (c) 2026 Mark Yang`).
-- **Third-Party Optional Integration**: The high-threshold optional Phase 1 helper `corpus_graph` (not required or recommended for normal reading) bridges the open-source [Graphify](https://github.com/Graphify-Labs/graphify) CLI (Apache-2.0 License, by Graphify Labs) via subprocess. This repository includes and modifies zero upstream Graphify source code; this is an independent community integration not affiliated with or endorsed by Graphify Labs.
+- **Third-Party Optional Integration**:
+  - The high-threshold optional Phase 1 helper `corpus_graph` (not required or recommended for normal reading) bridges the open-source [Graphify](https://github.com/Graphify-Labs/graphify) CLI (Apache-2.0 License, by Graphify Labs) via subprocess. This repository includes and modifies zero upstream Graphify source code; this is an independent community integration not affiliated with or endorsed by Graphify Labs.
+  - `ingest_source_material.py` supports an optional [Jina Reader](https://github.com/jina-ai/reader) (`r.jina.ai`) fallback strictly for public JS-rendered blank shells (never triggered on 401/403/429, CAPTCHAs, private hosts, or when disabled in offline/allowlist modes). `auto_research` optionally documents [Agent-Reach](https://github.com/Panniantong/Agent-Reach) (MIT License, no upstream code bundled, installed on demand from official GitHub Releases only with user consent).

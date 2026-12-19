@@ -119,6 +119,7 @@
   playwright install chromium
   ```
 - **超大量語料圖譜專項（預設不建議安裝）**：僅於一次投入 $\ge 15$ 份文獻／$> 10$ 萬字或完整程式碼庫時按需自官方 PyPI 安裝 `graphifyy`（一般閱讀 100% 不需要）。
+- **跨社群／影音擷取選配（預設不建議安裝）**：僅於需抓 B 站／V2EX／無字幕影片轉錄／跨社群資料時按需由 AI 先詢問同意再自官方 GitHub Release 安裝 `Agent-Reach`（嚴禁 `pip install agent-reach` PyPI 同名假包）。
 - **執行完整 8 套自動化回歸測試**：
   ```bash
   py .agents/skills/deep-reading-and-visual-synthesis/tests/run_all.py
@@ -225,4 +226,6 @@ deep-reading-and-visual-synthesis/
 
 - **問題回報、建議與成果分享**：歡迎直接前往 [GitHub Issues](https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/issues) 選擇對應表單（含 `💡 技能優化建議`、`🐛 異常回報` 與 `🌱 實戰閱讀案例與魔改分享`）提交，或於日常使用結束後透過技能內建的三通道回饋工具自動送出（皆支援選填作品／魔改連結、聯絡方式與後續分享意願，不強迫填寫）。
 - **授權條款**：本專案採 [MIT License](./LICENSE) 釋出（`Copyright (c) 2026 Mark Yang`）。
-- **第三方選配工具致謝（Third-Party Optional Integration）**：Phase 1 高門檻選配支線 `corpus_graph`（一般閱讀無須安裝）透過獨立 CLI 橋接整合開源專案 [Graphify](https://github.com/Graphify-Labs/graphify)（Apache-2.0 License，by Graphify Labs）。本倉庫僅提供標準庫子程序橋接器，未包含亦未修改 Graphify 原始碼，屬社群獨立整合，與 Graphify Labs 無官方隸屬或背書關係。
+- **第三方選配工具致謝（Third-Party Optional Integration）**：
+  - Phase 1 高門檻選配支線 `corpus_graph`（一般閱讀無須安裝）透過獨立 CLI 橋接整合開源專案 [Graphify](https://github.com/Graphify-Labs/graphify)（Apache-2.0 License，by Graphify Labs）。本倉庫僅提供標準庫子程序橋接器，未包含亦未修改 Graphify 原始碼，屬社群獨立整合，與 Graphify Labs 無官方隸屬或背書關係。
+  - Phase 1 `ingest_source_material.py` 對公開 JS 動態空白殼網頁（不含 401/403/429、驗證碼或私網網址，且可於零連網／白名單模式關閉）提供 [Jina Reader](https://github.com/jina-ai/reader)（`r.jina.ai`）純標準庫保底；`auto_research` 對跨社群／B 站需求提供選配外部 CLI [Agent-Reach](https://github.com/Panniantong/Agent-Reach)（MIT License，未包含上游原始碼，由使用者同意後自官方 GitHub Release 按需安裝）。

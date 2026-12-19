@@ -264,11 +264,58 @@ def _write_output_if_requested(content: str, output_md_path: str | None) -> str 
     return str(out.resolve())
 
 
+def _is_safe_public_http_url(url: str) -> bool:
+    """Only allow plain public http/https URLs without credentials, local/private hosts, or secret query keys."""
+    import ipaddress
+
+    parsed = urlparse((url or "").strip())
+    if parsed.scheme not in ("http", "https"):
+        return False
+    if parsed.username or parsed.password:
+        return False
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if not host or host == "localhost" or host.endswith(".local") or host.endswith(".internal"):
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+            return False
+    except ValueError:
+        pass
+    sensitive_keys = {"token", "key", "api_key", "apikey", "auth", "sig", "signature", "secret", "password", "code"}
+    query_keys = {k.lower() for k in parse_qs(parsed.query).keys()}
+    if query_keys & sensitive_keys:
+        return False
+    return True
+
+
+def _fetch_via_jina_reader(url: str, timeout: int = 20) -> tuple[int, str]:
+    """Fetch public JS-rendered page as Markdown via Jina Reader (r.jina.ai) using stdlib urllib."""
+    req = Request(
+        f"https://r.jina.ai/{url.strip()}",
+        headers={
+            "User-Agent": DEFAULT_USER_AGENT,
+            "Accept": "text/plain, text/markdown;q=0.9",
+        },
+    )
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            status = getattr(resp, "status", 200)
+            body = resp.read().decode("utf-8", errors="replace")
+            return status, body
+    except HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace") if hasattr(exc, "read") else ""
+        return exc.code, body
+    except (URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(str(exc)) from exc
+
+
 def ingest_url_to_markdown(
     url: str,
     output_md_path: str | None = None,
     timeout: int = 20,
     title_override: str | None = None,
+    allow_jina_fallback: bool = True,
 ) -> dict[str, Any]:
     """
     Fetch a web page (with HackMD raw markdown fast-path) and convert main content to clean Markdown.
@@ -391,6 +438,20 @@ def ingest_url_to_markdown(
             if len(fallback_txt) > len(body_md):
                 body_md = fallback_txt
 
+    fallback_used: str | None = None
+    if len(re.sub(r"\s+", "", body_md)) < 120:
+        if allow_jina_fallback and status_code == 200 and _is_safe_public_http_url(url):
+            with suppress(RuntimeError, OSError, ValueError):
+                j_status, j_text = _fetch_via_jina_reader(url, timeout=timeout)
+                j_lower = j_text.lower()
+                if (
+                    j_status == 200
+                    and not any(phrase in j_lower for phrase in BLOCKED_PHRASES)
+                    and len(re.sub(r"\s+", "", j_text)) >= 120
+                ):
+                    body_md = j_text.strip()
+                    fallback_used = "jina_reader"
+
     if len(re.sub(r"\s+", "", body_md)) < 120:
         return {
             "ok": False,
@@ -401,7 +462,7 @@ def ingest_url_to_markdown(
 
     formatted = _format_source_document(title, url, "web_url", body_md)
     written = _write_output_if_requested(formatted, output_md_path)
-    return {
+    result: dict[str, Any] = {
         "ok": True,
         "status": "OK",
         "modality": "web_url",
@@ -410,6 +471,9 @@ def ingest_url_to_markdown(
         "char_count": len(body_md),
         "markdown": formatted,
     }
+    if fallback_used:
+        result["fallback_used"] = fallback_used
+    return result
 
 
 def _fetch_youtube_oembed(video_id: str) -> tuple[str, str]:
@@ -700,6 +764,7 @@ def ingest_to_source_markdown(
     source_input: str,
     output_md_path: str,
     title_override: str | None = None,
+    allow_jina_fallback: bool = True,
 ) -> dict[str, Any]:
     """
     Unified Stage 0 dispatcher: detects modality and extracts clean Markdown into `output_md_path`.
@@ -708,7 +773,12 @@ def ingest_to_source_markdown(
     if modality == "youtube":
         return ingest_youtube_transcript(source_input, output_md_path=output_md_path, title_override=title_override)
     if modality == "web_url":
-        return ingest_url_to_markdown(source_input, output_md_path=output_md_path, title_override=title_override)
+        return ingest_url_to_markdown(
+            source_input,
+            output_md_path=output_md_path,
+            title_override=title_override,
+            allow_jina_fallback=allow_jina_fallback,
+        )
     if modality in ("pdf_file", "docx_file"):
         return ingest_local_document_to_markdown(source_input, output_md_path=output_md_path, title_override=title_override)
     if modality == "csv_dataset":
