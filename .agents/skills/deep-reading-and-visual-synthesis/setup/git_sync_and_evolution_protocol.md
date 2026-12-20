@@ -30,10 +30,10 @@
 
 ## 二、 Format E（數據儀表板）雲端直推部署規範
 
-每當生成 Format E 互動式數據儀表板時，依 **[`../formats/format_e_dashboard/02_build.md`](../formats/format_e_dashboard/02_build.md)** 第四節執行：
-1. 確保已封裝完整 Deploy-Ready 靜態結構（純 `./` 相對路徑、`css/style.css`、`js/gephi_palette.js`、`js/dashboard.js`、`data/<dataset>_data.js` & `.json`、`.nojekyll`（僅備援用）、`.gitignore`（須含 `.netlify/`、`.wrangler/`）、`README.md`）。
-2. 驗收完畢後，依 `web_deploy.provider`（`netlify` / `cloudflare_pages` / `github_pages_fallback` / `ask_every_time` / `none`）**擇一平台**執行部署並回報正式網址，細節見 `formats/format_e_dashboard/02_build.md` 第 4.2 節。
-3. **【嚴禁內層 `git init` 鐵律】**：嚴禁於儀表板目錄內執行 `git init`；使用官方 CLI 直推不會產生 `.git`，若外部使用者採 GitHub Pages 備援，一律於外層主倉庫使用 `git subtree split` 推送，徹底避免嵌套 `.git` 子模組衝突。
+每當生成 Format E 互動式數據儀表板時，依 **[`../formats/format_e_dashboard/02_build_web.md`](../formats/format_e_dashboard/02_build_web.md)**（或 Looker Studio 版 **[`../formats/format_e_dashboard/02_build_bi_studio.md`](../formats/format_e_dashboard/02_build_bi_studio.md)**）執行：
+1. 確保已封裝完整 Deploy-Ready 靜態結構（純 `./` 相對路徑、`css/style.css`、`js/gephi_palette.js`、`js/config.js`、`js/analytics.js`、`js/dashboard.js`、`.nojekyll`、`.gitignore`、`README.md`；`offline_bundled` 含 `data/*_data.js` & `.json`，`google_sheets_live` 嚴禁打包舊備胎）。
+2. 驗收完畢後，依 `web_deploy.provider`（`github_pages` / `netlify` / `cloudflare_pages` / `looker_studio` / `ask_every_time` / `none`）**擇一平台**執行部署並回報正式網址，細節見 `formats/format_e_dashboard/02_build_web.md` 第六節。
+3. **【嚴禁內層 `git init` 鐵律】**：嚴禁於儀表板目錄內執行 `git init`；發布至 GitHub Pages 時一律透過外部暫存資料夾推送獨立公開倉庫或使用 `git subtree split`，徹底避免嵌套 `.git` 子模組衝突。
 
 ---
 
@@ -68,7 +68,7 @@
        ```
    - **Step E2（查證文獻與修改方案確認）**：檢索實證研究或工程標準，回報「(1) 實證依據、(2) 預計修改檔案與具體條文」待使用者拍板。
    - **Step E3（無損寫入 ＋ 跨檔連動同步 ＋ 模式 3 成功創意案例回饋入庫閉環）**：將理論補入 [`../THEORY_ARCHIVE.md`](../THEORY_ARCHIVE.md)，將精煉規則寫入對應單一職責檔。
-     - **【格式 D ⇄ 格式 E ⇄ 分配圖形 ⇄ 規劃大腦強制連動條款】**：若更新涉及圖表配色、編碼鐵律或選型邏輯，必須同步更新 `formats/format_d_charts/02_build_core.md`、`formats/format_e_dashboard/02_build.md`、`formats/format_d_charts/01_plan.md`、對應之 `formats/format_d_charts/families/family*.md`、`scripts/hcl_color_engine.py` 與 `scripts/gephi_palette.js`；若涉及個人設定或筆風檔異動，須同步維持 `.agents/skills/deep-reading-and-visual-synthesis/config/` 與 `reading_sessions/_owner_private_config/` 位元組一致，並確保 `tests/run_all.py` 全數通過！
+     - **【格式 D ⇄ 格式 E ⇄ 分配圖形 ⇄ 規劃大腦強制連動條款】**：若更新涉及圖表配色、編碼鐵律或選型邏輯，必須同步更新 `formats/format_d_charts/02_build_core.md`、`formats/format_e_dashboard/02_build_web.md`、`formats/format_d_charts/01_plan.md`、對應之 `formats/format_d_charts/families/family*.md`、`scripts/hcl_color_engine.py` 與 `scripts/gephi_palette.js`；若涉及個人設定或筆風檔異動，須同步維持 `.agents/skills/deep-reading-and-visual-synthesis/config/` 與 `reading_sessions/_owner_private_config/` 位元組一致，並確保 `tests/run_all.py` 全數通過！
      - **【主題創意版（原模式 3）成功創意案例回饋入庫閉環（Creative Armory Case Feedback-to-Library Loop）】**：當某次 **主題創意版（原模式 3 `bespoke_metaphor`）** 專案原創出全新的具象材質、純幾何物理結構（Form-as-Metaphor）或空間隱喻視覺方案，並經使用者實戰驗收勝出後，於 Step E3 依下列兩步沉澱入庫：
        1. **建立單一原子案例卡**：將去專案化之適用時機、防誤導邊界、核心 API／原生實作骨架寫成 1 份獨立 `.md` 檔案，放入 [`../shared/creative_armory/cases/`](../shared/creative_armory/cases/) 下對應之視覺編碼分類目錄（`01_texture_and_container/`、`02_structural_geometry/` 或 `03_spatial_and_thematic/`）。
        2. **僅追加 1 行單行索引**：於 [`../shared/creative_armory/INDEX.md`](../shared/creative_armory/INDEX.md) 索引表追加**恰好 1 行摘要與連結**，嚴禁將長篇實作細節複製進 `INDEX.md`、`SKILL.md` 或 `shared/style_and_color_core.md`，確保案例庫隨實戰持續擴充時仍維持 $O(1)$ 注意力與極低 Token 負擔。

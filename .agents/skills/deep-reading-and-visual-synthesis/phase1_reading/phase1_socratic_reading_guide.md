@@ -12,7 +12,7 @@
 ## 一、 Stage 0：素材物理正規化與多檔歸檔
 
 收到任何素材或問題先執行唯讀盤點與正規化歸檔：
-- **網頁 URL / YouTube / 本機 `.pdf` / `.docx`**：呼叫黑盒 [`../scripts/ingest_source_material.py`](../scripts/ingest_source_material.py)（`ingest_to_source_markdown(source_input, output_md_path)`）轉存 `reading_sessions/<YYYYMMDD_主題簡稱>/00_source_article.md`（多檔專案原檔入 `00_drive_source_files/` 並於 `00_source_article.md` 建總索引；遇阻擋回報 `BLOCKED_OR_TOO_SHORT` 請使用者補貼）。
+- **網頁 URL / YouTube / Google Docs·Sheets·Looker Studio / 本機 `.pdf` / `.docx`**：呼黑盒 [`../scripts/ingest_source_material.py`](../scripts/ingest_source_material.py) 轉存 `reading_sessions/<YYYYMMDD_主題簡稱>/00_source_article.md`（多檔入 `00_drive_source_files/` 並建總索引；Sheet 另存 `.csv`；遇阻回報 `BLOCKED_OR_TOO_SHORT` 請補貼）。
 - **單份或多份 `.csv` 資料集**：原始 CSV **原封不動**存入 `data/<原檔名>.csv`；嚴守 **1 CSV : 1 獨立說明書**（`data/<原檔名>_說明書.md`），多表專案於 `00_source_article.md` 建立多資料集總覽、串表主鍵與跨表口徑差異索引。若偵測到缺說明書，於下方進門對齊自動提示說明書前置支線。
 - **純文字／僅主題**：直存 `00_source_article.md`（無素材可建議自動蒐集）。遇 **$\ge 15$ 份文獻／$> 10$ 萬字／整座 Codebase**，呼叫 `corpus_graph_bridge.py assess` 提示語料圖譜支線；遇 **B 站／V2EX／跨社群連結或無字幕轉錄**，先問再依 `auto_research` 代裝 Agent-Reach（禁偷裝）。
 
@@ -32,8 +32,9 @@ Stage 0 後**先輸出精簡對齊卡**（附推薦預設，回「照推薦」�
 | :--- | :--- | :--- |
 | **嚴格溯源防幻覺**<br>[`citation_vault`](./modules/citation_vault_protocol.md) | 鎖可信範圍建帳本防幻覺 | 建 `00_sources_and_citations.md`（A 權威公開 / B 僅本機 / C 白名單網域）；**預設僅對內核實**，按需對外標 `[S#]`。*(法律／政策／財審建議)* |
 | **自動補充蒐集資料**<br>[`auto_research`](./modules/auto_research_protocol.md) | 依指定範圍主動查權威資料 | 對齊子題、網域與筆數上限 ➔ 擷取歸檔 ➔ 勾選納入討論（與範圍 B 互斥）。*(僅給主題／缺對照建議)* |
-| **CSV 說明書雙軌**<br>[`codebook_prep`](./modules/codebook_prep_protocol.md) | 為缺說明書 CSV 體檢並建檔 | 軌 1 本機建 1:1 `.md`；軌 2 產**省 Token 外包提示詞包**貼 Gemini 網頁版攜回。*(缺說明書 CSV 自動提示)* |
-| **超大量語料圖譜**<br>[`corpus_graph`](./modules/corpus_graph_protocol.md) | 跨篇／Codebase 圖譜索引 | **預設建議不安裝**；僅 $\ge 15$ 檔／$> 10$ 萬字／Codebase 選開（優先外部 API/Ollama，防燒 IDE 流量），結果隔離於 `00_graphify_index/`。 |
+| **CSV 說明書雙軌**<br>[`codebook_prep`](./modules/codebook_prep_protocol.md) | 缺說明書 CSV 體檢建檔 | 軌 1 本機 1:1 `.md`；軌 2 省 Token 外包提示詞包。*(缺說明書提示)* |
+| **純說明書/追蹤防呆**<br>[`doc_only_and_tracking`](./modules/doc_only_and_tracking_protocol.md) | 無 CSV 或 GA4 事件流防呆 | 建可行性清單、禁加總去重人數、非對稱漏斗分層與示範資料生成。*(無 CSV/GA4 建議)* |
+| **超大量語料圖譜**<br>[`corpus_graph`](./modules/corpus_graph_protocol.md) | 跨篇／Codebase 圖譜索引 | **預設不裝**；僅 $\ge 15$ 檔／$> 10$ 萬字選開（優先外部 API/Ollama），隔離於 `00_graphify_index/`。 |
 
 4. **🔒 鎖定共識開工**：確認後以 3～5 行摘要本次目標、討論節奏與啟用開關，立即僅載入對應子檔開工。
 

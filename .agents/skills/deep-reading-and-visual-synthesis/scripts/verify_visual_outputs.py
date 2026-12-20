@@ -417,19 +417,145 @@ def verify_medium_article_words(
     }
 
 
-def verify_dashboard_bundle(dashboard_dir: str) -> dict:
+def _extract_md_section(text: str, section_num: int) -> str:
+    """Return markdown body belonging to `## <section_num>. ...` up to the next `## ` heading."""
+    import re
+
+    m = re.search(rf"^##\s+{section_num}\.\s.*$", text, re.MULTILINE)
+    if not m:
+        return ""
+    rest = text[m.end():]
+    nxt = re.search(r"^##\s+", rest, re.MULTILINE)
+    return rest[:nxt.start()] if nxt else rest
+
+
+def _extract_table_component_ids(section_text: str) -> list[str]:
+    """Extract Component IDs (e.g., A1, B2, C1, D2) from the first column of markdown tables."""
+    import re
+
+    ids: list[str] = []
+    seen: set[str] = set()
+    for line in section_text.splitlines():
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if not cells:
+            continue
+        first = cells[0]
+        if set(first.replace(":", "").replace("-", "").strip()) == set() and "-" in first:
+            continue
+        m = re.search(r"`([A-Za-z][A-Za-z0-9_-]*)`", first)
+        if m:
+            cid = m.group(1)
+            if cid not in seen:
+                seen.add(cid)
+                ids.append(cid)
+    return ids
+
+
+def verify_dashboard_spec(spec_md_path: str) -> dict:
+    """
+    Verify a Format E 10-section `02e_dashboard_spec.md`:
+    1. Sections `## 0.` through `## 10.` all exist.
+    2. Zero unresolved placeholders (`[待使用者明示拍板]`, `[待確認分枝細節]`, `[待確認]`, `TBD`, `TODO`).
+    3. Section 4 Component IDs and Section 6 Interaction Matrix Component IDs match 1:1.
+    4. Section 6 contains explicit reaction keywords (`Filter`/`Highlight`/`Unchanged` or `重算`/`標亮`/`不動`).
+    5. Section 3 does not actively propose summing non-additive user counts.
+    """
+    import re
+
+    p = Path(spec_md_path).resolve()
+    if not p.is_file():
+        raise FileNotFoundError(f"Dashboard spec not found: {p}")
+
+    text = p.read_text(encoding="utf-8", errors="replace")
+    issues: list[str] = []
+    warnings: list[str] = []
+
+    missing_sections = [
+        i for i in range(0, 11) if not re.search(rf"^##\s+{i}\.\s", text, re.MULTILINE)
+    ]
+    if missing_sections:
+        issues.append(f"規格書缺少必要章節：{', '.join(f'## {i}.' for i in missing_sections)}")
+
+    placeholders = (
+        "[待使用者明示拍板]",
+        "[待確認分枝細節]",
+        "[待確認]",
+    )
+    for ph in placeholders:
+        if ph in text:
+            issues.append(f"規格書殘留未拍板佔位符：`{ph}`")
+    for token in re.findall(r"\b(?:TBD|TODO)\b", text):
+        issues.append(f"規格書殘留未完成標記：`{token}`")
+        break
+
+    sec4 = _extract_md_section(text, 4)
+    sec6 = _extract_md_section(text, 6)
+    comp_ids = _extract_table_component_ids(sec4)
+    matrix_ids = _extract_table_component_ids(sec6)
+
+    if not comp_ids:
+        issues.append("第 4 節未偵測到任何穩定元件代號（Component ID，如 `A1`）。")
+    if not matrix_ids:
+        issues.append("第 6 節未偵測到互動反應矩陣元件代號。")
+    if comp_ids and matrix_ids:
+        missing_in_matrix = [c for c in comp_ids if c not in matrix_ids]
+        extra_in_matrix = [c for c in matrix_ids if c not in comp_ids]
+        if missing_in_matrix:
+            issues.append(f"以下元件在第 4 節有定義，但漏列於第 6 節互動矩陣：{', '.join(missing_in_matrix)}")
+        if extra_in_matrix:
+            issues.append(f"以下元件出現於第 6 節互動矩陣，但未在第 4 節定義：{', '.join(extra_in_matrix)}")
+
+    if sec6 and not re.search(r"(?:Filter|Highlight|Unchanged|重算|標亮|不動)", sec6, re.IGNORECASE):
+        issues.append("第 6 節互動反應矩陣缺少明確行為標籤（Filter / Highlight / Unchanged 或 重算 / 標亮 / 不動）。")
+
+    sec3 = _extract_md_section(text, 3)
+    for line in sec3.splitlines():
+        if re.search(r"(?:禁|不可|嚴禁|避免|不得)", line):
+            continue
+        if re.search(r"(?:sum\s*\(\s*totalUsers\s*\)|Σ\s*使用者總數)", line, re.IGNORECASE):
+            issues.append(f"第 3 節疑似將不可加總之去重人數直接相加：{line.strip()[:80]}")
+
+    passed = len(issues) == 0
+    stats_line = (
+        f"📋 Format E 規格書檢查（{p.name}｜元件 {len(comp_ids)} 個）："
+        + ("全部通過！" if passed else f"發現 {len(issues)} 項問題。")
+    )
+    return {
+        "passed": passed,
+        "spec_path": str(p),
+        "component_ids": comp_ids,
+        "matrix_ids": matrix_ids,
+        "issues": issues,
+        "warnings": warnings,
+        "stats_line": stats_line,
+    }
+
+
+def verify_dashboard_bundle(
+    dashboard_dir: str,
+    spec_md_path: str | None = None,
+    data_mode: str = "auto",
+) -> dict:
     """
     Verify a Format E zero-backend interactive web dashboard directory:
     1. Required files exist: `index.html`, `css/style.css`, `js/gephi_palette.js`, `js/dashboard.js`,
        `.nojekyll`, `.gitignore`, `README.md`.
     2. `.gitignore` includes ignore rules for `.netlify/` and `.wrangler/` CLI state directories.
-    3. `index.html` does NOT load `cdn.tailwindcss.com` and uses strict `./` relative local paths
-       (no root-absolute `/css/...` or `/js/...` paths).
-    4. `data/` contains BOTH `*_data.js` and `*_data.json` (offline `file://` dual-loading).
-    5. `css/style.css` includes `:root` CSS variables and `tabular-nums`.
-    6. No nested `.git` directory remains inside `dashboard_dir`.
-    Returns dict with `passed`, `dashboard_dir`, `issues`, `stats_line`.
+    3. `index.html` does NOT load `cdn.tailwindcss.com` and uses strict `./` relative local paths.
+    4. Data mode honesty check (`auto` | `google_sheets_live` | `offline_bundled`):
+       - `google_sheets_live`: requires `js/config.js` with `SHEET_CSV_URLS`, FORBIDS stale local
+         `data/*_data.js|json` fallback files, and requires an honest error panel (`role="alert"` / `connection-error`).
+       - `offline_bundled`: requires BOTH `data/*_data.js` and `data/*_data.json`, and checks synthetic
+         demo watermark disclosure when `is_synthetic_demo: true`.
+    5. `css/style.css` includes `:root`, `tabular-nums`, and zero-alpha badge backgrounds.
+    6. Optional `spec_md_path` closure: every Component ID exists as `data-component-id="<ID>"` in `index.html`.
+    7. Audits `test-desktop.json` / `test-mobile.json` when present (overflow, text/marker overlaps, clipping).
+    8. No nested `.git` directory remains inside `dashboard_dir`.
     """
+    import json as _json
     import re
 
     d = Path(dashboard_dir).resolve()
@@ -437,6 +563,7 @@ def verify_dashboard_bundle(dashboard_dir: str) -> dict:
         raise FileNotFoundError(f"Dashboard directory not found: {d}")
 
     issues: list[str] = []
+    warnings: list[str] = []
     required_files = [
         "index.html",
         "css/style.css",
@@ -461,24 +588,59 @@ def verify_dashboard_bundle(dashboard_dir: str) -> dict:
             issues.append("`.gitignore` 缺少 `.netlify/` 或 `.wrangler/`（部署 CLI 狀態資料夾）忽略規則。")
 
     index_path = d / "index.html"
+    html_text = index_path.read_text(encoding="utf-8", errors="replace") if index_path.is_file() else ""
     if index_path.is_file():
-        html_text = index_path.read_text(encoding="utf-8", errors="replace")
         if "cdn.tailwindcss.com" in html_text:
             issues.append("偵測到禁用之執行期 `cdn.tailwindcss.com`（須將樣式完整寫入 `./css/style.css`）。")
         abs_paths = re.findall(r"""(?:src|href)\s*=\s*["'](/(?!/)[^"']*)["']""", html_text, re.IGNORECASE)
         if abs_paths:
             issues.append(f"index.html 偵測到以 `/` 開頭的根目錄絕對路徑（必須改用 `./` 相對路徑）：{', '.join(abs_paths[:5])}")
 
+    config_path = d / "js/config.js"
+    config_text = config_path.read_text(encoding="utf-8", errors="replace") if config_path.is_file() else ""
+    dash_js_path = d / "js/dashboard.js"
+    dash_js_text = dash_js_path.read_text(encoding="utf-8", errors="replace") if dash_js_path.is_file() else ""
+
+    resolved_mode = data_mode
+    if resolved_mode == "auto":
+        if config_text and ("SHEET_CSV_URLS" in config_text or "gviz/tq?tqx=out:csv" in config_text):
+            resolved_mode = "google_sheets_live"
+        else:
+            resolved_mode = "offline_bundled"
+
     data_dir = d / "data"
-    if not data_dir.is_dir():
-        issues.append("缺少 `data/` 目錄。")
+    if resolved_mode == "google_sheets_live":
+        if not config_path.is_file() or "SHEET_CSV_URLS" not in config_text:
+            issues.append("活連 Google Sheets 模式缺少 `js/config.js` 或 `SHEET_CSV_URLS` 設定。")
+        if data_dir.is_dir():
+            stale_files = list(data_dir.glob("*_data.js")) + list(data_dir.glob("*_data.json"))
+            if stale_files:
+                issues.append(
+                    f"活連 Google Sheets 模式嚴禁同時打包本機舊資料備胎：{', '.join(f.name for f in stale_files[:4])}"
+                )
+        if html_text and not (re.search(r'role\s*=\s*["\']alert["\']', html_text) or "connection-error" in html_text):
+            issues.append("活連 Google Sheets 模式缺少斷線誠實提示區塊（`role=\"alert\"` 或 `connection-error`）。")
+        if dash_js_text and "no-store" not in dash_js_text:
+            warnings.append("建議於 `js/dashboard.js` 的 `fetch()` 加入 `cache: \"no-store\"` 以確保取得最新試算表資料。")
     else:
-        js_files = list(data_dir.glob("*_data.js"))
-        json_files = list(data_dir.glob("*_data.json"))
-        if not js_files:
-            issues.append("`data/` 缺少離線防 CORS 用 `*_data.js` 檔（須與 `.json` 雙檔並存）。")
-        if not json_files:
-            issues.append("`data/` 缺少標準 `*_data.json` 檔。")
+        if not data_dir.is_dir():
+            issues.append("缺少 `data/` 目錄。")
+        else:
+            js_files = list(data_dir.glob("*_data.js"))
+            json_files = list(data_dir.glob("*_data.json"))
+            if not js_files:
+                issues.append("`data/` 缺少離線防 CORS 用 `*_data.js` 檔（須與 `.json` 雙檔並存）。")
+            if not json_files:
+                issues.append("`data/` 缺少標準 `*_data.json` 檔。")
+            for jf in json_files:
+                try:
+                    jdata = _json.loads(jf.read_text(encoding="utf-8", errors="replace"))
+                    if isinstance(jdata, dict) and jdata.get("is_synthetic_demo") is True:
+                        combined = html_text + "\n" + dash_js_text
+                        if not re.search(r"(?:示範|模擬|synthetic)", combined, re.IGNORECASE):
+                            issues.append(f"`{jf.name}` 標註為示範模擬資料，但頁面未揭露「示範／模擬」浮水印提示。")
+                except Exception:
+                    warnings.append(f"無法解析 `{jf.name}` JSON 以檢查示範資料標記。")
 
     css_path = d / "css/style.css"
     if css_path.is_file():
@@ -487,18 +649,55 @@ def verify_dashboard_bundle(dashboard_dir: str) -> dict:
             issues.append("`css/style.css` 缺少 `:root` 色彩變數定義區塊。")
         if "tabular-nums" not in css_text:
             issues.append("`css/style.css` 缺少 `font-variant-numeric: tabular-nums` 等寬數字對齊設定。")
+        for blk in re.finditer(r"(\.(?:delta-pill|badge|tag)[^{]*)\{([^}]*)\}", css_text):
+            if re.search(r"background(?:-color)?\s*:[^;]*rgba\s*\(", blk.group(2), re.IGNORECASE):
+                issues.append(f"`css/style.css` 偵測到禁用之 Alpha 假底色（`{blk.group(1).strip()}` 不可使用 `rgba(...)` 作為徽章背景）。")
+
+    if spec_md_path:
+        spec_report = verify_dashboard_spec(spec_md_path)
+        if not spec_report["passed"]:
+            issues.extend(f"[Spec] {m}" for m in spec_report["issues"])
+        if html_text and spec_report["component_ids"]:
+            dom_ids = set(re.findall(r'data-component-id\s*=\s*["\']([^"\']+)["\']', html_text))
+            missing_dom = [cid for cid in spec_report["component_ids"] if cid not in dom_ids]
+            if missing_dom:
+                issues.append(f"`index.html` 缺少以下規格書定義之 `data-component-id`：{', '.join(missing_dom)}")
+
+    qa_reports = [d / "test-desktop.json", d / "test-mobile.json"]
+    found_qa = False
+    for qp in qa_reports:
+        if not qp.is_file():
+            continue
+        found_qa = True
+        try:
+            qdata = _json.loads(qp.read_text(encoding="utf-8", errors="replace"))
+            if qdata.get("status") != "PASS":
+                issues.append(f"`{qp.name}` 狀態非 PASS（實際：{qdata.get('status')}）。")
+            checks = qdata.get("checks") or {}
+            if checks.get("horizontal_overflow") is True:
+                issues.append(f"`{qp.name}` 偵測到水平破版捲軸（horizontal_overflow=true）。")
+            for k, v in checks.items():
+                if ("overlap" in k.lower() or "clipped" in k.lower()) and isinstance(v, (int, float)) and v > 0:
+                    issues.append(f"`{qp.name}` 偵測到視覺碰撞或切字：`{k} = {v}`。")
+        except Exception as exc:
+            issues.append(f"`{qp.name}` JSON 解析失敗：{exc}")
+    if not found_qa:
+        warnings.append("尚未找到 `test-desktop.json` / `test-mobile.json` 雙視口 QA 測試紀錄。")
 
     if (d / ".git").exists():
-        issues.append("偵測到儀表板目錄內有 `.git`！Format E 已改為雲端直推部署，嚴禁在儀表板目錄 git init；GitHub Pages 備援請改用 `git subtree split`。")
+        issues.append("偵測到儀表板目錄內有 `.git`！Format E 嚴禁在儀表板目錄 git init；公開部署請透過暫存區或 `git subtree split`。")
 
     stats_line = (
-        f"🌐 Format E 網站結構檢查（{d.name}）："
+        f"🌐 Format E 網站結構檢查（{d.name}｜模式：{resolved_mode}）："
         + ("全部規範通過！" if not issues else f"發現 {len(issues)} 項待修問題。")
+        + (f"（另有 {len(warnings)} 項警示）" if warnings else "")
     )
     return {
         "passed": len(issues) == 0,
         "dashboard_dir": str(d),
+        "data_mode": resolved_mode,
         "issues": issues,
+        "warnings": warnings,
         "stats_line": stats_line,
     }
 
@@ -854,6 +1053,9 @@ if __name__ == "__main__":
     parser.add_argument("--min-font-pt", type=float, default=None, help="Optional override for minimum content font size floor in pt.")
     parser.add_argument("--spec-lock", type=str, default=None, help="Optional path to 02c_slide_spec_lock.json for copy/numeric fidelity & family checks.")
     parser.add_argument("--verify-dashboard", "-d", type=str, default=None, help="Path to Format E dashboard directory to verify bundle hygiene.")
+    parser.add_argument("--verify-dashboard-spec", type=str, default=None, help="Path to Format E 10-section 02e_dashboard_spec.md to verify completeness & ID closure.")
+    parser.add_argument("--spec-md", type=str, default=None, help="Optional path to 02e_dashboard_spec.md for DOM data-component-id closure check.")
+    parser.add_argument("--data-mode", type=str, default="auto", choices=["auto", "google_sheets_live", "offline_bundled"], help="Data honesty mode for --verify-dashboard.")
     parser.add_argument("--verify-colors", type=str, default=None, help="Path to session directory to verify 02_color_registry.json and JS entityColors consistency.")
     parser.add_argument("--out-dir", "-o", type=str, default=None, help="Output directory for preview PNGs and QA grids.")
     parser.add_argument("--dpi", type=int, default=180, help="DPI for PDF rasterization (default: 180).")
@@ -910,9 +1112,26 @@ if __name__ == "__main__":
             sys.exit(1)
         sys.exit(0)
 
-    if args.verify_dashboard:
-        report = verify_dashboard_bundle(args.verify_dashboard)
+    if args.verify_dashboard_spec:
+        report = verify_dashboard_spec(args.verify_dashboard_spec)
         print(report["stats_line"])
+        for w_msg in report.get("warnings", []):
+            print(f"[WARN] {w_msg}")
+        if not report["passed"]:
+            for iss in report["issues"]:
+                print(f"[ISSUE] {iss}")
+            sys.exit(1)
+        sys.exit(0)
+
+    if args.verify_dashboard:
+        report = verify_dashboard_bundle(
+            args.verify_dashboard,
+            spec_md_path=args.spec_md,
+            data_mode=args.data_mode,
+        )
+        print(report["stats_line"])
+        for w_msg in report.get("warnings", []):
+            print(f"[WARN] {w_msg}")
         if not report["passed"]:
             for iss in report["issues"]:
                 print(f"[ISSUE] {iss}")

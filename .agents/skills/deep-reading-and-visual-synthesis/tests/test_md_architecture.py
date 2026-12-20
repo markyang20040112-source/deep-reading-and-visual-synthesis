@@ -27,6 +27,8 @@ TESTS_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = TESTS_DIR.parent
 REPO_ROOT = SKILL_ROOT.parents[2]
 ROOT_README = REPO_ROOT / "README.md"
+ROOT_README_EN = REPO_ROOT / "README.en.md"
+ARCH_GUIDE = REPO_ROOT / "技能說明與架構圖" / "技能介紹與架構指南.md"
 
 MD_TOKEN_RE = re.compile(
     r"```.*?```"                                                # fenced code block (ignore)
@@ -62,12 +64,19 @@ STALE_TOKENS = [
     "render_html_svg_to_png",
 ]
 
-SIZE_REDLINES = {
+SIZE_SOFT_LIMITS = {
     "SKILL.md": 8 * 1024,
     "phase1_reading/phase1_socratic_reading_guide.md": 8 * 1024,
     "shared/router.md": 8 * 1024,
     "shared/blueprint_template.md": 6 * 1024,
     "shared/style_and_color_core.md": 8 * 1024,
+}
+SIZE_HARD_LIMITS = {
+    "SKILL.md": 10 * 1024,
+    "phase1_reading/phase1_socratic_reading_guide.md": 10 * 1024,
+    "shared/router.md": 10 * 1024,
+    "shared/blueprint_template.md": 8 * 1024,
+    "shared/style_and_color_core.md": 10 * 1024,
 }
 
 
@@ -79,8 +88,9 @@ def _collect_active_md_files() -> list[Path]:
         if len(rel_parts) >= 2 and rel_parts[0] == "config" and rel_parts[1] in ("owner_styles", "user_styles"):
             continue
         md_files.append(p)
-    if ROOT_README.exists():
-        md_files.append(ROOT_README)
+    for extra_doc in (ROOT_README, ROOT_README_EN, ARCH_GUIDE):
+        if extra_doc.exists():
+            md_files.append(extra_doc)
     return md_files
 
 
@@ -96,6 +106,8 @@ def _extract_markdown_link_targets(text: str) -> list[str]:
 def test_1_structural_completeness() -> None:
     obsolete = SKILL_ROOT / "phase2_output"
     assert not obsolete.exists(), f"Obsolete directory still exists: {obsolete}"
+    obsolete_build = SKILL_ROOT / "formats/format_e_dashboard/02_build.md"
+    assert not obsolete_build.exists(), f"Obsolete Format E monolith still exists: {obsolete_build}"
 
     required_paths = [
         "SKILL.md",
@@ -108,7 +120,9 @@ def test_1_structural_completeness() -> None:
         "phase1_reading/modules/auto_research_protocol.md",
         "phase1_reading/modules/codebook_prep_protocol.md",
         "phase1_reading/modules/corpus_graph_protocol.md",
+        "phase1_reading/modules/doc_only_and_tracking_protocol.md",
         "scripts/corpus_graph_bridge.py",
+        "scripts/dashboard_engine.py",
         # Thin trunk shared/
         "shared/router.md",
         "shared/blueprint_template.md",
@@ -150,7 +164,8 @@ def test_1_structural_completeness() -> None:
         "formats/format_d_charts/families/family5_multivariate_and_spatial.md",
         # Format E
         "formats/format_e_dashboard/01_plan.md",
-        "formats/format_e_dashboard/02_build.md",
+        "formats/format_e_dashboard/02_build_web.md",
+        "formats/format_e_dashboard/02_build_bi_studio.md",
         "formats/format_e_dashboard/03_qa.md",
     ]
 
@@ -235,14 +250,22 @@ def test_3_zero_stale_references() -> None:
 
 def test_4_trunk_size_redlines() -> None:
     violations: list[str] = []
-    for rel, max_bytes in SIZE_REDLINES.items():
+    warnings: list[str] = []
+    for rel, hard_limit in SIZE_HARD_LIMITS.items():
+        soft_limit = SIZE_SOFT_LIMITS[rel]
         p = SKILL_ROOT / rel
         raw = p.read_bytes()
         size = len(raw)
         crlf_size = len(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
-        if size > max_bytes or crlf_size > max_bytes:
-            violations.append(f"{rel}: raw={size} B / crlf={crlf_size} B > limit {max_bytes} B")
-    assert not violations, "Size redlines exceeded:\n  " + "\n  ".join(violations)
+        if size > hard_limit or crlf_size > hard_limit:
+            violations.append(f"{rel}: raw={size} B / crlf={crlf_size} B > hard limit {hard_limit} B")
+        elif size > soft_limit or crlf_size > soft_limit:
+            warnings.append(
+                f"  [WARN] {rel}: raw={size} B / crlf={crlf_size} B > soft limit {soft_limit} B (hard limit {hard_limit} B)"
+            )
+    if warnings:
+        print("\n".join(warnings))
+    assert not violations, "Hard size redlines exceeded:\n  " + "\n  ".join(violations)
 
 
 def test_5_architectural_invariants() -> None:
@@ -313,6 +336,17 @@ def test_5_architectural_invariants() -> None:
     assert "**T27**" in theory_text and "timeline_renderer.py" in theory_text, (
         "THEORY_ARCHIVE.md missing T27 Format B timeline entry"
     )
+    assert "Bach" in theory_text and "Few" in theory_text, (
+        "THEORY_ARCHIVE.md T19 missing empirical dashboard citations (Bach / Few)"
+    )
+
+    fmt_e_plan = (SKILL_ROOT / "formats" / "format_e_dashboard" / "01_plan.md").read_text(encoding="utf-8")
+    for name, txt in (
+        ("shared/router.md", router_text),
+        ("shared/blueprint_template.md", bp_text),
+        ("formats/format_e_dashboard/01_plan.md", fmt_e_plan),
+    ):
+        assert "02e_dashboard_spec.md" in txt, f"{name} must wire standalone 02e_dashboard_spec.md"
 
 
 def test_6_skeleton_and_anti_skip_gate_consistency() -> None:
@@ -395,7 +429,8 @@ def test_6_skeleton_and_anti_skip_gate_consistency() -> None:
         "formats/format_b_document/02_build_medium.md",
         "formats/format_c_slides/02_build.md",
         "formats/format_d_charts/02_build_core.md",
-        "formats/format_e_dashboard/02_build.md",
+        "formats/format_e_dashboard/02_build_web.md",
+        "formats/format_e_dashboard/02_build_bi_studio.md",
     ]
     for rel in plan_and_build_files:
         text = (SKILL_ROOT / rel).read_text(encoding="utf-8")

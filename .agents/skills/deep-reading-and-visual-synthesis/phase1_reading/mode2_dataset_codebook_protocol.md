@@ -1,7 +1,8 @@
 # 數據敘事與《資料說明書》探索協定：「讀取—分析—討論」三迴路＆分配導學 (Dataset Storytelling & Distribution Protocol)
 
 > **單一職責定位（Single Responsibility）**：本檔由 [`phase1_socratic_reading_guide.md`](./phase1_socratic_reading_guide.md) 按需路由載入，專責處理 **單份或多份結構化數據集（`.csv`）＋《資料說明書 Data Codebook》** 之數據敘事探索與 10 大分配圖形逐步導學。
-> - **前置缺說明書分流**：若任一 CSV 尚未附帶《資料說明書》，先按需載入 [`./modules/codebook_prep_protocol.md`](./modules/codebook_prep_protocol.md) 完成黑盒 0 Token 體檢與雙軌（本機自建／省 Token 外包提示詞包）建置。
+> - **前置缺說明書分流**：若任一 CSV 尚未附帶《資料說明書》，先按需載入 [`./modules/codebook_prep_protocol.md`](./modules/codebook_prep_protocol.md) 完成黑盒 0 Token 體檢與雙軌建置。
+> - **純說明書／追蹤資料分流**：若無本機 CSV（僅說明書或 Looker Studio 線上源）或屬 GA4 事件追蹤資料，改按需載入 [`./modules/doc_only_and_tracking_protocol.md`](./modules/doc_only_and_tracking_protocol.md)（一般統計 CSV 維持 **0 讀取**）。
 > - **筆風 `Slot 2` 與嚴格溯源連動**：互動討論與逐步導學口吻受 `Slot 2 (Interactive_Guidance_Tone)` 控制；若進門對齊開啟 [`./modules/citation_vault_protocol.md`](./modules/citation_vault_protocol.md)，數據口徑與外部佐證須同步核對 `00_sources_and_citations.md`。
 
 ---

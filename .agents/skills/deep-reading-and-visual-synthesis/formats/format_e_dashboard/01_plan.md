@@ -1,37 +1,66 @@
-# Format E 內容細節規劃（數據儀表板呈現架構、內部圖表與部署選型大腦）
+# Format E 內容細節規劃（9 步引導設計大腦 ➔ 10 節工程規格書）
 
-> **單一職責定位（Single Responsibility）**：本檔為 **Format E（零後端互動式 Web 數據儀表板 ＋ 選配靜態全景圖 `.png`）** 分枝的內容細節決策大腦，**僅當主幹 [`../../shared/router.md`](../../shared/router.md) 確定勾選 Format E 且主幹三支柱已獲明示拍板（`## 0` 無 `[待使用者明示拍板]`）時按需開啟**。專責診斷「呈現模式 A / B / C（嚴禁寫死固定四圖頁籤）」、「內部圖表選型與 `02_color_registry.json` 連動」、「模式 2 / 3 前端組件與本分枝局部覆寫」及「雲端部署偏好」，獲明示拍板後覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format E 分枝藍圖`** 內的 `[待確認分枝細節]`，待藍圖佔位符全數清零後再交由 [`02_build.md`](./02_build.md) ＋ [`03_qa.md`](./03_qa.md) 執行。
-
----
-
-## 一、 第一步：動態呈現版型診斷（Zero Hardcoded Layouts — 中文三元組菜單）
-
-遵循 **Shneiderman (1996) 視覺資訊尋求箴言（*"Overview first, zoom and filter, then details-on-demand"*）**，以固定「中文名稱｜一句話白話定義｜對產出影響」呈現三種儀表板版型（**嚴禁機械套用固定四圖**）：
-
-| 儀表板版型（中文名稱） | 一句話白話定義與適用情境 | 對產出的具體影響與組件配置 |
-| :--- | :--- | :--- |
-| **版型 A｜多分頁互動工作台**<br>*(Multi-Perspective Workbench)* | 適合含多觀察切面（組成、排行、增減、分配或多指標切換）之資料 | 頂部全局篩選列 $\rightarrow$ 3～4 張 KPI 卡 $\rightarrow$ 動態生成 $N$ 個視角頁籤 $\rightarrow$ 可搜尋排序並匯出 CSV（含 `\uFEFF` BOM）明細表。 |
-| **版型 B｜單屏全景便當盒網格**<br>*(Synchronized Bento Grid)* | 適合主管單屏同屏比對「全局結構 × 關鍵排行 × 趨勢落差」 | 不對稱 Bento 網格（寬主視覺面板 `55%～60%` ＋ 右側堆疊互補副面板），跨面板嚴格鎖定同實體色彩。 |
-| **版型 C｜網頁＋靜態全景圖雙交付**<br>*(Web Dashboard + Static Overview PNG)* | 同時需要可部署互動網頁，以及可印刷／附檔分享之全景圖 | 完整零後端 Deploy-Ready 互動網頁專案 ＋ 1 張 `24" × 14"`, `300 DPI` `GridSpec` 出版級靜態全景儀表板圖（`.png`）。 |
+> **單一職責定位**：本檔為 **Format E（數據儀表板：互動網頁 `.html` / Looker Studio 雲端報表 / 選配靜態全景圖 `.png`）** 的設計決策大腦，僅當 [`../../shared/router.md`](../../shared/router.md) 拍板勾選 Format E 且主幹 `## 0` 無 `[待使用者明示拍板]` 時按需開啟。設計完成後採**雙層規格交付**：總藍圖僅覆寫精簡摘要，完整施工規格獨立寫入 **`02e_dashboard_spec.md`** 並通過機讀驗核後，始得依載體單開 [`02_build_web.md`](./02_build_web.md) 或 [`02_build_bi_studio.md`](./02_build_bi_studio.md)（未選 **0 讀取**）。
 
 ---
 
-## 二、 第二步：內部圖表選型、資料消歧與色彩鎖定連動
+## 一、 開場選擇對話速度（雙軌菜單）
 
-1. **內部圖表動態選型**：直接依 **[`../format_d_charts/01_plan.md`](../format_d_charts/01_plan.md)** 之「4D 資料快篩 × 8 大溝通意圖 30+ 圖表決策樹」與 `T25` 實證準則選配儀表板內部圖表，並對照 [`../format_d_charts/02_build_core.md`](../format_d_charts/02_build_core.md) 及對應 1～2 個 `families/*.md`。
-2. **純明細與 `df_other` 消歧**：確認純明細 `df_detail` 真實 `Min/Max`、合法缺失值 `#D9D9D9`、以及「4+1 智慧聚焦 vs. 原表 `df_other`」消歧選項（選項 1 純明細聚焦＋註腳揭露 vs. 選項 2 長尾透明整併）。
-3. **跨圖鎖色連動**：若同專案亦含 Format D，確認先完成 Format D 並沿用工作階段根目錄之 `02_color_registry.json`，於建構 Format E 時透過 `export_gephi_palette_js()` 將 `entityColors` 與 `entityAliases` 同步匯出至前端 `js/gephi_palette.js`。
+進入 Format E 規劃時，先提供兩種節奏擇一：
+- **模式 1｜顧問逐步陪聊**：一次只談 **1 個重大決策**（Step 2 → 3 → 4 → 5 → 6 → 7 → 8），適合資料陌生、想親自想透分析邏輯的情境。
+- **模式 2｜AI 預填一頁快選**：AI 直接依資料契約與 Phase 1 結論擬好推薦的問題排序、公式、圖表、線框草圖與互動矩陣，濃縮於一頁供使用者勾選微調後即產出規格書，適合趕時間或熟悉流程的情境。
 
 ---
 
-## 三、 第三步：本分枝混合式局部覆寫與雲端部署規劃
+## 二、 九步專業儀表板決策鏈（Steps 1～9，自動承接 Phase 1 不重問）
 
-向使用者提出 **Format E 分枝提案** 時，同步確認以下三項：
-1. **分枝風格覆寫（承襲主幹或局部調整，見 [`../../shared/style_and_color_core.md`](../../shared/style_and_color_core.md)）**：
-   - 若開啟 **重點標註版（`editorial_narrative` — 適合無長文輔助之獨立互動看板）**：頂部 KPI 卡內嵌「與基準線正負差距膠囊（`Δ vs. 全國均值`）」，圖表工具列配置「基準線切換器（未加權平均／官方加權／中位數）」與「首尾極值聚光燈開關」。
-   - 若開啟 **主題創意版（`bespoke_metaphor`）**：透過 `window.GephiPalette.deriveThematicPalette(..., { activate: true })` 注入主題語義色階，並選配容器液面進度條或 $10 \times 10$ 象形陣列卡。
-   - 敘事筆風（`Slot 6 & 8`）與 `chart_palette`（預設承襲主幹，可單獨指定）。
-2. **雲端直推部署目標預告（`config/user_preferences.json` 之 `web_deploy.provider`）**：
-   - 確認驗收完畢後要部署至單一平台（`netlify` / `cloudflare_pages` / `github_pages_fallback`）或先保留本機 Deploy-Ready 封裝（`none`）；若含機密或未公開數據，提前標記公開網址資料曝光風險。
+### Step 1｜資料可行性與三層分流（承接 Phase 1）
+- 直接沿用 `01_phase1_socratic_log.md` 結論，不重複盤問已知欄位定義；確認 **`df_detail` / `df_other` / `df_subtotal`** 分流與 `df_other` 消歧選項（選項 1 純明細聚焦＋註腳揭露 vs. 選項 2 長尾透明整併）。
+- 若屬「只有說明書無 CSV」或「GA4／網站事件追蹤」，須先載入 [`../../phase1_reading/modules/doc_only_and_tracking_protocol.md`](../../phase1_reading/modules/doc_only_and_tracking_protocol.md) 建立可行性清單（可做 vs. 不可硬推）並跑 `dashboard_engine.audit_data_contract()`。
 
-**⏸️ 暫停關卡、轉場路標與動工硬閘門**：等待使用者**明示確認** Format E 呈現版型（A / B / C）、內部圖表組合、`df_other` 消歧、分枝覆寫與部署偏好（嚴禁將「僅改部分內容／無異議」推定為默許三支柱或預設設定），確認後立即覆寫 `02_phase2_generation_blueprint.md` 之 **`## Format E 分枝藍圖`** 內的 `[待確認分枝細節]`；**確認藍圖已無任何 `[待使用者明示拍板]` 與 `[待確認分枝細節]` 後**，輪到 Format E 執行時始得依 [`02_build.md`](./02_build.md) 建構並依 [`03_qa.md`](./03_qa.md) 驗收；交付確認後輸出轉換 4 結案路標！
+### Step 2｜儀表板類型 × 受眾 × 目標顯示裝置
+- **三型擇一（或定出主型）**：`A. 營運監控型`（盯當下異常與即時行動）／`B. 策略追蹤型`（追長期目標差距與基準進度）／`C. 分析探索型`（自由篩選比較、挖結構與分布）。
+- **受眾**：明確定義讀者背景（一般大眾／管理主管／專業研究／作品集評審），決定白話度與密度。
+- **目標顯示裝置（影響 QA 規則）**：
+  - **雙裝置模式（公開分享預設）**：同時驗收 **桌機 `1280×800` ＋ 手機 `390×844`**；
+  - **僅桌機高密度工作台**：明確定位為大螢幕專用時，手機端僅顯示友善觀看提示。
+
+### Step 3｜具體分析問題與優先順序
+- 引導使用者列出**想回答的具體問題**（而非「我想畫哪幾張圖」），依重要度排出 `A → B → C → D` 優先序；**絕不假設每個問題視覺權重相等**，最高優先問題佔據首屏最顯眼位置。
+
+### Step 4｜衡量指標、分母／加權與基準線（未定公式前禁選圖表！）
+- 逐題定出指標名稱、精確公式、分母／單位、比較基準線與判讀限制。
+- 有實質差異處提供取捨：如跨群體離散度優先推薦 **中位數＋IQR（Type-7，抗極端值）** vs. 極端倍數；跨縣市全國基準優先採 **官方加權平均（`Σ分子 ÷ Σ分母`）**，嚴禁以未加權縣市簡單平均充當全國值。
+
+### Step 5｜圖表配對、穩定 Component ID 與視覺光譜確認
+- 依 **[`../format_d_charts/01_plan.md`](../format_d_charts/01_plan.md)** 選型並檢查**無冗餘重複**，賦予每個元件唯一穩定 ID（`A1`, `A2`, `B1`, `C1`, `D1`...，貫穿草圖、互動矩陣、規格書、DOM `data-component-id` 與 QA）。
+- 確認分枝風格覆寫（承襲主幹 `純淨標準版`／`重點標註版`／`主題創意版`＋`chart_palette`）；若開啟 `主題創意版` 須核對 `T25` 紅線（不為造型拆散共用基線或砍樣本）。若同專案含 Format D，鎖定沿用 `02_color_registry.json`。
+
+### Step 6｜版面架構與 2～3 套異質文字線框草圖
+提供 **2～3 套資訊層級真正不同** 的 ASCII 線框（嚴禁只換外觀配色）：
+- **方案 A｜新聞敘事單頁式**：依 `A → B → C → D` 順讀向下，一般大眾零障礙、手機最友善。
+- **方案 B｜固定總覽＋多分頁工作台**：頂端 KPI 常駐＋`N` 個視角頁籤，單屏乾淨但須留意讀者漏看後方分頁。
+- **方案 C｜單屏 Bento 總覽＋展開深挖**：首屏不捲動同屏比對 3～4 個核心痛點，向下展開細部結構。
+- *（選配靜態全景圖 PNG 時，同步確認雙模態交付 `24" × 14"`, `300 DPI`。）*
+- **實證空間標準（`T19`）**：內容卡片佔 **`70%～80%`**、結構留白（`gap 16~24px`、`padding 16~24px`）佔 **`20%～30%`**；頂排 KPI 嚴控 **`3～4` 張**。
+
+### Step 7｜互動反應矩陣（元件 × 操作行為）
+明確建立 Markdown 表格（列 = Component ID、欄 = 控制項與點擊操作），逐格標明三種行為：
+- **`Filter`（重算）**：只保留選取子集並重算數值／基準線。
+- **`Highlight`（標亮）**：凸顯選取項目，**其餘項目變淡留在畫面上當對照**。
+- **`Unchanged`（不動）**：**故意鎖死不動**，保住全國總基準避免誤讀。
+- 同步定義：獨立時間控制（觀察時點 vs. 分析區間）、重設按鈕、空值／缺資料提示（**嚴禁補 `0`**），以及統計不變性規則（如全期 STL 不隨視窗縮放重算）。
+
+### Step 8｜交付載體、資料連線模式、部署平台與選配 GA4
+1. **交付載體**：互動網頁 HTML（讀 `02_build_web.md`）／Looker Studio 雲端報表（讀 `02_build_bi_studio.md`）／雙交付。
+2. **資料連線模式（二擇一，嚴禁混用偷換！）**：
+   - **`google_sheets_live`（雲端 Google Sheets 活連線 — 作者預設）**：**絕不打包本機舊備胎**；斷線或無權限時誠實暫停繪圖並提示錯誤，杜絕過期誤導。
+   - **`offline_bundled`（純本機離線／靜態封存）**：雙載入 `data/*_data.js` + `*_data.json`（無實檔時掛帶浮水印示範資料）。
+3. **部署平台（單一擇一）**：讀取 `config/user_preferences.json` 之 `web_deploy.provider`（`github_pages` / `netlify` / `cloudflare_pages` / `looker_studio` / `none`）；含機密數據須警示公開網址風險。
+4. **選配 GA4 基礎追蹤**：僅在準備公開部署時順口詢問是否填入 `G-XXXXXXXXXX`（或先留空鉤子 `GA4_MEASUREMENT_ID: ""` 待日後補填）；不強制、本次僅接原生 GA4 後台。
+
+### Step 9｜雙層規格書交付閘門（`02e_dashboard_spec.md`）
+使用者明示拍板後，同時完成：
+1. 覆寫 `02_phase2_generation_blueprint.md` 的 **`## Format E 分枝藍圖`**（僅留 6～8 行精簡摘要，清零所有 `[待確認分枝細節]`）；
+2. 產出獨立自包含的 **`02e_dashboard_spec.md`**（含 `## 0.` 給實作代理之命令式指令、`## 1.` 目的受眾與問題優先序、`## 2.` 資料契約與連線模式、`## 3.` 指標公式與限制、`## 4.` 穩定 ID 元件清單、`## 5.` 線框視覺與實證留白、`## 6.` 互動反應矩陣、`## 7.` 技術與 GA4 選配要求、`## 8.` 含實檔標準答案之驗收測試、`## 9.` 已決與委派事項、`## 10.` 交付清單）；
+3. **動工硬閘門**：執行 `verify_visual_outputs.py --verify-dashboard-spec "<02e_dashboard_spec.md>"` 通過後，始得進入 `02_build_web.md` 或 `02_build_bi_studio.md`！

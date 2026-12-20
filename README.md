@@ -42,7 +42,7 @@
 | **B｜報告與專欄** | 印刷級 A4 `.pdf` 或 `.md` 專欄 | 正式研究報告歸檔、讀書筆記或長文發表 | PDF 內建直向流程簡圖；可自由選擇「直覺約數」或「精確實數」正文數字精度 |
 | **C｜高階簡報** | 16:9 `.pptx` 簡報檔 | 會議口頭報告、課堂發表、提案簡報 | 依投影視距調整大字級、多元版型與三階視覺品管 |
 | **D｜統計與敘事圖** | 高解析統計圖 `.png`（30+ 圖型） | 數據分析、研究插圖、專題報導或海報單圖 | 提供純淨標準版／重點標註版（無文輔助海報）／主題創意版三段光譜，發散圖自動平衡且跨圖鎖色 |
-| **E｜互動儀表板** | 零後端單頁互動網頁 | 想讓讀者自行篩選條件、看明細的互動作品 | 本機雙擊即可離線開啟，也支援一鍵部署成線上網站 |
+| **E｜互動儀表板** | 零後端單頁網頁／Looker Studio | 自行篩選、懸停看明細與追基準的互動作品 | 9 步引導產出獨立 `02e_dashboard_spec.md`，支援 Google Sheets 活連線（零本機舊備胎）／離線封存／Looker Studio、選配 GA4，與雙視口（`1280px`＋`390px`）防撞美學 QA |
 
 ---
 
@@ -166,7 +166,7 @@ deep-reading-and-visual-synthesis/
 │   ├── generate_architecture_diagram.py                      # 架構圖生成腳本
 │   └── architecture_diagram_spec.md                          # 架構圖規格與重繪提示詞
 └── .agents/skills/deep-reading-and-visual-synthesis/         # 【核心技能定義區 — 採樹狀分枝與 O(1) 按需載入】
-    ├── SKILL.md                                              # [總控台 <=8KB] Gate 0 身分驗證門神、五大運作鐵律、樹狀地圖與歸檔規範
+    ├── SKILL.md                                              # [總控台 8KB 軟警示／10KB 硬紅線] Gate 0 身分驗證門神、五大運作鐵律、樹狀地圖與歸檔規範
     ├── THEORY_ARCHIVE.md                                     # [文獻庫] 實證認知心理與視覺排版文獻庫 (T01~T27)
     ├── config/                                               # [設定範本] 公開範本與 8 插槽筆風契約（私人資產受 .gitignore 隔離）
     │   ├── user_preferences.template.json
@@ -176,14 +176,15 @@ deep-reading-and-visual-synthesis/
     │   ├── onboarding_wizard.md
     │   └── git_sync_and_evolution_protocol.md
     ├── phase1_reading/                                       # [階段一：前期對齊、深度閱讀與數據探索]
-    │   ├── phase1_socratic_reading_guide.md                  # [總路由 <=8KB] Stage 0 盤點、Gate 1 前期對齊與動態定流
+    │   ├── phase1_socratic_reading_guide.md                  # [總路由 8KB 軟警示／10KB 硬紅線] Stage 0 盤點、Gate 1 前期對齊與動態定流
     │   ├── mode1_article_socratic_protocol.md                # [文獻協議] 單篇／多檔／跨篇動態蘇格拉底導讀
     │   ├── mode2_dataset_codebook_protocol.md                # [數據協議] 單／多 CSV 1:1 說明書三迴路探索與分配導學
-    │   └── modules/                                          # [預設 0 讀取可選支線] 嚴格溯源、自動補查、CSV 說明書與語料圖譜
+    │   └── modules/                                          # [預設 0 讀取可選支線] 嚴格溯源、自動補查、CSV 說明書、語料圖譜與追蹤防呆
     │       ├── citation_vault_protocol.md
     │       ├── auto_research_protocol.md
     │       ├── codebook_prep_protocol.md
-    │       └── corpus_graph_protocol.md
+    │       ├── corpus_graph_protocol.md
+    │       └── doc_only_and_tracking_protocol.md
     ├── shared/                                               # [階段二主幹與共用元件 — 極簡主幹，未選格式零讀取]
     │   ├── router.md
     │   ├── blueprint_template.md
@@ -196,8 +197,8 @@ deep-reading-and-visual-synthesis/
     │   ├── format_b_document/
     │   ├── format_c_slides/
     │   ├── format_d_charts/
-    │   └── format_e_dashboard/
-    ├── scripts/                                              # [底層黑盒擷取、語料圖譜橋接、色彩、繪圖、排版、驗收與回饋引擎]
+    │   └── format_e_dashboard/                               # (01_plan ➔ 02_build_web | 02_build_bi_studio ➔ 03_qa)
+    ├── scripts/                                              # [黑盒擷取、dashboard_engine、語料橋接、色彩、繪圖、排版、驗收與回饋引擎]
     └── tests/                                                # [8 套自動化安全網回歸測試]
         └── run_all.py
 ```
@@ -210,10 +211,10 @@ deep-reading-and-visual-synthesis/
 | 執行階段 | 讀取檔案順序 | 核心職責（管什麼） | 嚴格邊界（不管什麼／禁止事項） |
 | :--- | :--- | :--- | :--- |
 | **0. Gate 0 啟動門神** | `SKILL.md` | 身分驗證與公私雙倉庫隔離（作者還原私人設定／新用戶導向 `onboarding_wizard.md`）、30 天更新節流與靈感暫存規則。 | 不存放具體提問話術或視覺排版參數；私人設定與 `reading_sessions/` 嚴格受 `.gitignore` 隔離。 |
-| **1. 第一階段 (Phase 1)**<br>*(前期對齊＋閱讀／數據探索)* | `phase1_socratic_reading_guide.md`<br>$\rightarrow$ `mode1_*` / `mode2_*`<br>（＋按需開 `modules/*.md`） | 先執行 **Stage 0 盤點**（調用 `ingest_source_material.py` 自動擷取至 `00_source_article.md`）與 **Gate 1 前期對齊**（依目標動態設定討論流程，並預設詢問／智慧建議四大選配：`modules/` 嚴格溯源 `00_sources_and_citations.md`、自動補查、單／多 CSV 1:1 說明書雙軌建置、及高門檻超大量語料圖譜），再於**首次互動即建 `01_phase1_socratic_log.md` 骨架（未討論標 `（待討論）`）並逐輪增量覆寫**，離場輸出轉換 1 路標。 | **未開啟之 `modules/*.md` 0 讀取**；**嚴禁提前讀取 `shared/` 或 `formats/` 任何檔案**（僅模式 2 軌道 C 按需連動 `family4`）；嚴禁將大型 CSV 直接讀入 LLM 上下文消耗 Token。 |
+| **1. 第一階段 (Phase 1)**<br>*(前期對齊＋閱讀／數據探索)* | `phase1_socratic_reading_guide.md`<br>$\rightarrow$ `mode1_*` / `mode2_*`<br>（＋按需開 `modules/*.md`） | 先執行 **Stage 0 盤點**（調用 `ingest_source_material.py` 自動擷取至 `00_source_article.md`，支援 Google Docs／Sheets 匯出與內嵌連結）與 **Gate 1 前期對齊**（依目標動態設定討論流程，並按需建議五大選配：`modules/` 嚴格溯源 `00_sources_and_citations.md`、自動補查、單／多 CSV 1:1 說明書雙軌建置、高門檻超大量語料圖譜，及純說明書／GA4 追蹤防呆 `doc_only_and_tracking_protocol.md`），再於**首次互動即建 `01_phase1_socratic_log.md` 骨架（未討論標 `（待討論）`）並逐輪增量覆寫**，離場輸出轉換 1 路標。 | **未開啟之 `modules/*.md` 0 讀取**；**嚴禁提前讀取 `shared/` 或 `formats/` 任何檔案**（僅模式 2 軌道 C 按需連動 `family4`）；嚴禁將大型 CSV 直接讀入 LLM 上下文消耗 Token。 |
 | **2. 第二階段主幹 (Trunk)**<br>*(格式選擇＋全域三支柱)* | `shared/router.md`<br>+ `shared/style_and_color_core.md`<br>+ `shared/blueprint_template.md` | **一進 Phase 2 立即建 `02_phase2_generation_blueprint.md` 骨架**（未拍板項填 `[待使用者明示拍板]`／`[待確認分枝細節]`），呼叫 `format_user_preference_menus()` 以固定「中文名稱｜一句話定義｜具體影響」三元組菜單列出「純淨標準版／重點標註版（無文字輔助海報）／主題創意版」三段光譜、可用筆風與配色待明示拍板後覆寫 `## 0. 主幹全域錨點`，並於進入分枝時輸出轉換 2 路標。 | **「智慧直通」僅限格式選擇，絕不跳過三支柱**；嚴禁將「無異議／僅改大綱」視為默許預設；`01` 與 `02` 紀錄檔互不跨鏈附掛。 |
-| **3. 分枝規劃 (Branch Plan)**<br>*(各格式內容細節決定)* | 僅開選定格式之<br>`formats/format_*/01_plan.md` | 確認 `## 0` 無 `[待使用者明示拍板]` 後，依選定分枝規劃拓撲（A）、文體×PDF 字體×**正文數字精度（直覺約數 vs. 精確實數）**（B）、DISCAS 視距×主題創意版 `L1/L2/L3`（C）、30+ 圖表選型與內部節奏（D）、儀表板版型（E）及局部覆寫，獲明示確認後覆寫藍圖 `[待確認分枝細節]`。 | **未選中之格式分枝 100% 零讀取**；Format C 此階段嚴禁提前鎖死版型代號；**藍圖殘留任何佔位符前嚴禁開工或派 Subagent**。 |
-| **4. 隔離建構與驗收**<br>*(Build & QA — Subagent 優先)* | 僅開當前格式之<br>`02_build*.md` + `03_qa.md`<br>+ `shared/visual_cognition_core.md`<br>+ 單一筆風檔（＋按需專檔） | **優先採分格式 Subagent 隔離**（最小必要檔案＋按需加附 `00_sources_and_citations.md`）或 **單執行緒 `D➔A➔B➔C➔E` 接力備援**；黑盒呼叫 `scripts/` 引擎生成並執行對應 `03_qa.md`（含文字防撞、發散圖平衡 `check_diverging_bar_balance()`、`--verify-medium` 精度／可選引用與鎖色驗證）及 `read_file` 實地檢查，交付時輸出轉換 3 路標。 | **日常執行嚴禁讀取 `scripts/*.py` 原始碼**；驗收後立即 `--cleanup` 清除暫存檔；格式 D/E 配色或編碼規則變動須同步更新對應 SSOT。 |
+| **3. 分枝規劃 (Branch Plan)**<br>*(各格式內容細節決定)* | 僅開選定格式之<br>`formats/format_*/01_plan.md` | 確認 `## 0` 無 `[待使用者明示拍板]` 後，依選定分枝規劃拓撲（A）、文體×PDF 字體×**正文數字精度（直覺約數 vs. 精確實數）**（B）、DISCAS 視距×主題創意版 `L1/L2/L3`（C）、30+ 圖表選型與內部節奏（D）、9 步儀表板設計與獨立 **`02e_dashboard_spec.md`**（E）及局部覆寫，獲明示確認後覆寫藍圖 `[待確認分枝細節]`。 | **未選中之格式分枝 100% 零讀取**；Format C 此階段嚴禁提前鎖死版型代號；**藍圖殘留任何佔位符前嚴禁開工或派 Subagent**。 |
+| **4. 隔離建構與驗收**<br>*(Build & QA — Subagent 優先)* | 僅開當前格式之<br>`02_build*.md` + `03_qa.md`<br>+ `shared/visual_cognition_core.md`<br>+ 單一筆風檔（＋按需專檔） | **優先採分格式 Subagent 隔離**（最小必要檔案＋按需加附 `00_sources_and_citations.md`）或 **單執行緒 `D➔A➔B➔C➔E` 接力備援**；黑盒呼叫 `scripts/` 引擎生成並執行對應 `03_qa.md`（含文字防撞、發散圖平衡 `check_diverging_bar_balance()`、`--verify-medium` 精度／可選引用、`--verify-dashboard-spec`、`--verify-dashboard` 活連零舊備胎與雙視口座標／留白檢查、鎖色驗證）及 `read_file` 實地檢查，交付時輸出轉換 3 路標。 | **日常執行嚴禁讀取 `scripts/*.py` 原始碼**；驗收後立即 `--cleanup` 清除暫存檔；格式 D/E 配色或編碼規則變動須同步更新對應 SSOT。 |
 | **5. 結案進化閉環**<br>*(Step E1～E3 & Sync)* | `git_sync_and_evolution_protocol.md`<br>+ `THEORY_ARCHIVE.md` | 全格式交付時輸出轉換 4 結案路標；查證實證文獻（T01~T27）、透過 `report_skill_feedback.py` 回報 GitHub Issues、沉澱主題創意版勝出案例入 `shared/creative_armory/cases/`（單行寫入 `INDEX.md`）、保持公私雙設定同步並清理已結案靈感。 | **日常閱讀與製圖階段不開啟**，僅於 Git 同步、開站或 Step E1~E3 結案進化時按需載入。 |
 
 </details>

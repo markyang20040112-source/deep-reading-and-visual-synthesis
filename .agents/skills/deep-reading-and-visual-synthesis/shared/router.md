@@ -9,7 +9,7 @@ Phase 1 / Fast-Track (00_source + 01_log + data/*.csv + [選配] 00_sources_and_
         ├─▶ A: format_a_diagram/ (01_plan ➔ 02_build ➔ 03_qa)
         ├─▶ B: format_b_document/(01_plan ➔ genres/* + 02_build_pdf|medium ➔ 03_qa)
         ├─▶ C: format_c_slides/  (01_plan ➔ 02_build [Step 3/4A] ➔ 03_qa)
-        └─▶ E: format_e_dashboard/(01_plan ➔ 02_build ➔ 03_qa)
+        └─▶ E: format_e_dashboard/(01_plan ➔ 02_build_web|bi_studio ➔ 03_qa)
 ```
 
 > [!CAUTION]
@@ -28,7 +28,7 @@ Phase 1 / Fast-Track (00_source + 01_log + data/*.csv + [選配] 00_sources_and_
 | **B｜深度報告／專欄** | 印刷級 A4 `.pdf` 或 Medium 原生 `.md` | 支援四文體混搭、可選正文數字精度（直覺約數 vs. 精確實數）；PDF 內建 A4 簡圖免選 A。 |
 | **C｜視距自適應簡報** | `16:9` 高可讀口報 `.pptx` | DISCAS `min_font_pt >= 12.0pt`、13 種無框版型、Step 3/4A 雙停頓與三階品管。 |
 | **D｜量化統計圖表** | 5 大家族 30+ 出版級統計圖 `.png` | 純明細精確統計、跨圖鎖色（`02_color_registry.json`），選配 `*_slide.png` 供簡報用。 |
-| **E｜互動數據儀表板** | 零後端單頁互動網頁（可離線或部署） | 嚴格同色連動 D、3 種動態版型，支援本機雙擊與一鍵上線。 |
+| **E｜互動數據儀表板** | 零後端網頁／Looker Studio | 9 步規格書、活連 Sheets 或離線、同色連動 D。 |
 
 - **場景建議**：實證／數據集 **D＋B＋C**（選配 **E/A**）；策略／工程 **A＋B＋C**；長文 **A＋B**；Medium 專欄 **D（1～2 單面板圖）＋ B（Medium）**；10 大分配導學 **僅 D（逐張導學）**。
 - **自給自足邊界**：無統計圖不選 D；報告／簡報插簡單流程圖不選 A 或 D——**B** 於 [`02_build_pdf.md`](../formats/format_b_document/02_build_pdf.md) 呼 `generate_mindmap.py` 之 `setup_a4_portrait_canvas`（`7.44"`, `300 DPI`）；**C** 於 [`02_build.md`](../formats/format_c_slides/02_build.md) 用原生向量或主題創意版 `L3` `render_svg_to_png_300dpi`。僅需獨立全景圖譜才選 A；A2 擴展採拆圖／擴章／加頁，Medium 禁 `ncols=2` 與 PDF。
@@ -53,9 +53,9 @@ Phase 1 / Fast-Track (00_source + 01_log + data/*.csv + [選配] 00_sources_and_
 - **主對話負責**：主幹與 `01_plan.md` 確認、藍圖維護、交付確認，與互動關卡（C `Step 3`/`Step 4A`、D 逐張導學、E 部署確認）。
 - **Subagent 隔離封包（最小必要集）**：僅傳單格式 `02_build*.md`＋`03_qa.md` 與：
   1. `00_source_article.md`（需資料含 `data/<原檔名>.csv`）、`01_phase1_socratic_log.md`；**若開啟嚴格溯源，必附 `00_sources_and_citations.md`**
-  2. 共享狀態：`02_color_registry.json`（存在或 D/E）；選 C 必傳 `02c_slide_spec_lock.json`；B/C 嵌 D 圖附 `02_outputs/*.png`（含 `*_slide.png`）清單
+  2. 共享狀態：`02_color_registry.json`（D/E）；C 必傳 `02c_slide_spec_lock.json`；E 必傳 `02e_dashboard_spec.md`；B/C 嵌 D 圖附 `02_outputs/*.png` 清單
   3. 藍圖之 **`## 0. 主幹全域錨點` ＋ 該格式 `## Format X 分枝藍圖`**（不傳他枝）
-  4. 該格式 `02_build*.md`＋`03_qa.md`（B 併傳選定 `genres/*.md`；D 併傳選定 1～2 個 `families/*.md`；E 併傳 `formats/format_d_charts/02_build_core.md` 與選定 `families/*.md`）
+  4. 該格式 `02_build*.md`＋`03_qa.md`（B 傳選定 `genres/*.md`；D/E 傳選定 `families/*.md`；E 另傳 `formats/format_d_charts/02_build_core.md`）
   5. [`visual_cognition_core.md`](./visual_cognition_core.md) ＋ 該格式單一筆風檔 ＋（選用專版時）[`editorial_narrative_spec.md`](./editorial_narrative_spec.md) 或 [`creative_armory/INDEX.md`](./creative_armory/INDEX.md)
 - **轉換 3 路標（單格式交付 ➔ 下一格式）**：Subagent 完跑 `03_qa.md`（含 `--cleanup`）回報並獲確認勾 `- [x]` 後，向使用者輸出 3 行路標提示剛交付之格式與下一格式，詢問是否推進（除非核准無依賴並行）。
 

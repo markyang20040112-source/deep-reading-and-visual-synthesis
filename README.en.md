@@ -26,7 +26,7 @@ Dropping long articles, videos, or raw data tables into a generic AI prompt ofte
 
 > [!TIP]
 > **Key Highlights**
-> 1. **Pre-Alignment & Guided Understanding First (with Fast-Track Support)**: Automatically archives web pages, YouTube transcripts, PDFs, Word docs, or single/multi-CSV datasets; runs a quick Gate 1 alignment to dynamically tailor reading depth plus optional 0-read helpers (strict anti-hallucination citation ledger, scoped web research, dual-track CSV codebook prep with a token-saver prompt pack, and an opt-in massive-corpus graph index not recommended for general reading), or skips straight to synthesis on command.
+> 1. **Pre-Alignment & Guided Understanding First (with Fast-Track Support)**: Automatically archives web pages, YouTube transcripts, PDFs, Word docs, Google Docs/Sheets (including embedded links), or single/multi-CSV datasets; runs a quick Gate 1 alignment to dynamically tailor reading depth plus optional 0-read helpers (strict anti-hallucination citation ledger, scoped web research, dual-track CSV codebook prep with a token-saver prompt pack, doc-only/GA4 tracking guardrails, and an opt-in massive-corpus graph index not recommended for general reading), or skips straight to synthesis on command.
 > 2. **Clear Triplet Menus & One-Time Style Setup**: All user choices use standardized Chinese triplet menus ("Name | One-line Definition | Impact on Output"). First-time users build their own perceptually balanced color palette and 8-slot writing style profile, safely isolated via `.gitignore`.
 > 3. **Automated Visual, Balance & Precision QA Before Delivery**: Deterministic Python/Playwright renderers handle layout spacing, diverging-bar horizontal centering, configurable prose numeric precision, cross-chart color locking, and collision checks, cleaning up temporary files before final handoff.
 
@@ -42,7 +42,7 @@ Dropping long articles, videos, or raw data tables into a generic AI prompt ofte
 | **B · Report & Column** | Print-grade A4 `.pdf` or `.md` column | Formal research notes, executive briefs, or editorial columns | Embedded portrait diagrams in PDF; selectable prose precision (intuitive rounded vs. exact numbers) |
 | **C · Slide Deck** | 16:9 `.pptx` presentation | Talks, class presentations, and executive briefings | Viewing-distance typography, 13 layout families, 3-stage visual QA |
 | **D · Quantitative Charts** | High-res `.png` (5 families, 30+ types) | Data journalism, empirical analysis, or standalone poster charts | 3-tier visual spectrum (Clean Standard for prose companions / Poster-Style Annotated for standalone no-prose contexts / Creative Metaphor), auto-balanced diverging bars & locked colors |
-| **E · Web Dashboard** | Zero-backend single-page web app | Interactive exploration with filters, tooltips, and drill-downs | Runs offline in any browser or deploys directly to static hosting |
+| **E · Web Dashboard** | Zero-backend web app / Looker Studio | Interactive exploration with filters, tooltips, and benchmark tracking | 9-step guided spec (`02e_dashboard_spec.md`), live Google Sheets sync (zero stale local fallback) / offline bundle / Looker Studio, optional GA4 tracking & dual-viewport (`1280px` + `390px`) collision/aesthetic QA |
 
 ---
 

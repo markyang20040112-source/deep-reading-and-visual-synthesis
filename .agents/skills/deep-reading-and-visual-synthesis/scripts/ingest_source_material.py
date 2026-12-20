@@ -7,12 +7,16 @@ and extracts clean, structured Markdown into `00_source_article.md`.
 Provides:
 - detect_input_modality(source_input: str) -> str
 - ingest_url_to_markdown(url: str, output_md_path: Optional[str] = None, timeout: int = 20) -> dict
+- ingest_google_doc_to_markdown(url: str, output_md_path: Optional[str] = None, title_override: Optional[str] = None) -> dict
+- ingest_google_sheet_to_csv(url: str, output_csv_path: str, sheet_name: Optional[str] = None) -> dict
 - ingest_youtube_transcript(url_or_id: str, output_md_path: Optional[str] = None, preferred_langs: tuple = ("zh-TW", "zh-Hant", "zh", "zh-Hans", "en")) -> dict
 - ingest_local_document_to_markdown(file_path: str, output_md_path: Optional[str] = None) -> dict
-- ingest_to_source_markdown(source_input: str, output_md_path: str, title_override: Optional[str] = None) -> dict
+- ingest_to_source_markdown(source_input: str, output_md_path: str, title_override: Optional[str] = None, sheet_name: Optional[str] = None) -> dict
 """
 
 import argparse
+import csv
+import io
 import json
 import re
 import sys
@@ -21,7 +25,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, quote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import Request, urlopen
 
 DEFAULT_USER_AGENT = (
@@ -79,10 +83,31 @@ def _extract_youtube_video_id(text: str) -> str | None:
     return None
 
 
+def _extract_google_doc_id(text: str) -> str | None:
+    """Extract document ID from a Google Docs URL."""
+    m = re.search(r"https?://docs\.google\.com/document/d/([A-Za-z0-9_-]+)", (text or "").strip())
+    return m.group(1) if m else None
+
+
+def _extract_google_sheet_id(text: str) -> str | None:
+    """Extract spreadsheet ID from a Google Sheets URL."""
+    m = re.search(r"https?://docs\.google\.com/spreadsheets/d/([A-Za-z0-9_-]+)", (text or "").strip())
+    return m.group(1) if m else None
+
+
+def _is_looker_studio_url(text: str) -> bool:
+    """Return True if URL points to Google Looker Studio / Data Studio."""
+    s = (text or "").strip().lower()
+    if not s.startswith(("http://", "https://")):
+        return False
+    host = urlparse(s).netloc.lower()
+    return host in ("datastudio.google.com", "lookerstudio.google.com")
+
+
 def detect_input_modality(source_input: str) -> str:
     """
     Sniff input modality before Phase 1 routing.
-    Returns one of: 'youtube', 'web_url', 'pdf_file', 'docx_file', 'csv_dataset', 'text_or_md'.
+    Returns one of: 'youtube', 'google_doc', 'google_sheet', 'looker_studio', 'web_url', 'pdf_file', 'docx_file', 'csv_dataset', 'text_or_md'.
     """
     s = (source_input or "").strip()
     if not s:
@@ -90,6 +115,12 @@ def detect_input_modality(source_input: str) -> str:
     if "\n" not in s and len(s) < 512:
         if _extract_youtube_video_id(s):
             return "youtube"
+        if _extract_google_doc_id(s):
+            return "google_doc"
+        if _extract_google_sheet_id(s):
+            return "google_sheet"
+        if _is_looker_studio_url(s):
+            return "looker_studio"
         lower = s.lower()
         if lower.startswith(("http://", "https://")):
             return "web_url"
@@ -102,6 +133,160 @@ def detect_input_modality(source_input: str) -> str:
         if ext in (".csv", ".tsv", ".xlsx", ".xls"):
             return "csv_dataset"
     return "text_or_md"
+
+
+def _looks_like_google_login_html(text: str) -> bool:
+    head = (text or "")[:1200].lower()
+    return ("<!doctype html" in head or "<html" in head) and (
+        "accounts.google.com" in head or "servicelogin" in head or "sign in" in head
+    )
+
+
+def _extract_links_from_gdoc_html(html_text: str) -> list[str]:
+    """Extract and unwrap embedded hyperlinks from Google Docs HTML export."""
+    noise_hosts = ("fonts.googleapis.com", "fonts.gstatic.com", "www.w3.org", "schemas.openxmlformats.org")
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for raw in re.findall(r"""href\s*=\s*["'](https?://[^"']+)["']""", html_text or "", re.IGNORECASE):
+        url = raw.replace("&amp;", "&").strip()
+        parsed = urlparse(url)
+        if parsed.netloc.lower() in ("www.google.com", "google.com") and parsed.path == "/url":
+            qs = parse_qs(parsed.query)
+            target = (qs.get("q") or qs.get("url") or [None])[0]
+            if target:
+                url = unquote(target).strip()
+                parsed = urlparse(url)
+        if not parsed.scheme.startswith("http"):
+            continue
+        if parsed.netloc.lower() in noise_hosts:
+            continue
+        if url not in seen:
+            seen.add(url)
+            cleaned.append(url)
+    return cleaned
+
+
+def ingest_google_doc_to_markdown(
+    url: str,
+    output_md_path: str | None = None,
+    title_override: str | None = None,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Fetch a public Google Doc as plain text + unwrap embedded hyperlinks into Markdown."""
+    doc_id = _extract_google_doc_id(url)
+    if not doc_id:
+        return {
+            "ok": False,
+            "status": "INVALID_URL",
+            "modality": "google_doc",
+            "error": "無法從網址解析 Google Docs ID。",
+        }
+    txt_url = f"https://docs.google.com/document/d/{doc_id}/export?format=txt"
+    status, body = _http_get_text(txt_url, timeout=timeout)
+    if status != 200 or _looks_like_google_login_html(body) or not (body or "").strip():
+        return {
+            "ok": False,
+            "status": "BLOCKED_OR_PRIVATE",
+            "modality": "google_doc",
+            "doc_id": doc_id,
+            "http_status": status,
+            "error": "Google Docs 可能未開放「知道連結的人可檢視」或無法存取，請確認權限或改用文字匯入。",
+        }
+
+    clean_text = body.lstrip("\ufeff").strip()
+    first_line = next((ln.strip() for ln in clean_text.splitlines() if ln.strip()), "")
+    title = title_override or (first_line[:80] if first_line else f"Google Doc {doc_id}")
+
+    extracted_links: list[str] = []
+    with suppress(Exception):
+        html_url = f"https://docs.google.com/document/d/{doc_id}/export?format=html"
+        h_status, h_body = _http_get_text(html_url, timeout=timeout)
+        if h_status == 200 and not _looks_like_google_login_html(h_body):
+            extracted_links = _extract_links_from_gdoc_html(h_body)
+
+    md_body = clean_text
+    if extracted_links:
+        link_lines = "\n".join(f"- {u}" for u in extracted_links)
+        md_body += f"\n\n## 內嵌超連結清單（自動自 Google Docs 提取）\n\n{link_lines}"
+
+    formatted = _format_source_document(title, url, "google_doc", md_body)
+    written = _write_output_if_requested(formatted, output_md_path)
+    return {
+        "ok": True,
+        "status": "OK",
+        "modality": "google_doc",
+        "doc_id": doc_id,
+        "title": title,
+        "output_path": written,
+        "char_count": len(clean_text),
+        "extracted_links": extracted_links,
+        "markdown": formatted,
+    }
+
+
+def ingest_google_sheet_to_csv(
+    url: str,
+    output_csv_path: str,
+    sheet_name: str | None = None,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Export a public Google Sheet (or specific tab) as clean UTF-8-SIG CSV."""
+    sheet_id = _extract_google_sheet_id(url)
+    if not sheet_id:
+        return {
+            "ok": False,
+            "status": "INVALID_URL",
+            "modality": "google_sheet",
+            "error": "無法從網址解析 Google Sheets ID。",
+        }
+    gviz_url = (
+        f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet={quote(sheet_name)}"
+        if sheet_name
+        else f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv"
+    )
+    status, body = _http_get_text(gviz_url, timeout=timeout)
+    if status != 200 or _looks_like_google_login_html(body) or not (body or "").strip():
+        return {
+            "ok": False,
+            "status": "BLOCKED_OR_PRIVATE",
+            "modality": "google_sheet",
+            "spreadsheet_id": sheet_id,
+            "sheet_name": sheet_name,
+            "http_status": status,
+            "error": "Google Sheets 可能未開放公開檢視或分頁名稱不存在。",
+        }
+
+    clean_csv = body.lstrip("\ufeff")
+    rows = list(csv.reader(io.StringIO(clean_csv)))
+    if not rows:
+        return {
+            "ok": False,
+            "status": "EMPTY_SHEET",
+            "modality": "google_sheet",
+            "spreadsheet_id": sheet_id,
+            "sheet_name": sheet_name,
+            "error": "匯出之試算表內容為空。",
+        }
+    headers = [h.strip() for h in rows[0]]
+    out_path = Path(output_csv_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        for r in rows:
+            writer.writerow(r)
+
+    return {
+        "ok": True,
+        "status": "OK",
+        "modality": "google_sheet",
+        "spreadsheet_id": sheet_id,
+        "sheet_name": sheet_name,
+        "gviz_csv_url": gviz_url,
+        "output_path": str(out_path.resolve()),
+        "row_count": max(0, len(rows) - 1),
+        "col_count": len(headers),
+        "headers": headers,
+    }
 
 
 def _http_get_text(url: str, timeout: int = 20) -> tuple[int, str]:
@@ -765,13 +950,55 @@ def ingest_to_source_markdown(
     output_md_path: str,
     title_override: str | None = None,
     allow_jina_fallback: bool = True,
+    sheet_name: str | None = None,
 ) -> dict[str, Any]:
     """
-    Unified Stage 0 dispatcher: detects modality and extracts clean Markdown into `output_md_path`.
+    Unified Stage 0 dispatcher: detects modality and extracts clean Markdown (or CSV for Sheets) into `output_md_path`.
     """
     modality = detect_input_modality(source_input)
     if modality == "youtube":
         return ingest_youtube_transcript(source_input, output_md_path=output_md_path, title_override=title_override)
+    if modality == "google_doc":
+        return ingest_google_doc_to_markdown(source_input, output_md_path=output_md_path, title_override=title_override)
+    if modality == "google_sheet":
+        out_p = Path(output_md_path)
+        if out_p.suffix.lower() == ".csv":
+            return ingest_google_sheet_to_csv(source_input, str(out_p), sheet_name=sheet_name)
+        csv_target = out_p.with_suffix(".csv")
+        csv_res = ingest_google_sheet_to_csv(source_input, str(csv_target), sheet_name=sheet_name)
+        if not csv_res.get("ok"):
+            return csv_res
+        title = title_override or f"Google Sheets 匯出摘要 ({csv_res.get('sheet_name') or '預設分頁'})"
+        summary_body = (
+            f"- **Spreadsheet ID**：`{csv_res['spreadsheet_id']}`\n"
+            f"- **分頁**：`{csv_res.get('sheet_name') or '(預設)'}`\n"
+            f"- **匯出 CSV**：`{csv_res['output_path']}`（{csv_res['row_count']} 列 × {csv_res['col_count']} 欄）\n"
+            f"- **欄位清單**：{', '.join(f'`{h}`' for h in csv_res['headers'])}\n"
+            f"- **活連線 CSV 網址**：{csv_res['gviz_csv_url']}\n"
+        )
+        formatted = _format_source_document(title, source_input, "google_sheet", summary_body)
+        written = _write_output_if_requested(formatted, str(out_p))
+        csv_res["summary_md_path"] = written
+        csv_res["markdown"] = formatted
+        return csv_res
+    if modality == "looker_studio":
+        title = title_override or "Looker Studio / Data Studio 線上資料源參考"
+        body_md = (
+            f"此連結為 Google Looker Studio / Data Studio 線上報表或資料源，無法直接匯出為靜態 Markdown。\n\n"
+            f"- **原始連結**：{source_input.strip()}\n"
+            f"- **建議處理路徑**：請啟用 `phase1_reading/modules/doc_only_and_tracking_protocol.md` 搭配相關說明文件進行設計，並於 Format E 階段參閱 `02_build_bi_studio.md`。\n"
+        )
+        formatted = _format_source_document(title, source_input.strip(), "looker_studio", body_md)
+        written = _write_output_if_requested(formatted, output_md_path)
+        return {
+            "ok": True,
+            "status": "LIVE_BI_REFERENCE",
+            "modality": "looker_studio",
+            "title": title,
+            "output_path": written,
+            "char_count": len(body_md),
+            "markdown": formatted,
+        }
     if modality == "web_url":
         return ingest_url_to_markdown(
             source_input,
@@ -817,9 +1044,15 @@ if __name__ == "__main__":
     parser.add_argument("--input", "-i", required=True, help="URL, YouTube link/ID, local .pdf/.docx/.md/.txt path, or text.")
     parser.add_argument("--output", "-o", required=True, help="Target path for 00_source_article.md.")
     parser.add_argument("--title", "-t", default=None, help="Optional title override.")
+    parser.add_argument("--sheet-name", default=None, help="Optional Google Sheets tab name for CSV export.")
     args = parser.parse_args()
 
-    res = ingest_to_source_markdown(args.input, args.output, title_override=args.title)
+    res = ingest_to_source_markdown(
+        args.input,
+        args.output,
+        title_override=args.title,
+        sheet_name=args.sheet_name,
+    )
     summary = {k: v for k, v in res.items() if k != "markdown"}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if not res.get("ok"):

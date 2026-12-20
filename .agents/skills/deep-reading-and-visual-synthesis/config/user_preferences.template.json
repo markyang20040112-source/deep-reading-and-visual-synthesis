@@ -107,7 +107,10 @@
   },
   "web_deploy": {
     "provider": "ask_every_time",
-    "supported_providers": ["netlify", "cloudflare_pages", "github_pages_fallback", "none"],
+    "supported_providers": ["github_pages", "netlify", "cloudflare_pages", "looker_studio", "none"],
+    "data_source_mode": "ask_every_time",
+    "supported_data_source_modes": ["google_sheets_live", "offline_bundled"],
+    "analytics_tracking": "ask_optional",
     "use_marketplace_plugin": "auto",
     "warn_public_url_before_deploy": true
   },
