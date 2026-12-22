@@ -41,7 +41,7 @@ Phase 1 / Fast-Track (00_source + 01_log + data/*.csv + [選配] 00_sources_and_
 2. **轉換 2 路標（主幹 ➔ 分枝規劃）**：主幹拍板完畢後輸出 3 行路標（`✅ 主幹格式與三支柱已鎖定` ➔ `📍 進入各格式細部規劃 01_plan.md` ➔ `👉 依序確認選定分枝細節清零佔位符`），隨即**僅開啟選定之 `01_plan.md`**（未選 0 讀取）：
    - D ➔ [`../formats/format_d_charts/01_plan.md`](../formats/format_d_charts/01_plan.md) ｜ A ➔ [`../formats/format_a_diagram/01_plan.md`](../formats/format_a_diagram/01_plan.md) ｜ B ➔ [`../formats/format_b_document/01_plan.md`](../formats/format_b_document/01_plan.md)
    - C ➔ [`../formats/format_c_slides/01_plan.md`](../formats/format_c_slides/01_plan.md) ｜ E ➔ [`../formats/format_e_dashboard/01_plan.md`](../formats/format_e_dashboard/01_plan.md)
-3. **開工前清零**：各分枝確認後覆寫 `[待確認分枝細節]`（不回寫 `01` 紀錄、不在 `01` 或 Medium 繳交區附 `02` 連結）；**動工前必驗藍圖零佔位符**！
+3. **開工前清零**：各分枝確認後覆寫 `[待確認分枝細節]`（不回寫 `01` 紀錄、不在 `01` 附 `02` 連結）；**動工前必驗藍圖零佔位符**！
 
 ---
 

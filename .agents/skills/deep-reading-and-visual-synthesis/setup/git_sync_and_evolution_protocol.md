@@ -1,6 +1,6 @@
 # 公私雙倉庫 Git 同步、Format E 雲端部署與技能優化靈感進化協定（Git Sync, Web Deployment & Evolution Protocol）
 
-> **單一職責定位（Single Responsibility）**：本檔由 [`../SKILL.md`](../SKILL.md) 按需拆出，專責處理 **① 作者公私雙倉庫自動同步與跨電腦一鍵還原**、**② Format E 數據儀表板雲端直推部署（Netlify / Cloudflare Pages 擇一，GitHub Pages subtree 備援）**、**③ Medium 每週一圖單檔連結推送與課堂繳交區塊**，以及 **④ 技能優化靈感之 Step E1～E3 查證、GitHub Issues 三通道自動回報與暫存檔歸零閉環**。**日常閱讀與畫圖階段不開啟本檔，唯有準備執行 Git 同步／網站發布／Step E1～E3 技能進化時才按需讀取**！
+> **單一職責定位（Single Responsibility）**：本檔由 [`../SKILL.md`](../SKILL.md) 按需拆出，專責處理 **① 作者公私雙倉庫自動同步與跨電腦一鍵還原**、**② Format E 數據儀表板雲端直推部署（Netlify / Cloudflare Pages 擇一，GitHub Pages subtree 備援）**，以及 **③ 技能優化靈感之 Step E1～E3 查證、GitHub Issues 三通道自動回報與暫存檔歸零閉環**。**日常閱讀與畫圖階段不開啟本檔，唯有準備執行 Git 同步／網站發布／Step E1～E3 技能進化時才按需讀取**！
 
 ---
 
@@ -37,22 +37,7 @@
 
 ---
 
-## 三、 Medium 每週一圖專欄之 GitHub 單一檔案推送與課堂繳交區塊
-
-執行 **[`../formats/format_b_document/02_build_medium.md`](../formats/format_b_document/02_build_medium.md)** 工作流時：
-1. 將 Phase 1 完整討論與收斂軌跡自 Stage 0 起以「先建骨架（未及小節標 `（待討論）`）＋ 每輪增量覆寫」方式詳實寫入 `reading_sessions/<YYYYMMDD_主題簡稱>/01_phase1_socratic_log.md`；Phase 2 樹狀主幹與分枝決策則依時機 A「先建骨架（含 `[待使用者明示拍板]`／`[待確認分枝細節]` 硬閘門）＋ 逐步覆寫」記錄於同目錄 `02_phase2_generation_blueprint.md`（無需於 `01_phase1_socratic_log.md` 或下方課堂繳交區塊額外附掛 `02` 連結）。
-2. 依使用者倉庫設定同步（注意：作者私人倉庫預設不對外公開；若課堂繳交需公開檢視連結，請另以 Secret Gist 或獨立公開倉庫頁分享該單一檔案）。
-3. 在回覆結尾輸出符合課堂 Google Doc（[每週一圖：作業範例](https://docs.google.com/document/d/1ZQUB9kwHqW162xjAFyPbVNEs-kJQteMvxohhGVhCad0/edit?usp=sharing)）格式的一鍵複製繳交區塊：
-   ```text
-   {學號} {姓名}
-   {您的 medium.com 報導連結}
-   {您在 Gemini 網頁版製作資料說明書的分享連結 (AI 對話 1)}
-   https://github.com/markyang20040112-source/deep-reading-and-visual-synthesis/blob/main/reading_sessions/<YYYYMMDD_主題簡稱>/01_phase1_socratic_log.md
-   ```
-
----
-
-## 四、 技能優化靈感之「紀錄、運用、GitHub Issues 回報與刪除」三步閉環（Step E1 ～ Step E3）
+## 三、 技能優化靈感之「紀錄、運用、GitHub Issues 回報與刪除」三步閉環（Step E1 ～ Step E3）
 
 1. **觸發與暫存規則**：對話進行中察覺可優化處時，僅寫入 `reading_sessions/_pending_skill_inspirations.md`（格式：`[編號] | [來源] | [類別] | [目標檔案] | [觀察痛點與具體改良構想]`）並附註一句提示，**嚴禁中途離題或私自改檔**。
 2. **最終成果驗收後之三步進化閉環（Step E1 ～ Step E3）**：
